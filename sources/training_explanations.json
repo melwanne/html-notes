@@ -1,0 +1,2128 @@
+{
+ "parts": {
+  "WORKING WITH KUBERNETES CLUSTER.pdf": {
+   "title": "Working with a Kubernetes Cluster (AKS) — Imperative → Declarative",
+   "explanation": "🎯 **Covers:** creating an AKS cluster in Azure, then the full pod→deployment→service lifecycle: pull image, run a bare pod, logs, exec, expose as Service, generate YAML, change/rollout, load balancing, scale, namespaces, cleanup.\n💡 **Why it matters:** This is the cluster day-1 workflow every SRE repeats; the imperative→declarative pivot (run commands, then dump YAML and apply) is how real manifests get written.\n⚠️ **Gotcha:** `expose` creates a **LoadBalancer** in AKS, which provisions a real cloud LB (billable, takes minutes) — and cleanup deletes it only if you delete the service.",
+   "key_concepts": [
+    "A bare pod (`run`) is for one-off tests — a **Deployment** is the real workload unit",
+    "`kubectl expose` creates a Service; type LoadBalancer provisions a **real cloud LB in AKS**",
+    "Imperative → declarative: run it, then `kubectl get deploy -o yaml > deploy.yaml`, clean up, `apply`",
+    "Scaling a Deployment changes Endpoints — the Service spreads traffic automatically",
+    "**Namespaces** group objects: security, naming, and resource-quota boundaries"
+   ],
+   "gotchas": [
+    "The cloud LB is billable and takes minutes to appear — delete the Service to clean it up",
+    "YAML dumped from imperative runs needs cleanup before production use"
+   ],
+   "questions": [
+    {
+     "q": "What does `kubectl expose deploy nginx --port=80` create?",
+     "a": "A **Service** (default ClusterIP; with `--type=LoadBalancer` an external cloud LB in AKS)."
+    },
+    {
+     "q": "How do you go from imperative to declarative?",
+     "a": "`kubectl get deploy <n> -o yaml > deploy.yaml`, strip runtime fields, then manage it with `kubectl apply -f`."
+    },
+    {
+     "q": "You scaled to 3 replicas — how does traffic reach all of them?",
+     "a": "The Service's selector builds **Endpoints** from matching pods; kube-proxy load-balances across them."
+    }
+   ]
+  },
+  "Terraform on AWS.pdf": {
+   "title": "Terraform on AWS — Auth, Multi-Provider, VPC Peering, Workspaces",
+   "explanation": "🎯 **Covers:** how Terraform authenticates to AWS (access keys vs **instance profile / assume-role**), deploying a VPC module, running **multiple providers** (two VPCs), security/network deployment with **VPC peering**, and **workspaces** for env separation.\n💡 **Why it matters:** Auth method determines whether credentials live on disk at all; workspaces are the standard pattern for dev/stage/prod on one codebase with separate state.\n⚠️ **Gotcha:** VPC peering is **non-transitive** and cannot overlap CIDRs — plan addressing before you peer. Never bake access keys into config; use roles.",
+   "key_concepts": [
+    "Auth: **instance profile / assume-role** beats static access keys (nothing on disk)",
+    "Multiple `provider` blocks = operate two regions/accounts from one config",
+    "**VPC peering** connects VPCs with private IPs — non-transitive, no CIDR overlap",
+    "**Workspaces** = one codebase, separate state per environment"
+   ],
+   "gotchas": [
+    "Peering is **not transitive**: A↔B and B↔C does not give A↔C",
+    "Hardcoded keys in config = leak; use roles/profiles",
+    "Workspaces isolate state, not your discipline — tfvars per workspace"
+   ],
+   "questions": [
+    {
+     "q": "Why prefer an instance profile over access keys?",
+     "a": "Short-lived credentials via IAM role — nothing long-lived to leak or rotate on disk."
+    },
+    {
+     "q": "Peered A↔B and B↔C — can A reach C?",
+     "a": "**No** — peering is non-transitive; you'd need A↔C directly (or Transit Gateway)."
+    },
+    {
+     "q": "What does a workspace give you?",
+     "a": "Isolated **state** per environment (dev/stage/prd) from one config — `terraform workspace select prod`."
+    }
+   ]
+  },
+  "TERRAFORM.pdf": {
+   "title": "Terraform Core — CLI Flow, Networking, State, Loops, Modules",
+   "explanation": "🎯 **Covers:** the command flow (`init → fmt → validate → plan -out → apply`), CIDR subnet math, VPC/subnet/gateway/route-table wiring, state locking, variables/locals/outputs/sensitive, looping (count, for_each, for expressions), `cidrsubnet`, and module structure with S3 module.\n💡 **Why it matters:** This is the language-and-tooling backbone; subnet arithmetic and the loop constructs are what turn a hand-built VPC into a parameterized module.\n⚠️ **Gotcha:** `/25` = 128 addresses, 25 network bits — get the mask wrong and subnets overlap. `sensitive = true` hides values from CLI output only, **not** from state.",
+   "key_concepts": [
+    "Command flow: `init → fmt → validate → plan -out → apply`",
+    "/25 network = 2⁷ = **128 addresses**; subnets carve the VPC",
+    "State gets **locked** during apply — prevents concurrent corrupting runs",
+    "locals = computed values; variables = inputs; outputs = exports",
+    "**for_each is stable, count re-indexes**; `cidrsubnet()` carves subnets mathematically",
+    "A module is a folder with its own variables/outputs"
+   ],
+   "gotchas": [
+    "`sensitive = true` hides CLI output **but the value still sits in tfstate**",
+    "`plan -out` freezes the plan so apply matches exactly what you reviewed",
+    "Route tables/gateways need explicit associations — creating them isn't enough"
+   ],
+   "questions": [
+    {
+     "q": "How many usable addresses in a /25?",
+     "a": "2⁷ = 128 total (126 usable after network/broadcast)."
+    },
+    {
+     "q": "count vs for_each for a user list?",
+     "a": "`for_each` — keyed by name; removal destroys only that user. `count` re-indexes everyone after it."
+    },
+    {
+     "q": "Where can secrets still be read even with `sensitive = true`?",
+     "a": "In `terraform.tfstate` — it's plaintext; protect the backend instead."
+    }
+   ]
+  },
+  "Tasks - Kubernetes Deployment_eec4ffdd346148a399b01fe1419e058c-101126-1849-1596.pdf": {
+   "title": "Hands-on Tasks — RKE2 + Rancher Build Lab",
+   "explanation": "🎯 **Covers:** a graded exercise set: build 3 Ubuntu 24.04 VMs for RKE2 masters, install RKE2 **v1.32.9+rke2r1**, install Helm, deploy Rancher on the upstream, register a **downstream cluster** through the Rancher UI, verify **Longhorn** StorageClass, and run a Rancher **backup/restore** — with exact IPs and runbook steps.\n💡 **Why it matters:** This is the practical counterpart to the Rancher docs — the same sequence you'd execute for a real cluster delivery.\n⚠️ **Gotcha:** Version pins matter (`INSTALL_RKE2_VERSION`); restore requires the backup PV to exist in `cattle-resources-system`, and Rancher restarts during restore.",
+   "key_concepts": [
+    "3 × Ubuntu 24.04 VMs = RKE2 masters; pin `INSTALL_RKE2_VERSION=v1.32.9+rke2r1`",
+    "Rancher deploys via **cert-manager first, then Helm** into `cattle-system`",
+    "Downstream clusters register through the **Rancher UI**",
+    "Longhorn verified via `kubectl get sc` (default-class annotation)",
+    "Backup/Restore runs from the Rancher UI"
+   ],
+   "gotchas": [
+    "Agents join with the **server node-token** pointing at the master — wrong token = silent loop",
+    "Restore **restarts Rancher** (API limited) and needs the backup PV in `cattle-resources-system`"
+   ],
+   "questions": [
+    {
+     "q": "Where does an agent get its join token?",
+     "a": "`cat /var/lib/rancher/rke2/server/node-token` on a server node; config points `server: https://<master>:9345`."
+    },
+    {
+     "q": "How do you verify Longhorn is default?",
+     "a": "`kubectl get sc` — look for the default-class annotation on the Longhorn StorageClass."
+    },
+    {
+     "q": "What happens to Rancher during restore?",
+     "a": "It restarts and its API is limited — treat as a maintenance window."
+    }
+   ]
+  },
+  "SONARQUBE.pdf": {
+   "title": "SonarQube — Static Analysis in Jenkins Pipeline",
+   "explanation": "🎯 **Covers:** SonarQube implementation plan, scanner setup (checkout code → scanner ZIP → language), generating an auth **token**, and the Jenkins **Groovy pipeline** stages that clone the branch and run the scan.\n💡 **Why it matters:** Code-quality gates belong in CI — SonarQube in the pipeline blocks regressions (bugs, vulnerabilities, smells) before merge.\n⚠️ **Gotcha:** The token in this doc is a **live credential in plain text — rotate it**. Tokens should come from Jenkins credentials store, never the Jenkinsfile.\n🔒 *Credential text is masked in the slide-text panel below; it remains visible in the page screenshot.*",
+   "key_concepts": [
+    "Pipeline: **checkout code → scanner (ZIP + language) → scan**",
+    "Auth via SonarQube **token** — stored in Jenkins credentials, never the Jenkinsfile",
+    "Quality gates block merges on bugs/vulnerabilities/smells"
+   ],
+   "gotchas": [
+    "This doc contains a **live token — rotate it**",
+    "Inline tokens in a Groovy pipeline leak into logs and history"
+   ],
+   "questions": [
+    {
+     "q": "Where should the Sonar token live?",
+     "a": "Jenkins **credentials store**, referenced by ID in the pipeline."
+    },
+    {
+     "q": "What stops a bad merge?",
+     "a": "The **quality gate** — thresholds on bugs/vulnerabilities/coverage that fail the build."
+    }
+   ]
+  },
+  "RUNNING AND MANAGING PODS.pdf": {
+   "title": "Running & Managing Pods — Lifecycle, Multi-container, Probes",
+   "explanation": "🎯 **Covers:** pods as the abstraction over containers, controllers managing pods, port-forwarding, **multi-container pods**, restart policies, pod lifecycle/phases, and defining health with liveness/readiness plus **startup probes** — with demos.\n💡 **Why it matters:** Restart policy + probes are what make a pod self-healing; misconfigured probes are the #1 cause of crash-loop and traffic-loss incidents.\n⚠️ **Gotcha:** `restartPolicy` applies to the pod, not the container; liveness that depends on a downstream service can cascade failures — keep it local. Use startup probes for slow starters instead of loosening liveness.",
+   "key_concepts": [
+    "A **Pod** abstracts containers for manageability; controllers (Deployment/ReplicaSet) own them",
+    "`kubectl port-forward` = quick local debugging",
+    "`restartPolicy` is **pod-level**: Always / OnFailure / Never",
+    "Probes: **liveness** (restart if dead), **readiness** (traffic or not), **startup** (grace for slow starters)",
+    "Multi-container pods share storage + network (sidecar pattern)"
+   ],
+   "gotchas": [
+    "Liveness probing a downstream service = cascading restarts — keep it local",
+    "restartPolicy restarts the **pod's containers**, not other pods"
+   ],
+   "questions": [
+    {
+     "q": "Which probe for a slow-starting app?",
+     "a": "**startup probe** — delays liveness until it succeeds, instead of loosening liveness forever."
+    },
+    {
+     "q": "Liveness vs readiness?",
+     "a": "Liveness failure → **restart**; readiness failure → removed from **Service endpoints** (no restart)."
+    },
+    {
+     "q": "Why a sidecar container?",
+     "a": "Shared lifecycle + shared volumes/network — e.g. log shipper or auth proxy beside the app."
+    }
+   ]
+  },
+  "MANAGING KUBERNETS API SERVER AND PODS.pdf": {
+   "title": "Managing the Kubernetes API Server — kubectl Internals & API Anatomy",
+   "explanation": "🎯 **Covers:** API server discovery (`api-resources`, `api-versions`), defining objects in YAML, creating resources via raw API calls, `kubectl` **dry-run** (client vs server) and **diff**, API groups & versioning (beta→GA), anatomy of an API request with `-v` verbosity, special requests, auth failure & missing-resource behavior.\n💡 **Why it matters:** Everything kubectl does is an HTTP call — once you see the URL/verb/body, RBAC, admission, and validation errors stop being mysterious.\n⚠️ **Gotcha:** Client dry-run skips server admission, so it can pass while a real apply fails — use `--dry-run=server` to validate webhooks/defaults.",
+   "key_concepts": [
+    "Everything is an **HTTP API call** — kubectl is just a client",
+    "`kubectl api-resources` / `api-versions` = discovery",
+    "`--dry-run=server` validates through admission; client does not",
+    "API **groups + versioning**: v1 core, apps/v1 — beta may change/vanish",
+    "`kubectl -v=8` reveals verb/URL/body of each request"
+   ],
+   "gotchas": [
+    "Client dry-run skips admission webhooks — can pass while real apply fails",
+    "403 = authz denial, 404 = wrong path/resource — different fixes"
+   ],
+   "questions": [
+    {
+     "q": "Which dry-run catches admission-webhook rejections?",
+     "a": "`--dry-run=server` — it goes through the same validation chain."
+    },
+    {
+     "q": "403 vs 404 from the API?",
+     "a": "403 = **not allowed** (RBAC); 404 = wrong path/resource (or wrong namespace)."
+    },
+    {
+     "q": "What does -v=8 show?",
+     "a": "The raw requests: method, URL, headers, body, response — the API anatomy."
+    }
+   ]
+  },
+  "KUBERNETES STORAGE AND SCHEDULING.pdf": {
+   "title": "Kubernetes Storage — PV/PVC, Access Modes, Dynamic Provisioning",
+   "explanation": "🎯 **Covers:** ephemeral vs persistent storage, **PV/PVC** binding model, access modes (ReadWriteOnce / ReadWriteMany / ReadOnlyMany), storage lifecycle (provision→bind→use→reclaim), defining PVs & PVCs, a hands-on lab, and **dynamic provisioning** via StorageClass.\n💡 **Why it matters:** Storage is the stateful half of running workloads — understanding the PV/PVC decoupling is what lets developers claim storage without knowing the backend.\n⚠️ **Gotcha:** **RWO means one node**, not one pod — two pods on the same node can still share it; RWX needs a backend that supports it (NFS/Longhorn). Default StorageClass controls what a bare PVC gets.",
+   "key_concepts": [
+    "Ephemeral dies with the pod; **PV/PVC** decouple storage from pods",
+    "Access modes: **RWO = one node** · RWX = many nodes read-write · ROX read-only",
+    "Lifecycle: provision → bind → use → release → reclaim (Retain/Delete)",
+    "**Dynamic provisioning**: StorageClass auto-creates the PV for a claim"
+   ],
+   "gotchas": [
+    "Bare PVC with no default StorageClass → Pending forever",
+    "Two pods on *different* nodes + RWO → second stuck `ContainerCreating`"
+   ],
+   "questions": [
+    {
+     "q": "PVC stuck Pending — why?",
+     "a": "No PV matches capacity/accessModes, or no default StorageClass for dynamic provisioning."
+    },
+    {
+     "q": "Can two pods share one RWO volume?",
+     "a": "Yes if they're on the **same node** — RWO is node-level, not pod-level."
+    },
+    {
+     "q": "Retain vs Delete reclaim?",
+     "a": "**Retain**: PV survives claim release (manual cleanup); **Delete**: PV + backing storage removed."
+    }
+   ]
+  },
+  "Kubernetes Security.pdf": {
+   "title": "Kubernetes Security — Overview (screenshot-based deck)",
+   "explanation": "🎯 **Covers:** Kubernetes security concepts across 5 visual slides; the text layer is mostly titles, so the screenshots carry the detail.\n💡 **Why it matters:** Cluster security is layered — authn/authz, RBAC, network policy, secrets, and pod hardening each close a different class of attack.\n⚠️ **Gotcha:** Default configurations are permissive; treat \"it works out of the box\" as a finding, not a baseline.\n🔍 *Use the click-to-zoom viewer to read these slides — their text layer is thin.*",
+   "key_concepts": [
+    "Security is **layered**: authn → authz/RBAC → network policy → secrets → pod hardening",
+    "Default settings are permissive — least privilege must be applied deliberately",
+    "Default ServiceAccount tokens and `privileged: true` are common finding #1"
+   ],
+   "gotchas": [
+    "\"It works out of the box\" ≠ secure baseline",
+    "RBAC verbs are additive — audit who can actually do what"
+   ],
+   "questions": [
+    {
+     "q": "Name the security layers in order.",
+     "a": "Authn → authz (RBAC) → admission → network policy → secrets → pod/container hardening."
+    },
+    {
+     "q": "Why is the default ServiceAccount a finding?",
+     "a": "Pods get a mounted token with cluster access by default — disable automount and use dedicated SAs."
+    }
+   ]
+  },
+  "Terraform Notes.pdf": {
+   "title": "Terraform Notes — Full Course Notes (63 pages)",
+   "explanation": "🎯 **Covers:** the complete Terraform-on-AWS syllabus in one notebook: AWS account/IAM setup, providers & resources, data sources, variables, outputs, `terraform {}` block, **state & remote state** (+ migration, inspection), **state drift** (overwrite vs refresh-only, lost state), functions, code enhancement, `count`/`for_each`, refactoring (`moved`/`removed`), workflow, import, **modules** (versioning, data in/out, registry), **security** (env vars, external secrets, securing state, keeping secrets out of state), and troubleshooting.\n💡 **Why it matters:** This is the master reference — the state/drift and modules sections are where teams normally get hurt, and the security section closes the loop on credentials.\n⚠️ **Gotcha:** Pages 2, 8–10, 13, 16, 23, 48–52, 56, 58–60, 62–63 are screenshot-only — click any page to inspect at full resolution.\n🔒 *AWS credentials on the setup page are masked in the text panels; they remain visible in the page-1 screenshot — rotate that key pair.*",
+   "key_concepts": [
+    "**State = Terraform's memory** — the graph of what it created; lose it and Terraform no longer knows your infra",
+    "Drift: `apply` = **overwrite** manual changes · `apply -refresh-only` = **accept** them",
+    "**Remote state (S3 + locking)** is mandatory for teams",
+    "**for_each stable, count re-indexes**",
+    "Modules: variables flow down, outputs flow up — pin versions",
+    "Secrets: env vars / external stores; `sensitive` hides CLI output, **not state**"
+   ],
+   "gotchas": [
+    "Lost state ≠ lost infra — restore from versioning or `terraform import`",
+    "Renaming a block destroys + recreates — use `moved` blocks",
+    "tfstate holds secrets in plaintext — encrypt + lock the backend"
+   ],
+   "questions": [
+    {
+     "q": "A teammate hand-edited the SG in the console. Two options?",
+     "a": "**Overwrite:** `terraform apply`. **Accept:** `apply -refresh-only`, then fix config deliberately."
+    },
+    {
+     "q": "You deleted terraform.tfstate — is the infra gone?",
+     "a": "No — restore state from bucket versioning or `terraform import` each resource."
+    },
+    {
+     "q": "Rename a resource block without destroying it?",
+     "a": "`moved { from = aws_instance.old to = aws_instance.new }` — state-only update."
+    },
+    {
+     "q": "Why for_each over count for users?",
+     "a": "Removal with `count` shifts indexes and recreates; `for_each` keys by name — only the removed one is destroyed."
+    },
+    {
+     "q": "Where do secrets end up despite `sensitive = true`?",
+     "a": "In tfstate, plaintext — encrypt/lock the backend and keep secrets in env vars/external managers."
+    }
+   ]
+  },
+  "KUBERNETES NETWORKING.pdf": {
+   "title": "Kubernetes Networking — CNI, Services, Ingress",
+   "explanation": "🎯 **Covers:** the networking model (pod traffic crosses nodes via **tunnels**, every node has a tunnel interface), Calico routing pods **without NAT**, cluster DNS (kube-dns configmap mounted into pods), Service kinds — **ClusterIP → NodePort → LoadBalancer** — kube-proxy programming iptables on every node, and **Ingress** for HTTP access from outside.\n💡 **Why it matters:** This is the mental map for every \"pod can't reach X\" ticket — tunnel, DNS, service chain, ingress each fail differently.\n⚠️ **Gotcha:** The chain is layered: LoadBalancer sits on NodePort sits on ClusterIP — debugging starts at the bottom and works up. Azure provisions the public IP at the LoadBalancer layer.",
+   "key_concepts": [
+    "Pods talk **without NAT** — real pod IPs end to end",
+    "Every node gets a **tunnel interface** (VXLAN/IPIP) to reach remote pods",
+    "**kube-proxy** writes iptables; Services balance ClusterIP → pods",
+    "Chain: **LoadBalancer → NodePort → ClusterIP**",
+    "**Ingress** = one HTTP entry — one cloud LB, many Services"
+   ],
+   "gotchas": [
+    "Overlay tunnels add overhead — watch MTU/PMTU",
+    "Ingress needs a controller installed — the object alone does nothing"
+   ],
+   "questions": [
+    {
+     "q": "Pod A → pod B on another node — IP rewritten?",
+     "a": "No — Calico routes **real pod IPs**; NAT only at the edge."
+    },
+    {
+     "q": "Service types from outside in?",
+     "a": "LoadBalancer → NodePort → ClusterIP → Endpoints → Pods."
+    },
+    {
+     "q": "Why Ingress over one LB per service?",
+     "a": "**One** LB, host/path routing, TLS once — cheaper and simpler."
+    }
+   ]
+  },
+  "KUBERNETES Labels,Annotations, and Namespaces.pdf": {
+   "title": "Labels, Annotations & Namespaces — Organizing Kubernetes Objects",
+   "explanation": "🎯 **Covers:** namespaces as security/naming/resource boundaries (and `Namespace=True` object ops), creating deployments in a namespace, **labels** to act on object groups, selectors for querying pod subsets, node labels for scheduling (GPU vs SSD nodes), how Deployments/ReplicaSets label pods (`pod-template-hash`), and **annotations** for build/release/image metadata.\n💡 **Why it matters:** Labels are the glue between objects — Service→Pod matching, scheduling constraints, and bulk operations all ride on selectors.\n⚠️ **Gotcha:** Labels select, annotations describe — annotations are never used for scheduling or selection. Changing a pod template label spins a **new ReplicaSet**.",
+   "key_concepts": [
+    "**Namespaces** = boundary for security, naming, quotas",
+    "**Labels** drive selection: Service→Pods, nodeSelector, rollout matching",
+    "`pod-template-hash` isolates old/new ReplicaSets",
+    "**Annotations** = metadata tools read — never selection"
+   ],
+   "gotchas": [
+    "Editing the selector breaks matching → recreate",
+    "Annotations never affect scheduling"
+   ],
+   "questions": [
+    {
+     "q": "Label vs annotation?",
+     "a": "Labels are **selected on**; annotations are **read** by tooling only."
+    },
+    {
+     "q": "pod-template-hash purpose?",
+     "a": "Distinguishes ReplicaSets so old/new coexist during rollout."
+    },
+    {
+     "q": "How does a Service find pods?",
+     "a": "By **label selector**, not pod names."
+    }
+   ]
+  },
+  "KUBERNETES INSTALL.pdf": {
+   "title": "Kubernetes Install — kubeadm Fundamentals + AKS Demo",
+   "explanation": "🎯 **Covers:** manual cluster bootstrap: pre-flight checks, starting **kubelet + containerd**, `kubeadm` cluster creation, the kubeconfig files (**admin.conf, kubelet.conf, controller-manager, scheduler**), `kubeadm join` with extra flags, node **CSR** flow into the API server, plus a cloud-path demo creating an **AKS** cluster via Azure CLI.\n💡 **Why it matters:** Understanding what kubeadm generates (certs, kubeconfigs, static pods) is what separates cluster operators from cluster users.\n⚠️ **Gotcha:** Page 1 lists **server IPs with usernames and passwords in plain text — rotate those logins**. They are masked in the text panels but visible in the page-1 screenshot.",
+   "key_concepts": [
+    "`kubeadm init` = preflight + boot control plane",
+    "Services: **kubelet + containerd** (Docker removed)",
+    "Kubeconfigs: admin/kubelet/controller-manager/scheduler.conf",
+    "Workers `kubeadm join` → approve **CSR**s",
+    "Managed alternative: **AKS"
+   ],
+   "gotchas": [
+    "Doc contains real cluster credentials — rotate",
+    "Join tokens expire — `kubeadm token create"
+   ],
+   "questions": [
+    {
+     "q": "Which kubeconfig administers the cluster?",
+     "a": "`admin.conf` → KUBECONFIG or `~/.kube/config`."
+    },
+    {
+     "q": "Why swap off?",
+     "a": "kubelet refuses scheduling — memory guarantees break."
+    },
+    {
+     "q": "After `kubeadm join`?",
+     "a": "Node sends a **CSR**; approve → certs issued → Ready."
+    }
+   ]
+  },
+  "Kubernetes Controller.pdf": {
+   "title": "Kubernetes Controller — Single-Slide Overview (screenshot deck)",
+   "explanation": "🎯 **Covers:** one dense slide introducing controllers — the reconcile loops that watch desired state and drive actual state toward it (Deployments, ReplicaSets, Node controller, etc.).\n💡 **Why it matters:** \"Controllers watch and reconcile\" is the core control-loop idea behind all of Kubernetes — worth internalizing even from one slide.\n⚠️ **Gotcha:** The text layer is nearly empty here — click the page to inspect the screenshot at full resolution.",
+   "key_concepts": [
+    "Controller = **reconcile loop**: desired vs actual → act",
+    "Deployment → **ReplicaSet** → Pods"
+   ],
+   "gotchas": [
+    "The loop never ends — constant re-reconciliation"
+   ],
+   "questions": [
+    {
+     "q": "What is reconcile?",
+     "a": "Drive **actual** toward **desired** state — the control-loop pattern."
+    },
+    {
+     "q": "Deployment → Pod: between?",
+     "a": "A **ReplicaSet** manages pod replicas."
+    }
+   ]
+  },
+  "Kubernetes Config Maps.pdf": {
+   "title": "Kubernetes ConfigMaps — Configuration as Data (demo deck)",
+   "explanation": "🎯 **Covers:** ConfigMaps — decoupling configuration from container images — across a demo-heavy deck: creating ConfigMaps, consuming them as env vars and as **mounted volumes** in a pod's filesystem, and live demos.\n💡 **Why it matters:** The volume-mount pattern is how nginx/app configs get injected without rebuilding images — and updates propagate without redeploying code.\n⚠️ **Gotcha:** Env-var ConfigMaps are baked in at pod start; only **volume-mounted** keys update in place (and apps may still need a reload). This deck is screenshot-led — use the zoom viewer.",
+   "key_concepts": [
+    "ConfigMaps **decouple config from image**",
+    "Consume as **env vars** or **volume mount**",
+    "`kubectl create configmap app --from-file=..."
+   ],
+   "gotchas": [
+    "Env config baked at **start** — restart to pick up",
+    "Volume files update live; app may need reload"
+   ],
+   "questions": [
+    {
+     "q": "Env vs volume mount?",
+     "a": "Env: fixed at start. Volume: **live updates** — pick per app."
+    },
+    {
+     "q": "Why not bake config into image?",
+     "a": "One image across envs — only the ConfigMap changes."
+    }
+   ]
+  },
+  "KUBERNETES APPLICATION DEPLOYMENT.pdf": {
+   "title": "Application Deployment — Imperative vs Declarative",
+   "explanation": "🎯 **Covers:** the two deployment styles — **imperative** (`kubectl create deployment nginx --image=nginx`, one object at a time) vs **declarative** (manifests + apply) — then the deployment process: viewing containers, checking **logs**, launching a shell, and `describe` for state and events.\n💡 **Why it matters:** Imperative is for learning and fast experiments; declarative is what you commit — knowing both and when to switch is day-1 practice.\n⚠️ **Gotcha:** `describe` output is the first place to look when a pod misbehaves — the Events section usually names the actual failure.",
+   "key_concepts": [
+    "**Imperative** = quick learning commands; **declarative** = YAML + apply",
+    "Flow: write YAML → apply → rollout → verify",
+    "`kubectl describe` → **Events** = first stop for breakage",
+    "`logs -f` / `exec -it -- sh` for live debugging"
+   ],
+   "gotchas": [
+    "Imperative objects vanish with the cluster — keep everything in git"
+   ],
+   "questions": [
+    {
+     "q": "First command when a pod isn't Ready?",
+     "a": "`kubectl describe pod <n>` → read **Events** (image pull, scheduling, probes)."
+    },
+    {
+     "q": "Why declarative?",
+     "a": "Reproducible, reviewed, versioned — state lives in **git**."
+    }
+   ]
+  },
+  "KUBERNETES ADMINISTRATION.pdf": {
+   "title": "Kubernetes Administration — Architecture Fundamentals",
+   "explanation": "🎯 **Covers:** what a container orchestrator does (start/stop containers, workload placement, physical layout), the **Control Plane vs Node** split — API server as the single door for all changes, scheduler, controllers, etcd — the container-runtime shift (**Docker removed, replaced by containerd**), cluster add-ons (DNS, Ingress, dashboard), and networking principles (pod-to-pod without NAT, node agents to pods).\n💡 **Why it matters:** This is the architecture vocabulary every other deck in this folder builds on.\n⚠️ **Gotcha:** **Everything goes through the API server** — even kubelet check-ins; nothing talks to etcd or the scheduler directly.",
+   "key_concepts": [
+    "Orchestrator = placement, lifecycle, scaling, self-healing",
+    "Control plane: **API server** (everything through it), scheduler, controllers, etcd",
+    "**containerd** replaced Docker",
+    "Add-ons: DNS, ingress, dashboard",
+    "Pod-to-pod direct — **no NAT**"
+   ],
+   "gotchas": [
+    "etcd is the source of truth — back it up",
+    "CNI required before networking principles hold"
+   ],
+   "questions": [
+    {
+     "q": "What passes through the API server?",
+     "a": "**Everything** — kubectl, controllers, scheduler, dashboards."
+    },
+    {
+     "q": "Why was Docker removed?",
+     "a": "dockershim deprecated — runtimes use **CRI** (containerd) directly."
+    },
+    {
+     "q": "Three add-ons?",
+     "a": "CoreDNS, ingress controller, dashboard."
+    }
+   ]
+  },
+  "Kubectl cheat sheet.pdf": {
+   "title": "kubectl Cheat Sheet (Ops Log) — Real-World Runbook (INTERNAL)",
+   "explanation": "🎯 **Covers:** 44 pages of genuine operational material: `srctl`/kubectl aliases, deleting jobs so pods don't recreate, scaling statefulsets, node troubleshooting (`describe nodes` → conditions/capacity/allocatable), pod anti-affinity snippets, GPU node inspection, etcd member output, and real incident resolutions.\n💡 **Why it matters:** Despite the name, this is an **operations log/runbook** — the patterns (drain, scale-to-0, delete-job, describe-node) are exactly what you'll run in production.\n⚠️ **Gotcha:** Contains **internal hostnames, IPs, user IDs, chat logs and internal URLs** — internal-use only, never publish. Some credential-shaped strings are masked in text panels; the screenshots still show them.",
+   "key_concepts": [
+    "Internal **ops runbook**: aliases (`srctl`), node inventory",
+    "Delete alone doesn't stop recreation — scale the **parent** to 0",
+    "Node triage: `describe node` → conditions/capacity/allocatable",
+    "Maintenance: **cordon → drain → work → uncordon"
+   ],
+   "gotchas": [
+    "**Internal content** — ops chat hostnames/IPs; prefer private repo",
+    "Deleting a healthy Deployment's pod just gets it recreated"
+   ],
+   "questions": [
+    {
+     "q": "Pod keeps returning after delete?",
+     "a": "Its **controller** recreates it — scale Deployment/StatefulSet to 0."
+    },
+    {
+     "q": "First command for a suspect node?",
+     "a": "`kubectl describe node <n>` — conditions (Memory/Disk/PID pressure)."
+    },
+    {
+     "q": "Why cordon before drain?",
+     "a": "Mark unschedulable **before** evicting — nothing new lands."
+    }
+   ]
+  },
+  "GRAFANA QUERIESPROM SETUPMOSAIC INTEG.pdf": {
+   "title": "Grafana Queries · Prometheus Setup · Mosaic Integration",
+   "explanation": "🎯 **Covers:** Prometheus query basics (with docs links), alert-expression hardening (e.g. `clamp_max(...>0 OR ...) — don't alert on null data`), node/GPU issue alerts, adding a Prometheus **data source**, migrating/importing dashboards between Grafana instances, setting **alerts**, notification **contact points and policies**, and webhook payloads for integration.\n💡 **Why it matters:** This is the monitoring stack wiring — queries feed dashboards, dashboards feed alerts, alerts feed notification channels.\n⚠️ **Gotcha:** Watch the null-data trap: an expression returning empty on healthy nodes fires false alerts — clamp/OR a zero vector. The deck also embeds webhook payloads — keep endpoints secret.",
+   "key_concepts": [
+    "PromQL null-safety: `or vector(0)` keeps charts/alerts alive",
+    "Alert pipeline: **rule → contact point → notification policy**",
+    "Webhook payloads carry labels/annotations",
+    "Dashboard **import/export as JSON**"
+   ],
+   "gotchas": [
+    "**No data** silently kills alerts — guard with `or vector(0)`",
+    "Doc contains real endpoints — treat as secret"
+   ],
+   "questions": [
+    {
+     "q": "Chart gaps when a metric vanishes?",
+     "a": "Append `or vector(0)` for a zero fallback."
+    },
+    {
+     "q": "Alert routing order?",
+     "a": "Rule fires → **notification policy** matches labels → **contact point** delivers."
+    }
+   ]
+  },
+  "GRAFANA.pdf": {
+   "title": "Grafana — Links, Queries & SQL Joins",
+   "explanation": "🎯 **Covers:** official Grafana getting-started links, real dashboards queries using `label_replace` chains over `kube_pod_labels` grouped by namespace/pod/job/user, and mixing in SQL: joining run tables (`aicloud_wlm.runs`) with k8s names, plus **outer joins** across two queries in a panel.\n💡 **Why it matters:** Real dashboards rarely survive on one query — label rewriting and mixed SQL+PromQL joins are the practical tricks for correlating platform data with cluster metrics.\n⚠️ **Gotcha:** `label_replace` needs the regex capture — a non-matching source label silently yields an empty value, so verify with a table panel first.",
+   "key_concepts": [
+    "`label_replace()` chains map pod labels into results",
+    "Mix **SQL + PromQL** in one dashboard",
+    "Combine two queries with **outer join**",
+    "Docs: grafana.com/docs · prometheus.io/docs"
+   ],
+   "gotchas": [
+    "label_replace regex needs a **capture group**"
+   ],
+   "questions": [
+    {
+     "q": "label_replace(v, dst, '$1', src, '(.*)')?",
+     "a": "Copies label **src** → **dst** via capture — surfaces k8s labels in tables."
+    },
+    {
+     "q": "Combine two queries?",
+     "a": "Transform → **outer join** on labels/time — e.g. requests vs errors."
+    }
+   ]
+  },
+  "ANSIBLE.pdf": {
+   "title": "Ansible — Playbook Run & Structure (MLP Ops)",
+   "explanation": "Hands-on notes for running the MLP operations deploy playbook: invocation with verbose output, inventory, vars and roles.",
+   "key_concepts": [
+    "Run: `ansible-playbook /ansible/.../Deploy_MLP.yaml -vvv` — `-vvv` shows every task/module call",
+    "**Inventory** lists the target hosts the playbook acts on",
+    "Playbooks are organized into **vars + roles**",
+    "Other examples section shows variations for different deploys"
+   ],
+   "gotchas": [
+    "Paths are MLP-specific — adapt inventory and playbook location"
+   ],
+   "questions": [
+    {
+     "q": "What does `-vvv` do in ansible-playbook?",
+     "a": "Raises verbosity to level 3 — prints module arguments and full task output for debugging."
+    },
+    {
+     "q": "What does the inventory define?",
+     "a": "The target hosts (and groups) the playbook will run against."
+    }
+   ]
+  },
+  "ANSIBL_PODE.pdf": {
+   "title": "Ansible in a Pod — Kubeconfig PV & Passwordless SSH",
+   "explanation": "Runs Ansible from inside the cluster: an ansible container in a pod with kubeconfig + playbooks on PersistentVolumes, plus SSH key setup.",
+   "key_concepts": [
+    "The pod reaches the cluster via a **kubeconfig PV** mounted at `/ansible/.kube` (hostPath, RWO 10Gi)",
+    "Collections offline: `ansible-galaxy collection install <tar> --no-deps`",
+    "Passwordless SSH: `ssh-keygen` → append public key to `~/.ssh/authorized_keys` (600/700 perms)",
+    "Custom image: `docker build -t ansible:latest .` from a simple Dockerfile"
+   ],
+   "gotchas": [
+    "hostPath volumes pin the data to one node — pod won't migrate cleanly",
+    "Internal Confluence links reference the setup docs"
+   ],
+   "questions": [
+    {
+     "q": "How does the ansible pod authenticate to the cluster?",
+     "a": "A kubeconfig file served through a **PersistentVolume** mounted at the pod's `.kube` path."
+    },
+    {
+     "q": "How do you install an Ansible collection without network access?",
+     "a": "`ansible-galaxy collection install <tar file> --no-deps` from a local tarball."
+    },
+    {
+     "q": "Which permissions matter for SSH keys?",
+     "a": "`authorized_keys` = 600, `~/.ssh` = 700 — sshd refuses loose permissions."
+    }
+   ]
+  },
+  "Azure DevOps Containers.pdf": {
+   "title": "Azure DevOps — Containers: Registry, Instances & Web Apps",
+   "explanation": "MS Learn exercises: build a custom Docker image, push it to Azure Container Registry, then run it via Container Instances or a Web App.",
+   "key_concepts": [
+    "Build a **custom Docker image** and push it to **Azure Container Registry (ACR)**",
+    "Registry admin account enables docker-login style auth (shared username/password)",
+    "**ACI** = run a container on demand; **Web App** = run it as an app service with image redeploy support"
+   ],
+   "gotchas": [
+    "The doc contains **live registry admin passwords** — rotate them",
+    "Admin-account credentials are shared — prefer service principals/managed identity"
+   ],
+   "questions": [
+    {
+     "q": "ACR vs Azure Container Instances?",
+     "a": "ACR **stores images**; ACI **runs** a single container on demand."
+    },
+    {
+     "q": "Why avoid the registry admin account?",
+     "a": "It's a shared static credential — use managed identity/service principals in real pipelines."
+    }
+   ]
+  },
+  "Azure DevOps Kubernetes.pdf": {
+   "title": "Azure DevOps — Intro to Kubernetes (MS Learn)",
+   "explanation": "Screenshot-driven notes from the Microsoft Learn intro-to-Kubernetes module — how the control plane and nodes work.",
+   "key_concepts": [
+    "Follows MS Learn **intro-to-kubernetes** module (how-kubernetes-works)",
+    "Mostly screenshots — pair with the live module links for reading"
+   ],
+   "gotchas": [
+    "Content is link-heavy — open the learn.microsoft.com pages for the real material"
+   ],
+   "questions": [
+    {
+     "q": "Which MS Learn module does this cover?",
+     "a": "`intro-to-kubernetes` — specifically 'How Kubernetes works'."
+    }
+   ]
+  },
+  "branchingstrat.pdf": {
+   "title": "Branching Strategy — UK Support Portal (INTERNAL)",
+   "explanation": "Confluence page on the UK Support Portal branching strategy: environments, servers and the stable-mainline Git model.",
+   "key_concepts": [
+    "High-level + detailed environment info (PROD/non-prod servers, Nexus repo)",
+    "References the **stable mainline branching model** (Atlassian Git + bitsnbites articles)",
+    "Environment map: Web / API / NGINX roles per server"
+   ],
+   "gotchas": [
+    "**INTERNAL** — real IPs, hostnames and URLs of production servers"
+   ],
+   "questions": [
+    {
+     "q": "Which branching model does it reference?",
+     "a": "A **stable mainline** model — main stays releasable, work happens on short-lived branches."
+    },
+    {
+     "q": "Which artifact repo is mentioned?",
+     "a": "Nexus Repository (hosting packages per environment)."
+    }
+   ]
+  },
+  "CHEATSHEET 2024.pdf": {
+   "title": "MLP Cheatsheet 2024 — GPU Platform Runbook (130 pages)",
+   "explanation": "The big one: MLP platform operations — GPU/CUDA compatibility, workload profiling, scheduler runbooks and monitoring, as one 130-page reference.",
+   "key_concepts": [
+    "GPU stack: NVIDIA driver 550 + CUDA driver 550 — **CUDA >550 needs mapping compat**",
+    "Test with `nvidia-smi` (devices 0–7); verify with a real job for framework tests",
+    "Framework compatibility: **PyTorch 2.1/2.5, TensorFlow 2.13**",
+    "Links to workload profiling guide, HQ scheduler runbook and monitoring alerts"
+   ],
+   "gotchas": [
+    "INTERNAL — dense with Confluence runbook links",
+    "130 pages — use the deck TOC to navigate"
+   ],
+   "questions": [
+    {
+     "q": "Which driver/CUDA pairing is stated as compatible?",
+     "a": "NVIDIA driver 550 with CUDA driver 550; CUDA >550 may require the CUDA-compat library mapping."
+    },
+    {
+     "q": "How do you quickly test GPUs?",
+     "a": "`nvidia-smi` for visibility (0–7); a real job for framework-level verification."
+    }
+   ]
+  },
+  "CHEATSHEET 2025.pdf": {
+   "title": "Containers Cheatsheet 2025 — Azure Learning Path",
+   "explanation": "Notes from the MS Learn 'administer containers in Azure' path — what a container is and building custom images.",
+   "key_concepts": [
+    "Container = a **loosely isolated environment** to build, deploy and scale apps",
+    "Building custom Docker images (MS Learn module exercises)",
+    "Follows the administer-containers-in-Azure learning path"
+   ],
+   "gotchas": [
+    "Mostly links + screenshots — keep the learn.microsoft.com path handy"
+   ],
+   "questions": [
+    {
+     "q": "MS definition of a container?",
+     "a": "A loosely isolated environment allowing an app to be built, shipped and run consistently."
+    }
+   ]
+  },
+  "DB SQL.pdf": {
+   "title": "DB SQL — AI Cloud WLM Operations Queries (INTERNAL)",
+   "explanation": "Ready-to-run SQL for the aicloud_wlm database: pool/core allocations, pod–node mapping, run status and per-user GPU-hours.",
+   "key_concepts": [
+    "**Group pool core allocation** queries (by group_id, with `deleted_at IS NULL` guard)",
+    "`pod_node_info` JOIN `pods` ON pod_id — locate a run's pods",
+    "Run/workload lookups from `aicloud_wlm.runs`",
+    "Per-user usage: `TIMESTAMPDIFF` between start_time and NOW/end"
+   ],
+   "gotchas": [
+    "INTERNAL schema — replace <GROUP_ID> placeholders before running"
+   ],
+   "questions": [
+    {
+     "q": "Which schema do the queries target?",
+     "a": "`aicloud_wlm` — pools, group allocations, pods, pod_node_info, runs."
+    },
+    {
+     "q": "How is usage time computed?",
+     "a": "`TIMESTAMPDIFF(SECOND, start_time, NOW())` for running jobs — or to end_time for terminated ones."
+    }
+   ]
+  },
+  "DOCKER COMMANDS.pdf": {
+   "title": "Docker Commands — First Container to Cleanup",
+   "explanation": "A 16-page hands-on tour: Dockerfile basics, running and inspecting containers, port mapping and the full cleanup toolbox.",
+   "key_concepts": [
+    "Dockerfile anatomy: **FROM** base, **RUN** install steps, **CMD** default command",
+    "`docker run -d` = background; `docker logs` = watch output; `docker port` = mapped ports shortcut",
+    "Root access for debugging: `docker exec --user root --workdir /root -it <img> /bin/bash`",
+    "Cleanup: `docker system prune -af`, `docker kill $(docker ps -q)`, `docker rmi $(docker images -q -f dangling=true)`"
+   ],
+   "gotchas": [
+    "`prune -af` removes **all** unused images — destructive beyond dangling"
+   ],
+   "questions": [
+    {
+     "q": "What does `docker system prune -af` do?",
+     "a": "Removes stopped containers, unused networks, dangling AND all unused images (a = all, f = no prompt)."
+    },
+    {
+     "q": "Why `docker port` over `docker ps`?",
+     "a": "It directly prints a container's public→private port mapping — no parsing."
+    },
+    {
+     "q": "Why exec with --user root?",
+     "a": "Many images default to non-root users — root lets you install packages and fix files inside the container."
+    }
+   ]
+  },
+  "ELASTIC SEARCHEFKKIBANA.pdf": {
+   "title": "Elasticsearch / EFK / Kibana — Shard Ops & Curator (INTERNAL)",
+   "explanation": "Operating an EFK logging stack: shard concepts, diagnosing unassigned shards on a red cluster, and retention via the curator CronJob.",
+   "key_concepts": [
+    "**Primary shards** hold the data; **replica shards** are copies for redundancy/HA",
+    "Red cluster = unassigned primaries — check `df -h` on the data path and shard allocation",
+    "Diagnosis: `GET _cat/shards?v` and `GET _cluster/allocation/explain?pretty`",
+    "Retention runs as the **elasticsearch-curator CronJob** (`kubectl describe cronjob ... -n logging`)"
+   ],
+   "gotchas": [
+    "INTERNAL ops log with Jira links and node details",
+    "Disk-full is the usual cause of unassigned shards"
+   ],
+   "questions": [
+    {
+     "q": "Primary vs replica shards?",
+     "a": "Primaries store documents; replicas are copies providing redundancy and read scaling."
+    },
+    {
+     "q": "First commands for unassigned shards?",
+     "a": "`_cat/shards?v` to list, `_cluster/allocation/explain?pretty` for the reason — then check disk (`df -h`)."
+    },
+    {
+     "q": "What does the curator CronJob do?",
+     "a": "Scheduled index lifecycle management — closes/deletes aged indices to control storage."
+    }
+   ]
+  }
+ },
+ "pages": {},
+ "topics": {
+  "Terraform Notes.pdf": [
+   {
+    "start": 1,
+    "title": "Terraform in 1 minute",
+    "plain": "Declarative IaC: you write **what should exist**, Terraform figures out create/update/destroy.",
+    "diagram": [
+     [
+      "box",
+      20,
+      35,
+      150,
+      60,
+      "You write|HCL config"
+     ],
+     [
+      "arrow",
+      170,
+      65,
+      250,
+      65,
+      "terraform plan"
+     ],
+     [
+      "box",
+      250,
+      35,
+      160,
+      60,
+      "Terraform Engine|diffs vs state"
+     ],
+     [
+      "arrow",
+      410,
+      65,
+      490,
+      65,
+      "apply"
+     ],
+     [
+      "box",
+      490,
+      35,
+      180,
+      60,
+      "Real Infrastructure|AWS · GCP · Azure"
+     ],
+     [
+      "arrow",
+      580,
+      95,
+      580,
+      130,
+      "updates",
+      "#10b981",
+      600,
+      112
+     ],
+     [
+      "box",
+      490,
+      130,
+      180,
+      40,
+      "tfstate (what exists)"
+     ]
+    ],
+    "height": 185
+   },
+   {
+    "start": 5,
+    "title": "Core workflow",
+    "plain": "init → validate → plan → apply → destroy. Every change re-planned against state.",
+    "diagram": [
+     [
+      "box",
+      15,
+      40,
+      120,
+      50,
+      "init"
+     ],
+     [
+      "box",
+      155,
+      40,
+      120,
+      50,
+      "validate"
+     ],
+     [
+      "box",
+      295,
+      40,
+      120,
+      50,
+      "plan"
+     ],
+     [
+      "box",
+      435,
+      40,
+      120,
+      50,
+      "apply"
+     ],
+     [
+      "box",
+      575,
+      40,
+      110,
+      50,
+      "destroy"
+     ],
+     [
+      "arrow",
+      135,
+      65,
+      155,
+      65
+     ],
+     [
+      "arrow",
+      275,
+      65,
+      295,
+      65
+     ],
+     [
+      "arrow",
+      415,
+      65,
+      435,
+      65
+     ],
+     [
+      "arrow",
+      555,
+      65,
+      575,
+      65
+     ],
+     [
+      "label",
+      350,
+      130,
+      "state locks during apply · plan = safe dry-run diff"
+     ]
+    ],
+    "height": 155
+   },
+   {
+    "start": 14,
+    "title": "State & locking",
+    "plain": "State = Terraform's memory. Losing it breaks plans; locking prevents concurrent corruption.",
+    "diagram": [
+     [
+      "box",
+      20,
+      30,
+      200,
+      55,
+      "terraform.tfstate|source of truth"
+     ],
+     [
+      "box",
+      20,
+      105,
+      200,
+      55,
+      "Remote backend|S3 + lock"
+     ],
+     [
+      "arrow",
+      220,
+      57,
+      360,
+      57,
+      "read"
+     ],
+     [
+      "arrow",
+      220,
+      132,
+      360,
+      132,
+      "state lock"
+     ],
+     [
+      "box",
+      360,
+      95,
+      150,
+      55,
+      "apply run"
+     ],
+     [
+      "arrow",
+      510,
+      122,
+      580,
+      122,
+      "act"
+     ],
+     [
+      "box",
+      580,
+      95,
+      100,
+      55,
+      "Cloud"
+     ]
+    ],
+    "height": 175
+   },
+   {
+    "start": 22,
+    "title": "Modules",
+    "plain": "Reusable packages: variables flow down, outputs flow up.",
+    "diagram": [
+     [
+      "box",
+      30,
+      45,
+      180,
+      55,
+      "Root config|main.tf"
+     ],
+     [
+      "arrow",
+      210,
+      72,
+      290,
+      72,
+      "vars in"
+     ],
+     [
+      "box",
+      290,
+      25,
+      180,
+      50,
+      "Module|network/"
+     ],
+     [
+      "box",
+      290,
+      85,
+      180,
+      50,
+      "Module|compute/"
+     ],
+     [
+      "arrow",
+      470,
+      50,
+      560,
+      50,
+      "outputs up"
+     ],
+     [
+      "arrow",
+      470,
+      110,
+      560,
+      110,
+      "outputs up"
+     ],
+     [
+      "box",
+      560,
+      70,
+      120,
+      50,
+      "Root values"
+     ]
+    ],
+    "height": 160
+   },
+   {
+    "start": 27,
+    "title": "count vs for_each",
+    "plain": "count re-indexes the whole list on removal; for_each keys by name and only touches the removed item.",
+    "diagram": [
+     [
+      "box",
+      25,
+      45,
+      190,
+      60,
+      "for_each = {a,b,c}|stable keys"
+     ],
+     [
+      "box",
+      25,
+      120,
+      190,
+      45,
+      "remove b → only b destroyed"
+     ],
+     [
+      "box",
+      420,
+      45,
+      190,
+      60,
+      "count = 3|indexes 0,1,2"
+     ],
+     [
+      "box",
+      420,
+      120,
+      190,
+      45,
+      "remove b → c recreated!"
+     ],
+     [
+      "arrow",
+      215,
+      90,
+      420,
+      75,
+      "prefer",
+      "#10b981",
+      318,
+      76
+     ]
+    ],
+    "height": 180
+   },
+   {
+    "start": 33,
+    "title": "Secrets in Terraform",
+    "plain": "sensitive=true hides CLI output but the value still sits in tfstate — protect the backend, keep secrets in env vars or external stores.",
+    "diagram": [
+     [
+      "box",
+      25,
+      50,
+      160,
+      55,
+      "var \"db_pass\"|sensitive = true"
+     ],
+     [
+      "arrow",
+      185,
+      77,
+      285,
+      77,
+      "hidden in CLI"
+     ],
+     [
+      "box",
+      285,
+      50,
+      170,
+      55,
+      "CLI · logs · plan"
+     ],
+     [
+      "arrow",
+      455,
+      77,
+      540,
+      77,
+      "BUT"
+     ],
+     [
+      "box",
+      540,
+      50,
+      140,
+      55,
+      "tfstate|plaintext!"
+     ],
+     [
+      "arrow",
+      610,
+      105,
+      610,
+      135,
+      "encrypt backend"
+     ],
+     [
+      "box",
+      520,
+      135,
+      160,
+      40,
+      "S3 + KMS + lock"
+     ]
+    ],
+    "height": 185
+   },
+   {
+    "start": 38,
+    "title": "Drift: overwrite or accept",
+    "plain": "apply = overwrite manual changes; apply -refresh-only = accept them. Then fix config deliberately.",
+    "diagram": [
+     [
+      "box",
+      30,
+      40,
+      180,
+      55,
+      "Manual change|in console"
+     ],
+     [
+      "arrow",
+      110,
+      95,
+      110,
+      125
+     ],
+     [
+      "box",
+      30,
+      125,
+      180,
+      45,
+      "tfstate ≠ config"
+     ],
+     [
+      "arrow",
+      210,
+      147,
+      320,
+      100,
+      "apply"
+     ],
+     [
+      "arrow",
+      210,
+      110,
+      320,
+      145,
+      "-refresh-only"
+     ],
+     [
+      "box",
+      320,
+      75,
+      160,
+      50,
+      "OVERWRITE"
+     ],
+     [
+      "box",
+      320,
+      130,
+      160,
+      45,
+      "ACCEPT change"
+     ]
+    ],
+    "height": 190
+   }
+  ],
+  "KUBERNETES NETWORKING.pdf": [
+   {
+    "start": 1,
+    "title": "Pod networking — CNI & tunnels",
+    "plain": "Pods talk with **real pod IPs, no NAT** — each node has a tunnel interface (VXLAN/IPIP) to reach remote pods.",
+    "diagram": [
+     [
+      "box",
+      25,
+      30,
+      150,
+      45,
+      "Node A"
+     ],
+     [
+      "box",
+      60,
+      85,
+      80,
+      40,
+      "Pod A|10.1.1.5"
+     ],
+     [
+      "box",
+      525,
+      30,
+      150,
+      45,
+      "Node B"
+     ],
+     [
+      "box",
+      560,
+      85,
+      80,
+      40,
+      "Pod B|10.1.2.7"
+     ],
+     [
+      "arrow",
+      140,
+      105,
+      560,
+      105,
+      "tunnel iface · real IP · no NAT",
+      "#10b981",
+      350,
+      96
+     ],
+     [
+      "label",
+      350,
+      45,
+      "Calico routes between nodes — packet keeps its pod IP"
+     ],
+     [
+      "label",
+      350,
+      155,
+      "Underlay (node network) carries the encapsulated packet"
+     ]
+    ],
+    "height": 170
+   },
+   {
+    "start": 3,
+    "title": "Cluster DNS",
+    "plain": "Pods resolve Service names via kube-dns — config lives in a ConfigMap mounted as a volume.",
+    "diagram": [
+     [
+      "box",
+      30,
+      55,
+      150,
+      50,
+      "Pod|curl api-svc"
+     ],
+     [
+      "arrow",
+      180,
+      80,
+      285,
+      80,
+      "DNS query"
+     ],
+     [
+      "box",
+      285,
+      55,
+      170,
+      50,
+      "kube-dns|CoreDNS"
+     ],
+     [
+      "arrow",
+      455,
+      80,
+      545,
+      80,
+      "returns"
+     ],
+     [
+      "box",
+      545,
+      55,
+      135,
+      50,
+      "Service IP"
+     ],
+     [
+      "label",
+      350,
+      150,
+      "DNS ConfigMap mounted as volume → resolv.conf in every pod"
+     ]
+    ],
+    "height": 165
+   },
+   {
+    "start": 5,
+    "title": "Services — ClusterIP → NodePort → LoadBalancer",
+    "plain": "Each type builds on the previous one — the same pod traffic path with more external reach.",
+    "diagram": [
+     [
+      "box",
+      20,
+      60,
+      150,
+      50,
+      "LoadBalancer|cloud LB"
+     ],
+     [
+      "arrow",
+      170,
+      85,
+      240,
+      85
+     ],
+     [
+      "box",
+      240,
+      60,
+      140,
+      50,
+      "NodePort|:30080"
+     ],
+     [
+      "arrow",
+      380,
+      85,
+      450,
+      85
+     ],
+     [
+      "box",
+      450,
+      60,
+      130,
+      50,
+      "ClusterIP"
+     ],
+     [
+      "arrow",
+      580,
+      85,
+      620,
+      85
+     ],
+     [
+      "box",
+      620,
+      60,
+      65,
+      50,
+      "Pods"
+     ],
+     [
+      "label",
+      350,
+      155,
+      "kube-proxy iptables do the balancing at each hop"
+     ]
+    ],
+    "height": 170
+   },
+   {
+    "start": 9,
+    "title": "Ingress — HTTP from outside",
+    "plain": "One cloud LB + Ingress controller front many Services — route by host/path, terminate TLS once.",
+    "diagram": [
+     [
+      "box",
+      25,
+      60,
+      130,
+      50,
+      "Internet"
+     ],
+     [
+      "arrow",
+      155,
+      85,
+      225,
+      85
+     ],
+     [
+      "box",
+      225,
+      60,
+      160,
+      50,
+      "Ingress|Controller"
+     ],
+     [
+      "arrow",
+      385,
+      85,
+      465,
+      85,
+      "host: a.com"
+     ],
+     [
+      "box",
+      465,
+      30,
+      140,
+      45,
+      "Service A"
+     ],
+     [
+      "arrow",
+      385,
+      110,
+      465,
+      130,
+      "path: /b"
+     ],
+     [
+      "box",
+      465,
+      108,
+      140,
+      45,
+      "Service B"
+     ],
+     [
+      "arrow",
+      605,
+      52,
+      640,
+      52
+     ],
+     [
+      "arrow",
+      605,
+      130,
+      640,
+      130
+     ],
+     [
+      "box",
+      640,
+      30,
+      50,
+      45,
+      "pods"
+     ],
+     [
+      "box",
+      640,
+      108,
+      50,
+      45,
+      "pods"
+     ]
+    ],
+    "height": 170
+   }
+  ],
+  "KUBERNETES STORAGE AND SCHEDULING.pdf": [
+   {
+    "start": 1,
+    "title": "Ephemeral vs persistent",
+    "plain": "Container writes vanish with the pod; a PV lives outside the pod lifecycle — the PVC is the claim that binds them.",
+    "diagram": [
+     [
+      "box",
+      30,
+      30,
+      170,
+      50,
+      "Pod (dies)"
+     ],
+     [
+      "box",
+      60,
+      95,
+      110,
+      40,
+      "emptyDir"
+     ],
+     [
+      "arrow",
+      115,
+      135,
+      115,
+      165,
+      "data lost"
+     ],
+     [
+      "box",
+      30,
+      165,
+      170,
+      40,
+      "recreate → empty again"
+     ],
+     [
+      "box",
+      420,
+      30,
+      170,
+      50,
+      "Pod (dies)"
+     ],
+     [
+      "box",
+      450,
+      95,
+      110,
+      40,
+      "PVC"
+     ],
+     [
+      "arrow",
+      505,
+      70,
+      505,
+      95
+     ],
+     [
+      "arrow",
+      505,
+      135,
+      505,
+      160,
+      "binds"
+     ],
+     [
+      "box",
+      420,
+      160,
+      170,
+      45,
+      "PersistentVolume|outlives pod"
+     ]
+    ],
+    "height": 220
+   },
+   {
+    "start": 3,
+    "title": "PV/PVC binding & lab",
+    "plain": "A PVC requests capacity + access mode; a matching PV is bound. RWO = one node at a time.",
+    "diagram": [
+     [
+      "box",
+      30,
+      45,
+      170,
+      55,
+      "PVC request|5Gi · RWO"
+     ],
+     [
+      "arrow",
+      200,
+      72,
+      290,
+      72,
+      "match"
+     ],
+     [
+      "box",
+      290,
+      45,
+      170,
+      55,
+      "PV actual|5Gi · RWO"
+     ],
+     [
+      "arrow",
+      460,
+      72,
+      540,
+      72,
+      "attach"
+     ],
+     [
+      "box",
+      540,
+      45,
+      140,
+      55,
+      "Node disk"
+     ],
+     [
+      "label",
+      350,
+      150,
+      "RWO = node-level · RWX = many nodes · stuck Pending = no match/no SC"
+     ]
+    ],
+    "height": 165
+   },
+   {
+    "start": 8,
+    "title": "Dynamic provisioning",
+    "plain": "With a StorageClass, the claim itself triggers PV creation — no manual PV needed.",
+    "diagram": [
+     [
+      "box",
+      25,
+      55,
+      130,
+      50,
+      "PVC|5Gi RWO"
+     ],
+     [
+      "arrow",
+      155,
+      80,
+      250,
+      80,
+      "uses"
+     ],
+     [
+      "box",
+      250,
+      55,
+      180,
+      50,
+      "StorageClass|longhorn"
+     ],
+     [
+      "arrow",
+      430,
+      80,
+      510,
+      80,
+      "auto-create"
+     ],
+     [
+      "box",
+      510,
+      55,
+      165,
+      50,
+      "PV (provisioned)"
+     ],
+     [
+      "arrow",
+      592,
+      105,
+      592,
+      135
+     ],
+     [
+      "box",
+      510,
+      135,
+      165,
+      40,
+      "bound → pod mounts"
+     ]
+    ],
+    "height": 190
+   }
+  ],
+  "KUBERNETES ADMINISTRATION.pdf": [
+   {
+    "start": 1,
+    "title": "Orchestrator & control plane",
+    "plain": "The control plane decides and records; nodes execute. **Every change flows through the API server.**",
+    "diagram": [
+     [
+      "box",
+      250,
+      25,
+      200,
+      50,
+      "API Server|single entry"
+     ],
+     [
+      "box",
+      30,
+      30,
+      140,
+      40,
+      "etcd|store"
+     ],
+     [
+      "box",
+      530,
+      30,
+      145,
+      40,
+      "Scheduler|placement"
+     ],
+     [
+      "arrow",
+      170,
+      50,
+      250,
+      50
+     ],
+     [
+      "arrow",
+      450,
+      50,
+      530,
+      50
+     ],
+     [
+      "box",
+      30,
+      120,
+      140,
+      45,
+      "Controllers"
+     ],
+     [
+      "arrow",
+      170,
+      142,
+      330,
+      75,
+      "watch"
+     ],
+     [
+      "box",
+      420,
+      120,
+      130,
+      45,
+      "kubelet"
+     ],
+     [
+      "arrow",
+      485,
+      120,
+      420,
+      75,
+      "report"
+     ],
+     [
+      "box",
+      570,
+      120,
+      105,
+      45,
+      "Pods"
+     ],
+     [
+      "arrow",
+      550,
+      142,
+      570,
+      142
+     ]
+    ],
+    "height": 185
+   },
+   {
+    "start": 4,
+    "title": "Networking principles",
+    "plain": "Pods address each other directly — no NAT. The CNI makes it true; add-ons (DNS, ingress) build on it.",
+    "diagram": [
+     [
+      "box",
+      30,
+      55,
+      140,
+      50,
+      "Pod A|10.1.1.5"
+     ],
+     [
+      "arrow",
+      170,
+      80,
+      300,
+      80,
+      "direct · no NAT",
+      "#10b981",
+      235,
+      70
+     ],
+     [
+      "box",
+      300,
+      55,
+      140,
+      50,
+      "Pod B|10.1.2.7"
+     ],
+     [
+      "label",
+      350,
+      145,
+      "CNI plugin (Calico) · add-ons: CoreDNS · ingress · dashboard"
+     ]
+    ],
+    "height": 160
+   }
+  ],
+  "MANAGING KUBERNETS API SERVER AND PODS.pdf": [
+   {
+    "start": 1,
+    "title": "API discovery & YAML",
+    "plain": "Everything is an HTTP API call. Discover with api-resources/api-versions; objects are just YAML sent over REST.",
+    "diagram": [
+     [
+      "box",
+      25,
+      55,
+      150,
+      50,
+      "kubectl"
+     ],
+     [
+      "arrow",
+      175,
+      80,
+      280,
+      80,
+      "HTTPS"
+     ],
+     [
+      "box",
+      280,
+      55,
+      170,
+      50,
+      "API Server"
+     ],
+     [
+      "arrow",
+      450,
+      80,
+      530,
+      80,
+      "etcd"
+     ],
+     [
+      "box",
+      530,
+      55,
+      145,
+      50,
+      "Cluster state"
+     ],
+     [
+      "label",
+      350,
+      150,
+      "kubectl api-resources · api-versions · get -o yaml = the same REST objects"
+     ]
+    ],
+    "height": 165
+   },
+   {
+    "start": 5,
+    "title": "Dry-run & diff",
+    "plain": "Validate without touching the cluster — server dry-run runs admission; diff shows what would change.",
+    "diagram": [
+     [
+      "box",
+      30,
+      55,
+      190,
+      55,
+      "--dry-run=client|schema check only"
+     ],
+     [
+      "box",
+      30,
+      130,
+      190,
+      50,
+      "--dry-run=server|+ admission ✓"
+     ],
+     [
+      "arrow",
+      220,
+      155,
+      340,
+      155,
+      "goes to API server"
+     ],
+     [
+      "box",
+      340,
+      130,
+      150,
+      50,
+      "no persist"
+     ],
+     [
+      "box",
+      540,
+      90,
+      140,
+      50,
+      "kubectl diff|real vs file"
+     ]
+    ],
+    "height": 195
+   },
+   {
+    "start": 7,
+    "title": "API groups & request anatomy",
+    "plain": "Requests = verb + path + body. Groups/versioned: v1 core, apps/v1; -v=8 exposes the raw traffic.",
+    "diagram": [
+     [
+      "box",
+      30,
+      45,
+      190,
+      60,
+      "POST|/apis/apps/v1…deployments"
+     ],
+     [
+      "arrow",
+      220,
+      75,
+      310,
+      75
+     ],
+     [
+      "box",
+      310,
+      45,
+      160,
+      60,
+      "authn → authz→ admission"
+     ],
+     [
+      "arrow",
+      470,
+      75,
+      545,
+      75
+     ],
+     [
+      "box",
+      545,
+      45,
+      130,
+      60,
+      "etcd write"
+     ],
+     [
+      "label",
+      350,
+      155,
+      "403 = RBAC denied · 404 = wrong path/resource · -v=8 shows all of it"
+     ]
+    ],
+    "height": 170
+   }
+  ]
+ },
+ "page_titles": {
+  "KUBERNETES NETWORKING.pdf": {
+   "1": "Networking Model — Tunnels Between Nodes",
+   "2": "Calico Routing — Real IPs, No NAT",
+   "3": "Cluster DNS",
+   "4": "DNS ConfigMap Mounted as Volume",
+   "5": "Services — Load-Balanced Workloads",
+   "6": "Service Kinds — LB → NodePort → ClusterIP (Demo)",
+   "7": "Services — Demo",
+   "8": "NodePort & Load Balancer",
+   "9": "External IP & Ingress Architecture",
+   "10": "Exposing a Single Service with Ingress",
+   "11": "Ingress — Demo",
+   "12": "Ingress — Demo (cont.)",
+   "13": "Ingress — Demo (cont.)",
+   "14": "Wrap-up"
+  },
+  "KUBERNETES STORAGE AND SCHEDULING.pdf": {
+   "1": "Ephemeral vs Persistent Storage",
+   "2": "Access Modes & Storage Lifecycle",
+   "3": "Lab — Worker Node Setup",
+   "4": "PVC — Demo",
+   "5": "PV/PVC — Demo",
+   "6": "PV/PVC — Demo (cont.)",
+   "7": "PV/PVC — Demo (cont.)",
+   "8": "Dynamic Provisioning",
+   "9": "Dynamic Provisioning — Demo"
+  },
+  "KUBERNETES ADMINISTRATION.pdf": {
+   "1": "Container Orchestrator — What & Why",
+   "2": "Architecture — Control Plane & Nodes",
+   "3": "Container Runtime (containerd) & Add-ons",
+   "4": "Networking Principles",
+   "5": "Summary"
+  },
+  "MANAGING KUBERNETS API SERVER AND PODS.pdf": {
+   "1": "Managing the API Server & Pods — Intro",
+   "2": "Demo",
+   "3": "API Discovery — Listing Resources",
+   "4": "Defining Objects in YAML",
+   "5": "kubectl dry-run — Client vs Server",
+   "6": "kubectl diff",
+   "7": "API Groups & Versioning",
+   "8": "Anatomy of an API Request",
+   "9": "Demo",
+   "10": "Anatomy — Verbose Mode",
+   "11": "Demo",
+   "12": "Special Requests — Auth Failure & Missing Resources",
+   "13": "Wrap-up"
+  },
+  "Terraform Notes.pdf": {
+   "1": "AWS Account Setup",
+   "2": "AWS Setup — Console Demo",
+   "3": "Providers & Multiple Mapping",
+   "4": "Resources",
+   "5": "Resource Referencing & Data Sources",
+   "6": "Data Sources — Existing VPC",
+   "7": "Variables Block",
+   "8": "Variables — Demo",
+   "9": "Variables — Demo (cont.)",
+   "10": "Variables — Demo (cont.)",
+   "11": "Outputs Block",
+   "12": "Terraform Block (main.tf)",
+   "13": "Terraform Block — Demo",
+   "14": "Terraform State — Terraform’s Memory",
+   "15": "Remote State",
+   "16": "Remote State — S3 Backend Setup",
+   "17": "Demo — Migrating State to Remote",
+   "18": "Inspecting State — Why & How",
+   "19": "State Drift — Overwrite vs Refresh-only",
+   "20": "Lost State — Restore or Import",
+   "21": "Detecting State Drift",
+   "22": "Built-in Functions",
+   "23": "Functions — Demo",
+   "24": "Enhancing Code",
+   "25": "Enhancing Code — Demo",
+   "26": "Code Cleanup — Demo",
+   "27": "count vs for_each",
+   "28": "State Refactoring",
+   "29": "moved Blocks",
+   "30": "Refactor with Modules",
+   "31": "removed Blocks",
+   "32": "Workflow — init, validate, plan, apply",
+   "33": "terraform import",
+   "34": "Import — Demo",
+   "35": "Modules",
+   "36": "Module Structure — Parent & Child",
+   "37": "Modules — Demo",
+   "38": "Modules — Demo (cont.)",
+   "39": "Module Versioning",
+   "40": "Variable Scope in Modules",
+   "41": "Passing Data to Child Modules",
+   "42": "Outputs Back to Root + Registry Modules",
+   "43": "Default vs Override Variables",
+   "44": "Declaring Providers",
+   "45": "Outputs",
+   "46": "Input/Output — Security Group Example",
+   "47": "Securing Configs",
+   "48": "Securing — Demo",
+   "49": "Securing — Demo (cont.)",
+   "50": "Securing — Demo (cont.)",
+   "51": "Securing — Demo (cont.)",
+   "52": "Securing — Demo (cont.)",
+   "53": "Secrets Out of VCS — Env Variables",
+   "54": "External Secrets",
+   "55": "Securing State Files — Remote State",
+   "56": "Securing State — Demo",
+   "57": "Keeping Secrets Out of State",
+   "58": "Secrets — Demo (cont.)",
+   "59": "Secrets — Demo (cont.)",
+   "60": "Secrets — Demo (cont.)",
+   "61": "Terraform Troubleshooting",
+   "62": "Troubleshooting — Demo",
+   "63": "Troubleshooting — Demo (cont.)"
+  }
+ }
+}
