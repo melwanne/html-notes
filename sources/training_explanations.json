@@ -259,7 +259,8 @@
     "**Remote state (S3 + locking)** is mandatory for teams",
     "**for_each stable, count re-indexes**",
     "Modules: variables flow down, outputs flow up — pin versions",
-    "Secrets: env vars / external stores; `sensitive` hides CLI output, **not state**"
+    "Secrets: env vars / external stores; `sensitive` hides CLI output, **not state**",
+    "[🎯 Practice what you learned — open the Practice Arena](../practice/terraform-notes-practice.html)"
    ],
    "gotchas": [
     "Lost state ≠ lost infra — restore from versioning or `terraform import`",

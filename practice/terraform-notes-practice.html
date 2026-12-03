@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terraform Practice Arena — HTML Notes</title>
+<style>
+:root{
+  --bg:#0e1016; --surface:#151824; --surface2:#1b1f30; --border:#252a3d;
+  --tx:#eceef6; --mut:#9aa1b8; --acc:#c084fc; --acc2:#8b9bff;
+  --ok:#34d399; --bad:#f87171; --warn:#fbbf24;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:ui-sans-serif,system-ui,'Segoe UI',sans-serif;background:var(--bg);color:var(--tx);line-height:1.55;-webkit-font-smoothing:antialiased}
+header{position:relative;overflow:hidden;text-align:center;padding:52px 20px 30px;
+  background:radial-gradient(560px 260px at 15% -10%,rgba(192,132,252,.16),transparent 60%),
+             radial-gradient(520px 240px at 85% 0%,rgba(139,155,255,.14),transparent 60%),var(--bg);
+  border-bottom:1px solid var(--border)}
+h1{margin:0;font-size:clamp(1.5rem,3.5vw,2.1rem);font-weight:800;letter-spacing:-.02em}
+h1 span{background:linear-gradient(92deg,#c084fc,#8b9bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);max-width:620px;margin:12px auto 0;font-size:.95rem}
+.sub a{color:var(--acc2);text-decoration:none}
+.bar{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:20px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:7px 16px;font-size:.85rem;color:var(--mut)}
+.stat b{color:var(--tx)}
+main{max-width:760px;margin:0 auto;padding:26px 20px 70px}
+
+/* level picker */
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.lvl{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px;
+  cursor:pointer;transition:transform .13s,border-color .13s;text-align:left}
+.lvl:hover{transform:translateY(-2px);border-color:var(--acc)}
+.lvl .n{font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.lvl h3{margin:6px 0 4px;font-size:1rem}
+.lvl p{margin:0;color:var(--mut);font-size:.82rem}
+.mbar{height:6px;border-radius:4px;background:var(--surface2);margin-top:12px;overflow:hidden}
+.mbar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc));border-radius:4px;transition:width .4s}
+.mm{font-size:.72rem;color:var(--mut);margin-top:5px}
+
+/* quiz card */
+.card{display:none;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:26px 28px}
+.card.on{display:block}
+.qtop{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:var(--mut)}
+.qtop .lv{font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.qtype{background:var(--surface2);border:1px solid var(--border);padding:3px 10px;border-radius:999px}
+.qtext{font-size:1.12rem;font-weight:650;margin:16px 0 6px;letter-spacing:-.01em}
+.qcode{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;margin:12px 0;
+  font-family:ui-monospace,Menlo,monospace;font-size:.85rem;color:#c9d2ff;white-space:pre;overflow-x:auto}
+.opts{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+.opt{text-align:left;background:var(--surface2);border:1px solid var(--border);border-radius:11px;
+  padding:12px 16px;color:var(--tx);font-size:.93rem;cursor:pointer;transition:border-color .12s,background .12s}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt.correct{border-color:var(--ok);background:rgba(52,211,153,.12)}
+.opt.wrong{border-color:var(--bad);background:rgba(248,113,113,.12)}
+.opt:disabled{cursor:default}
+input[type=text]{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:11px;
+  color:var(--tx);padding:12px 16px;font-family:ui-monospace,Menlo,monospace;font-size:.9rem;margin-top:14px}
+input[type=text]:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(192,132,252,.15)}
+.actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.btn{background:linear-gradient(92deg,var(--acc2),var(--acc));border:none;color:#0b0d16;font-weight:700;
+  padding:11px 22px;border-radius:11px;cursor:pointer;font-size:.9rem}
+.btn.ghost{background:var(--surface2);border:1px solid var(--border);color:var(--mut);font-weight:600}
+.btn:disabled{opacity:.45;cursor:default}
+.fb{border-radius:12px;padding:14px 18px;margin-top:16px;font-size:.9rem;display:none}
+.fb.ok{display:block;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.4)}
+.fb.no{display:block;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.4)}
+.fb b{display:block;margin-bottom:4px}
+.fb .why{color:var(--mut);font-size:.86rem;margin-top:6px}
+.fb a{color:var(--acc2);text-decoration:none;font-size:.84rem}
+.dots{display:flex;gap:5px;margin:14px 0 0;flex-wrap:wrap}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--surface2);border:1px solid var(--border)}
+.dots i.done{background:var(--ok);border-color:var(--ok)}
+.dots i.miss{background:var(--bad);border-color:var(--bad)}
+.dots i.cur{background:var(--acc);border-color:var(--acc)}
+/* result + weakest */
+.result{display:none;text-align:center;padding:40px 20px}
+.result.on{display:block}
+.big{font-size:2.6rem;font-weight:800}
+.msg{color:var(--mut);margin-top:8px}
+.weakest{margin-top:22px;text-align:left}
+.weakest h3{font-size:.95rem;margin:0 0 10px}
+.wq{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:12px 16px;margin:8px 0;font-size:.88rem}
+.back{display:inline-block;margin-top:24px;color:var(--acc2);text-decoration:none;font-size:.88rem}
+footer{text-align:center;color:#525a75;font-size:.8rem;padding:26px;border-top:1px solid var(--border)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎯 Terraform <span>Practice Arena</span></h1>
+  <p class="sub">Active recall beats re-reading — every question makes you <b>produce</b> the answer.
+     Levels go from basic to advanced; mastery is tracked in your browser.
+     Study first: <a href="../decks/terraform-notes.html">Terraform Notes deck</a></p>
+  <div class="bar">
+    <span class="stat">✅ <b id="st-ok">0</b> correct</span>
+    <span class="stat">🔥 <b id="st-streak">0</b> streak</span>
+    <span class="stat">🧠 <b id="st-mastery">0%</b> mastery</span>
+    <span class="stat"><button class="btn ghost" style="padding:4px 12px;font-size:.78rem" onclick="reset()">reset progress</button></span>
+  </div>
+</header>
+<main>
+  <div id="picker" class="levels"></div>
+  <div id="quiz" class="card">
+    <div class="qtop"><span class="lv" id="q-lv"></span><span class="qtype" id="q-type"></span></div>
+    <div class="qtext" id="q-text"></div>
+    <div class="qcode" id="q-code" style="display:none"></div>
+    <div class="opts" id="q-opts"></div>
+    <input type="text" id="q-in" style="display:none" placeholder="type your answer…" autocomplete="off">
+    <div class="fb" id="q-fb"></div>
+    <div class="actions">
+      <button class="btn" id="btn-check" onclick="check()">Check answer</button>
+      <button class="btn ghost" id="btn-skip" onclick="skip()">Skip →</button>
+      <button class="btn" id="btn-next" style="display:none" onclick="next()">Next →</button>
+    </div>
+    <div class="dots" id="q-dots"></div>
+    <a class="back" href="#" onclick="pick(null);return false">← back to levels</a>
+  </div>
+  <div id="result" class="result"></div>
+</main>
+<footer>HTML Notes reviewer · practice page for the <a style="color:var(--acc2)" href="../decks/terraform-notes.html">Terraform Notes deck</a> · progress stored locally in your browser</footer>
+<script>
+const LEVELS = [
+ {id:'basics', n:'Level 1', name:'Fundamentals', desc:'What Terraform is and the core commands'},
+ {id:'workflow', n:'Level 2', name:'Core workflow', desc:'plan, apply, fmt, targeting'},
+ {id:'state', n:'Level 3', name:'State & drift', desc:'tfstate, refresh, import, backends'},
+ {id:'loops', n:'Level 4', name:'Loops & modules', desc:'count, for_each, cidr, locals'},
+ {id:'secrets', n:'Level 5', name:'Secrets & safety', desc:'sensitive, moved, rotation'},
+ {id:'scen', n:'Level 6', name:'Scenarios', desc:'real-world situations — apply it all'},
+];
+const Q = [
+// ---- Level 1: Fundamentals ----
+{id:'b1',lv:'basics',t:'mc',q:'What does `terraform init` do?',o:['Downloads the required providers and initializes the backend','Uploads your code to the cloud','Applies the configuration','Creates terraform.tfstate from scratch'],a:0,e:'`init` reads required_providers, downloads them into .terraform/ and prepares the backend.',rev:3},
+{id:'b2',lv:'basics',t:'cmd',q:'Initialize a Terraform working directory (type the command).',a:['terraform init'],e:'`terraform init` is always the first command in a new or cloned directory.',rev:3},
+{id:'b3',lv:'basics',t:'tf',q:'Terraform is an imperative tool — you write step-by-step scripts for it to run.',a:false,e:'Terraform is **declarative**: you describe the desired end state; Terraform figures out the create/update/delete steps.',rev:4},
+{id:'b4',lv:'basics',t:'mc',q:'Which command shows what Terraform WOULD change, without touching anything?',o:['terraform plan','terraform apply','terraform init','terraform show'],a:0,e:'`plan` is a safe dry-run: it diffs config vs state and prints the +/−/~ actions.',rev:5},
+{id:'b5',lv:'basics',t:'cmd',q:'Check that your configuration files are syntactically valid (no cloud access needed).',a:['terraform validate','terraform validate -json'],e:'`validate` checks syntax and internal consistency only.',rev:5},
+{id:'b6',lv:'basics',t:'cmd',q:'Reformat all .tf files to canonical style.',a:['terraform fmt','terraform fmt -recursive'],e:'`fmt` is a free code review — run it before every commit.',rev:5},
+{id:'b7',lv:'basics',t:'mc',q:'In `resource "aws_instance" "web"`, what is `web`?',o:['The resource type','The local resource name','The provider name','The region'],a:1,e:'Type = aws_instance, local name = web. Together they form the address `aws_instance.web`.',rev:6},
+{id:'b8',lv:'basics',t:'fill',q:'Complete the block so Terraform knows which cloud to talk to:',code:'terraform {\n  required____ {\n    aws = { source = "hashicorp/aws" }\n  }\n}',a:['providers'],e:'The `required_providers` block declares providers and their versions.',rev:6},
+// ---- Level 2: Core workflow ----
+{id:'w1',lv:'workflow',t:'cmd',q:'Save an execution plan to a file so you can apply exactly what you reviewed.',a:['terraform plan -out plan.out','terraform plan -out=plan.out','terraform plan -out=tfplan'],e:'`plan -out <file>` freezes the diff; `apply <file>` then applies exactly that.',rev:8},
+{id:'w2',lv:'workflow',t:'mc',q:'Why `plan -out` instead of running plan then apply?',o:['It is faster','The apply then matches exactly the plan you reviewed — no drift in between','It skips validation','It disables state locking'],a:1,e:'Between review and apply, state can change; a saved plan applies the reviewed diff exactly.',rev:8},
+{id:'w3',lv:'workflow',t:'cmd',q:'Apply a saved plan file named plan.out.',a:['terraform apply plan.out','terraform apply "plan.out"'],e:'Passing the plan file to apply skips the interactive plan step.',rev:9},
+{id:'w4',lv:'workflow',t:'cmd',q:'Destroy all infrastructure managed by the current configuration.',a:['terraform destroy'],e:'`destroy` plans and applies deletions; state is updated to empty.',rev:9},
+{id:'w5',lv:'workflow',t:'fill',q:'Limit an apply to a single resource:',code:'terraform apply -____ aws_instance.web',a:['target'],e:'`-target` is for surgical fixes and emergencies — not a daily workflow.',rev:10},
+{id:'w6',lv:'workflow',t:'tf',q:'`terraform fmt` changes what your code does when applied.',a:false,e:'`fmt` only rewrites whitespace/style — behavior is unchanged.',rev:10},
+{id:'w7',lv:'workflow',t:'mc',q:'`terraform validate` catches which kind of problem?',o:['Wrong AWS credentials','A resource referencing a non-existent attribute','A subnet CIDR conflict in AWS','An expired cloud API token'],a:1,e:'validate is static: syntax + references. Cloud-side conflicts only surface at plan/apply.',rev:11},
+{id:'w8',lv:'workflow',t:'scen',q:'A teammate asks: “I want to preview exactly what will change, safely, every time.” What is the two-command habit you teach them?',k:['plan','apply'],e:'The habit: **always `terraform plan` (or `plan -out`) before `apply`** — never apply blind.',rev:11},
+// ---- Level 3: State & drift ----
+{id:'s1',lv:'state',t:'mc',q:'What is terraform.tfstate?',o:['A log file of every command run',"Terraform's memory — the graph of resources it manages",'A backup of your code','The provider download cache'],a:1,e:'State maps config addresses to real resource IDs. Lose it and Terraform no longer knows your infra.',rev:14},
+{id:'s2',lv:'state',t:'cmd',q:'Sync the state with real infrastructure WITHOUT proposing any changes (accept manual console edits).',a:['terraform apply -refresh-only','terraform refresh'],e:'`apply -refresh-only` updates state to match reality. Plain `apply` would instead overwrite reality.',rev:15},
+{id:'s3',lv:'state',t:'mc',q:'A teammate hand-edited a security group in the console. What are your two options?',o:['Delete the state file, or destroy everything','`terraform apply` to overwrite, or `apply -refresh-only` to accept the change','Recreate the whole VPC','Rename the resource'],a:1,e:'Overwrite: plain `apply`. Accept: `-refresh-only`, then fix the config deliberately.',rev:15},
+{id:'s4',lv:'state',t:'cmd',q:'List every resource address Terraform currently manages.',a:['terraform state list'],e:'`terraform state list` prints addresses like aws_instance.web — useful before state surgery.',rev:16},
+{id:'s5',lv:'state',t:'tf',q:'You deleted terraform.tfstate — your cloud infrastructure is gone.',a:false,e:'Lost state ≠ lost infra. Restore from bucket versioning or `terraform import` each resource back in.',rev:17},
+{id:'s6',lv:'state',t:'cmd',q:'Bring an existing AWS instance (id i-0abc123) under Terraform management.',a:['terraform import aws_instance.web i-0abc123'],e:'`import <address> <real-id>` writes the record into state; config still needs writing.',rev:18},
+{id:'s7',lv:'state',t:'fill',q:'Configure a remote S3 backend:',code:'terraform {\n  backend "____" {\n    bucket = "tf-state-prod"\n  }\n}',a:['s3'],e:'Remote backends give teams shared state, locking, and versioning.',rev:19},
+{id:'s8',lv:'state',t:'mc',q:'Why does remote state need LOCKING?',o:['To encrypt the file','Two people applying at once would corrupt or race the state','To speed up plans','To version the state'],a:1,e:'Locking makes concurrent runs fail fast instead of racing writes — S3+DynamoDB or equivalents.',rev:19},
+// ---- Level 4: Loops & modules ----
+{id:'l1',lv:'loops',t:'mc',q:'You manage 5 users with `count` and remove the middle one. What happens?',o:['Nothing — the rest are untouched','The users after it get re-indexed and are RECREATED','Terraform errors out','The state locks permanently'],a:1,e:'`count` re-indexes: user #3 becomes #2 — Terraform destroys and recreates everything after the removal.',rev:22},
+{id:'l2',lv:'loops',t:'mc',q:'Which iteration construct is stable when items are removed?',o:['count','for_each'],a:1,e:'`for_each` keys instances by name/map key — removing b only destroys b.',rev:22},
+{id:'l3',lv:'loops',t:'mc',q:'How many addresses does a /25 network have?',o:['64','128','256','126 usable including broadcast'],a:1,e:'2⁷ = 128 total (126 usable after network + broadcast).',rev:24},
+{id:'l4',lv:'loops',t:'mc',q:'What does `cidrsubnet("10.0.0.0/16", 8, 1)` return?',o:['10.0.0.0/24','10.0.1.0/24','10.1.0.0/16','10.0.0.8/8'],a:1,e:'cidrsubnet carves the /16 into /24s (8 new bits) and takes slot 1 → 10.0.1.0/24.',rev:25},
+{id:'l5',lv:'loops',t:'mc',q:'locals vs variables?',o:['Identical','locals = computed internal values; variables = inputs from outside','variables = computed; locals = inputs','locals are encrypted'],a:1,e:'Variables are the module API; locals are derived helper values.',rev:26},
+{id:'l6',lv:'loops',t:'mc',q:'In a module, which direction do variables and outputs flow?',o:['Variables up, outputs down','Variables down, outputs up','Both up','Both down'],a:1,e:'Root passes variables in; the module returns outputs up to the root.',rev:28},
+{id:'l7',lv:'loops',t:'fill',q:'Reference an output of a child module:',code:'value = module.network.____',a:['output_name','vpc_id'],e:'Outputs are the module\'s return values — address them as `module.<name>.<output>`.',rev:28},
+{id:'l8',lv:'loops',t:'tf',q:'A module is just any folder — it works even without its own variables/outputs.',a:false,e:'A module is a folder with its own configuration; variables/outputs define its interface. Pin versions for reproducibility.',rev:29},
+// ---- Level 5: Secrets & safety ----
+{id:'c1',lv:'secrets',t:'mc',q:'`sensitive = true` on a variable hides its value…',o:['everywhere, including state','in CLI output only — the value still sits in tfstate','inside AWS','never'],a:1,e:'State is plaintext. Protect the backend (encrypt + lock) and keep secrets in env vars/external stores.',rev:33},
+{id:'c2',lv:'secrets',t:'tf',q:'terraform.tfstate is encrypted at rest by default.',a:false,e:'tfstate is plaintext JSON — whoever can read it can read your secrets.',rev:34},
+{id:'c3',lv:'secrets',t:'mc',q:'Best place for the database password Terraform needs?',o:['Hardcode in main.tf','In a tfvars file committed to git','Environment variable / external secret store, `sensitive` variable','A comment above the resource'],a:2,e:'Env vars (TF_VAR_*) or external stores + `sensitive = true` + encrypted remote backend.',rev:35},
+{id:'c4',lv:'secrets',t:'fill',q:'Rename a resource block WITHOUT destroying it:',code:'moved {\n  from = aws_instance.old\n  ____ = aws_instance.new\n}',a:['to'],e:'`moved` blocks rewrite the state address only — no create/destroy.',rev:36},
+{id:'c5',lv:'secrets',t:'scen',q:'You find a real database password committed in your Terraform code. Two actions, in order?',k:['rotate','remove','env'],e:'**Rotate the credential first** (it is burned), then **remove it from code** into env vars / a secret store. History on GitHub keeps old copies.',rev:37},
+{id:'c6',lv:'secrets',t:'mc',q:'State locking exists to prevent…',o:['State file theft','Concurrent applies corrupting state','Terraform reading secrets','Provider drift'],a:1,e:'A lock makes the second concurrent apply fail fast instead of racing writes.',rev:38},
+// ---- Level 6: Scenarios ----
+{id:'x1',lv:'scen',t:'mc',q:'Two engineers run `terraform apply` at the same time against remote state. What happens?',o:['Both succeed merged','The second fails fast — state is locked','State is destroyed','Terraform merges plans automatically'],a:1,e:'The state lock serializes runs; the second engineer waits or fails. This is why remote backends matter for teams.',rev:39},
+{id:'x2',lv:'scen',t:'cmd',q:'Switch your working directory to the prod workspace.',a:['terraform workspace select prod'],e:'`workspace select <name>`; `workspace new <name>` creates one. Each workspace = separate state.',rev:40},
+{id:'x3',lv:'scen',t:'mc',q:'What do workspaces give you?',o:['Separate state per environment from one codebase','Separate cloud accounts','Faster applies','Encrypted state'],a:0,e:'dev/stage/prd each get their own state — one config, many environments.',rev:41},
+{id:'x4',lv:'scen',t:'scen',q:'A module you use released a breaking v2.0.0. What should your module block already contain to stay safe?',k:['version'],e:'Pin it: `version = "1.x.x"` (or a ref for git sources) — upgrades become a deliberate act.',rev:42},
+{id:'x5',lv:'scen',t:'cmd',q:'Inspect the attributes Terraform knows for aws_instance.web.',a:['terraform state show aws_instance.web','terraform show'],e:'`state show <address>` prints one resource\'s stored attributes as JSON-ish output.',rev:43},
+{id:'x6',lv:'scen',t:'mc',q:'One config must create resources in two AWS regions. What do you add?',o:['Two state files','A second provider block with an alias','A second terraform binary','A module per region, mandatory'],a:1,e:'`provider "aws" { alias = "west" region = "us-west-2" }` then `provider = aws.west` per resource.',rev:44},
+{id:'x7',lv:'scen',t:'scen',q:'Your plan shows a resource being DESTROYED and RECREATED that you only meant to rename. How do you fix it?',k:['moved'],e:'Add a `moved` block (from → to) so Terraform updates the state address instead of destroying.',rev:45},
+{id:'x8',lv:'scen',t:'mc',q:'Remote backend setup: which combination is the textbook S3 setup?',o:['S3 for state + DynamoDB for locking','S3 for state + Lambda for locking','EBS for state + S3 for locking','Local disk + S3 backup'],a:0,e:'S3 stores (and versions) the state file; DynamoDB provides the lock table.',rev:46},
+];
+// ---------- state ----------
+const KEY='tf-practice-v1';
+let M = {}; // id -> {ok:n, miss:n}
+try{ M = JSON.parse(localStorage.getItem(KEY))||{} }catch(e){ M={} }
+const save = ()=>localStorage.setItem(KEY, JSON.stringify(M));
+let cur=null, pool=[], idx=0, answered=0, streak=0, bestStreak=0;
+
+const norm = s => (s||'').toLowerCase().trim().replace(/\s+/g,' ').replace(/^terraform\s+/,'').replace(/["']/g,'').replace(/\s*=\s*/,'=').replace(/\.$/,'');
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const md = s => esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+
+function stats(){
+  let ok=0,seen=0;
+  for(const q of Q){ const m=M[q.id]; if(m){ seen++; ok+=m.ok } }
+  document.getElementById('st-ok').textContent = ok;
+  document.getElementById('st-streak').textContent = bestStreak;
+  document.getElementById('st-mastery').textContent = Math.round(100*ok/Q.length)+'%';
+}
+
+// ---------- level picker ----------
+function mastery(lv){
+  const qs=Q.filter(q=>q.lv===lv); let s=0;
+  for(const q of qs){ const m=M[q.id]; s+=Math.min(m?m.ok:0,2)/2 }
+  return s/qs.length;
+}
+function renderPicker(){
+  const el=document.getElementById('picker'); el.innerHTML='';
+  LEVELS.forEach(L=>{
+    const d=document.createElement('button'); d.className='lvl';
+    const m=Math.round(100*mastery(L.id));
+    d.innerHTML=`<span class="n">${L.n}</span><h3>${L.name}</h3><p>${L.desc}</p>
+      <div class="mbar"><i style="width:${m}%"></i></div><div class="mm">mastery ${m}%</div>`;
+    d.onclick=()=>pick(L.id); el.appendChild(d);
+  });
+  stats();
+}
+
+// ---------- session ----------
+function pick(lv){
+  if(!lv){ document.getElementById('quiz').classList.remove('on'); document.getElementById('result').classList.remove('on'); document.getElementById('picker').style.display='grid'; renderPicker(); return }
+  const L=LEVELS.find(l=>l.id===lv);
+  // weakest-first: items missed most go first
+  const qs=Q.filter(q=>q.lv===lv).sort((a,b)=>(M[b.id]?.miss||0)-(M[a.id]?.miss||0));
+  pool=qs; idx=0; answered=0; streak=0;
+  document.getElementById('picker').style.display='none';
+  document.getElementById('result').classList.remove('on');
+  document.getElementById('quiz').classList.add('on');
+  show();
+}
+function show(){
+  const q=pool[idx]; cur=q; answered=0;
+  const L=LEVELS.find(l=>l.id===q.lv);
+  document.getElementById('q-lv').textContent=`${L.n} · ${L.name}`;
+  document.getElementById('q-type').textContent={mc:'multiple choice',tf:'true / false',cmd:'type the command',fill:'fill the blank',scen:'scenario'}[q.t];
+  document.getElementById('q-text').innerHTML=md(q.q);
+  const codeEl=document.getElementById('q-code');
+  if(q.code){ codeEl.style.display='block'; codeEl.textContent=q.code } else codeEl.style.display='none';
+  const opts=document.getElementById('q-opts'); opts.innerHTML='';
+  const inp=document.getElementById('q-in'); inp.style.display='none'; inp.value='';
+  document.getElementById('btn-check').style.display='';
+  document.getElementById('btn-skip').style.display='';
+  document.getElementById('btn-next').style.display='none';
+  const fb=document.getElementById('q-fb'); fb.className='fb'; fb.innerHTML='';
+  if(q.t==='mc'||q.t==='tf'){
+    const list=q.t==='tf'?['True','False']:q.o;
+    list.forEach((o,i)=>{ const b=document.createElement('button'); b.className='opt';
+      b.innerHTML=md((q.t==='tf'?o:(String.fromCharCode(65+i)+'. '+o)));
+      b.onclick=()=>answer(i); opts.appendChild(b); });
+  } else { inp.style.display='block'; inp.focus(); }
+  const dots=document.getElementById('q-dots'); dots.innerHTML='';
+  pool.forEach((p,i)=>{ const d=document.createElement('i');
+    if(i<idx) d.className=M[p.id+'-last']==='ok'?'done':(M[p.id+'-last']==='miss'?'miss':'');
+    if(i===idx) d.className='cur'; dots.appendChild(d); });
+}
+function answer(i){
+  if(answered) return;
+  const q=cur; const ok=(q.t==='tf')? (i===0)===q.a : i===q.a;
+  [...document.getElementById('q-opts').children].forEach((b,j)=>{ b.disabled=true;
+    if(j===q.a|| (q.t==='tf'&&j===(q.a?0:1))) b.classList.add('correct');
+    else if(j===i&&!ok) b.classList.add('wrong'); });
+  fin(ok);
+}
+function check(){
+  if(answered||!cur) return;
+  const v=norm(document.getElementById('q-in').value);
+  if(!v){ document.getElementById('q-in').focus(); return }
+  const q=cur; let ok=false;
+  if(q.t==='cmd') ok=q.a.some(a=>norm(a)===v||norm(a)===v.replace(/\s*\S+$/,'')&&false)||q.a.some(a=>norm(a)===v);
+  else if(q.t==='fill') ok=q.a.some(a=>norm(a)===v);
+  else if(q.t==='scen') ok=q.k.every(k=>v.includes(norm(k)))||q.k.filter(k=>v.includes(norm(k))).length>=Math.ceil(q.k.length*0.7);
+  fin(ok, v);
+}
+function skip(){ const q=cur; M[q.id]=M[q.id]||{ok:0,miss:0}; M[q.id].miss=(M[q.id].miss||0)+1; M[q.id+'-last']='miss'; save(); fin(false,true) }
+function fin(ok, skipped){
+  answered=1; const q=cur;
+  M[q.id]=M[q.id]||{ok:0,miss:0};
+  if(ok){ M[q.id].ok=(M[q.id].ok||0)+1; streak++; bestStreak=Math.max(bestStreak,streak) }
+  else if(!skipped){ M[q.id].miss=(M[q.id].miss||0)+1; streak=0 }
+  M[q.id+'-last']=ok?'ok':'miss'; save(); stats();
+  const fb=document.getElementById('q-fb');
+  fb.className='fb '+(ok?'ok':'no');
+  fb.innerHTML=`<b>${skipped?'⏭ Skipped':(ok?'✅ Correct!':'❌ Not quite')}</b>
+    ${(q.t!=='mc'&&q.t!=='tf')?`Answer: <code>${esc(Array.isArray(q.a)?q.a[0]:(q.a?'true':'false'))}</code>`:''}
+    <div class="why">${md(q.e)}</div>
+    ${q.rev?`<a href="../decks/terraform-notes.html#p${q.rev}" target="_blank">📖 Review this in the deck (page ${q.rev})</a>`:''}`;
+  document.getElementById('btn-check').style.display='none';
+  document.getElementById('btn-skip').style.display='none';
+  document.getElementById('btn-next').style.display='';
+  if(idx<pool.length-1) document.getElementById('btn-next').textContent='Next →'; else document.getElementById('btn-next').textContent='Finish 🏁';
+  if((q.t==='cmd'||q.t==='fill'||q.t==='scen')) document.getElementById('q-in').disabled=true;
+}
+function next(){
+  document.getElementById('q-in').disabled=false;
+  if(idx<pool.length-1){ idx++; show() } else finish();
+}
+function finish(){
+  document.getElementById('quiz').classList.remove('on');
+  const L=LEVELS.find(l=>l.id===pool[0].lv);
+  const ok=pool.filter(q=>M[q.id+'-last']==='ok').length;
+  const weak=pool.filter(q=>M[q.id+'-last']!=='ok').slice(0,4);
+  const r=document.getElementById('result'); r.classList.add('on');
+  r.innerHTML=`<div class="big">${ok}/${pool.length}</div>
+    <div class="msg">${L.n} · ${L.name} — ${ok===pool.length?'Perfect! Advance to the next level 🚀':ok>=pool.length*0.7?'Solid. Re-run to lock in the misses. 💪':'Revisit the deck, then run this level again 📖'}</div>
+    ${weak.length?`<div class="weakest"><h3>Weakest links — try these again:</h3>${weak.map(q=>`<div class="wq">${md(q.q)}</div>`).join('')}</div>`:''}
+    <button class="btn" style="margin-top:20px" onclick="pick('${pool[0].lv}')">↻ Run this level again</button>
+    <br><a class="back" href="#" onclick="pick(null);return false">← all levels</a>`;
+}
+function reset(){ if(confirm('Reset all practice progress?')){ M={}; save(); renderPicker() } }
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'){ if(answered){ next() } else { check() } } });
+renderPicker();
+</script>
+</body>
+</html>

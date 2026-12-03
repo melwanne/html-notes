@@ -95,7 +95,7 @@ lb.addEventListener('click',closeLb);
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeLb();});
 """
 
-INLINE = re.compile(r"(\*\*[^*]+\*\*|`[^`]+`)")
+INLINE = re.compile(r"(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)]+\))")
 
 def inline_md(s: str) -> str:
     out = []

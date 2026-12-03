@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Hands-on Labs — HTML Notes</title>
+<style>
+:root{--bg:#0e1016;--surface:#151824;--surface2:#1b1f30;--border:#252a3d;--tx:#eceef6;
+  --mut:#9aa1b8;--acc:#34d399;--acc2:#8b9bff;--warn:#fbbf24;--bad:#f87171}
+*{box-sizing:border-box}
+body{margin:0;font-family:ui-sans-serif,system-ui,'Segoe UI',sans-serif;background:var(--bg);color:var(--tx);line-height:1.6;-webkit-font-smoothing:antialiased}
+header{position:relative;overflow:hidden;text-align:center;padding:52px 20px 30px;
+  background:radial-gradient(560px 260px at 15% -10%,rgba(52,211,153,.14),transparent 60%),
+             radial-gradient(520px 240px at 85% 0%,rgba(139,155,255,.14),transparent 60%),var(--bg);
+  border-bottom:1px solid var(--border)}
+h1{margin:0;font-size:clamp(1.5rem,3.5vw,2.1rem);font-weight:800;letter-spacing:-.02em}
+h1 span{background:linear-gradient(92deg,#34d399,#8b9bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);max-width:660px;margin:12px auto 0;font-size:.95rem}
+.sub a,.back a{color:var(--acc2);text-decoration:none}
+.costbar{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:20px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:7px 16px;font-size:.85rem;color:var(--mut)}
+.stat b{color:var(--tx)}
+main{max-width:860px;margin:0 auto;padding:26px 20px 70px}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:24px}
+.tab{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:10px 22px;
+  color:var(--mut);cursor:pointer;font-size:.9rem;font-weight:600}
+.tab.on{color:#0b0d16;background:linear-gradient(92deg,#34d399,#8b9bff);border-color:transparent}
+.lab{background:var(--surface);border:1px solid var(--border);border-radius:16px;margin:16px 0;overflow:hidden}
+.lab-h{display:flex;align-items:center;gap:14px;padding:18px 22px;cursor:pointer;user-select:none}
+.lab-h:hover{background:var(--surface2)}
+.lab-h .num{flex:none;width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+  font-weight:800;background:var(--surface2);border:1px solid var(--border);color:var(--acc)}
+.lab-h h3{margin:0;font-size:1.02rem}
+.lab-h .d{color:var(--mut);font-size:.83rem}
+.lab-h .meta{margin-left:auto;text-align:right;font-size:.72rem;color:var(--mut);flex:none}
+.free{color:var(--acc)!important;font-weight:700}
+.pill{background:var(--bg);border:1px solid var(--border);border-radius:999px;padding:2px 10px}
+.lab-b{display:none;border-top:1px solid var(--border);padding:20px 24px}
+.lab.open .lab-b{display:block}
+.goal{color:var(--mut);font-size:.9rem;margin:0 0 14px}
+.steps{counter-reset:s}
+.step{position:relative;padding:0 0 18px 46px}
+.step::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;
+  border-radius:9px;background:var(--surface2);border:1px solid var(--border);display:flex;
+  align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:var(--acc2)}
+.step h4{margin:2px 0 8px;font-size:.93rem}
+.step p{color:var(--mut);font-size:.86rem;margin:6px 0}
+.snip{position:relative;background:var(--bg);border:1px solid var(--border);border-radius:11px;padding:12px 14px;margin:8px 0;overflow-x:auto}
+.snip pre{margin:0;font-family:ui-monospace,Menlo,monospace;font-size:.78rem;color:#c9d2ff;white-space:pre}
+.snip .lang{position:absolute;top:6px;right:8px;font-size:.62rem;color:#525a75;text-transform:uppercase;letter-spacing:.08em}
+.snip .cp{position:absolute;bottom:6px;right:8px;font-size:.68rem;background:var(--surface2);border:1px solid var(--border);
+  color:var(--mut);border-radius:6px;padding:2px 8px;cursor:pointer}
+.snip .cp:hover{color:var(--tx);border-color:var(--acc)}
+.donebox{display:flex;gap:8px;align-items:center;font-size:.8rem;color:var(--mut);margin-top:6px}
+.donebox input{accent-color:var(--acc);width:15px;height:15px}
+.verify{border-left:3px solid var(--acc);padding:8px 14px;background:rgba(52,211,153,.06);border-radius:0 10px 10px 0;margin:8px 0}
+.verify b{color:var(--acc);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}
+.verify p{margin:4px 0 0;font-size:.84rem;color:var(--mut)}
+.warn{border-left:3px solid var(--warn);padding:8px 14px;background:rgba(251,191,36,.07);border-radius:0 10px 10px 0;margin:8px 0}
+.warn b{color:var(--warn);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}
+.warn p{margin:4px 0 0;font-size:.84rem;color:var(--mut)}
+.progress{max-width:860px;margin:0 auto 10px;display:flex;align-items:center;gap:12px;font-size:.8rem;color:var(--mut)}
+.pbar{flex:1;height:8px;background:var(--surface);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .4s}
+.back{display:inline-block;color:var(--acc2);text-decoration:none;font-size:.86rem}
+footer{text-align:center;color:#525a75;font-size:.8rem;padding:26px;border-top:1px solid var(--border)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧪 Hands-on <span>Labs</span></h1>
+  <p class="sub">The <b>SRE path for Kubernetes on AWS</b>: master Kubernetes locally (kind),
+     then AWS free-tier services with Terraform, then a cost-capped real EKS capstone, plus OpenShift.
+     Guided steps, verify checks, break-fix drills and teardown discipline. Pairs with the
+     <a href="terraform-notes-practice.html">Practice Arena</a> and the
+     <a href="../decks/terraform-notes.html">Terraform Notes</a> deck.</p>
+  <div class="costbar">
+    <span class="stat">💵 <b>$0</b> everything here runs on always-free / free-tier services</span>
+    <span class="stat">✅ <b id="done-n">0</b>/<b id="done-t">0</b> steps done</span>
+    <span class="stat">💾 progress saved locally</span>
+  </div>
+</header>
+<main>
+  <div class="tabs" id="tabs"></div>
+  <div class="progress"><span id="trk-label"></span><div class="pbar"><i id="pbar"></i></div><span id="pct">0%</span></div>
+  <div id="labs"></div>
+  <a class="back" href="../index.html">← back to all notes</a>
+</main>
+<footer>HTML Notes reviewer · hands-on labs · AWS usage policy: free tier only — always <b>terraform destroy</b> after practice</footer>
+<script>
+const TRACKS = {
+ k8s: {label:'⎈ Kubernetes SRE — local, free', labs:[
+ {id:'k1', n:1, t:'Lab K1 — Cluster up: kind + kubectl muscle memory', d:'A real Kubernetes control plane in Docker. Free forever.', cost:'FREE (local)',
+  goal:'Run a real cluster, learn the four kubectl verbs that answer 90% of SRE questions: get, describe, logs, explain.',
+  steps:[
+   {h:'Install kind and kubectl', p:'kind runs a real Kubernetes control plane in Docker containers — perfect free SRE sandbox. Docker Desktop/Engine required.',
+    c:'# macOS: brew install kind kubectl\n# linux:\ncurl -Lo ./kind https://kind.sigs.k8s.io/dl/v0.23.0/kind-linux-amd64\nchmod +x ./kind && sudo mv ./kind /usr/local/bin/kind\ncurl -LO "https://dl.k8s.io/release/$(curl -Ls https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl" && chmod +x kubectl && sudo mv kubectl /usr/local/bin/'},
+   {h:'Create the cluster', p:'kind spins up a control-plane node as a container. One command, ~60 seconds.',
+    c:'kind create cluster --name sre-lab',
+    v:'kubectl get nodes   # sre-lab-control-plane STATUS=Ready'},
+   {h:'Orientation: the four verbs', p:'get = list, describe = full detail + events, logs = container output, explain = built-in docs. These four carry most SRE shifts.',
+    c:'kubectl get nodes -o wide\nkubectl cluster-info\nkubectl explain pod.spec | head -20\nkubectl api-resources | head -15'},
+   {h:'Namespaces = team boundaries', p:'SREs partition clusters by namespace. Create one and set a default so you stop typing -n.',
+    c:'kubectl create namespace demo\nkubectl config set-context --current --namespace=demo\nkubectl config view --minify | grep namespace:',
+    v:'kubectl get all -n demo   # empty, but scoped'}]},
+ {id:'k2', n:2, t:'Lab K2 — Workloads, services, self-healing', d:'The core loop: declare, expose, break, watch it heal.', cost:'FREE (local)',
+  goal:'Deploy a real app declaratively, expose it, scale it, and watch the control plane self-heal — the behavior you will be defending as an SRE.',
+  steps:[
+   {h:'Declare a Deployment (2 replicas)', p:'This YAML is 90% of what you will read/write daily. Save it — later labs patch it.',
+    c:'cat > web.yaml <<Y\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web\nspec:\n  replicas: 2\n  selector: { matchLabels: { app: web } }\n  template:\n    metadata: { labels: { app: web } }\n    spec:\n      containers:\n      - name: web\n        image: nginx:1.27\n        ports:\n        - containerPort: 80\nY\nkubectl apply -f web.yaml',
+    v:'kubectl get pods -l app=web   # 2 Running'},
+   {h:'Expose it three ways', p:'ClusterIP for in-cluster, port-forward for your laptop, NodePort to see the plumbing.',
+    c:'kubectl expose deploy web --port=80\nkubectl port-forward deploy/web 8080:80 &\ncurl -s localhost:8080 | head -3\nkubectl expose deploy web --type=NodePort --name=web-np\nkubectl get svc',
+    v:'curl returns the nginx welcome page'},
+   {h:'Scale + rollout', p:'Two commands every on-call knows.',
+    c:'kubectl scale deploy web --replicas=4\nkubectl get pods -w   # watch pods spin up, Ctrl+C\nkubectl set image deploy/web web=nginx:1.27-alpine\nkubectl rollout status deploy/web\nkubectl rollout history deploy/web',
+    v:'4 pods; rollout status: successfully rolled out'},
+   {h:'🔥 The self-healing experiment', p:'The most important SRE lesson: the cluster wants desired state. Kill a pod on purpose and watch the ReplicaSet replace it in seconds.',
+    c:'POD=$(kubectl get pods -l app=web -o name | head -1)\nkubectl delete $POD\nkubectl get pods -l app=web   # a NEW pod is already starting',
+    v:'pod count returns to 4 without you doing anything'},
+   {h:'Declarative cleanup mindset', p:'Scale back via the FILE, not a command — this is what makes git the source of truth.',
+    c:"sed -i 's/replicas: 4/replicas: 2/' web.yaml\nkubectl apply -f web.yaml"}]},
+ {id:'k3', n:3, t:'Lab K3 — Config, secrets & probes done right', d:'ConfigMaps, Secrets and the three probes — wired declaratively.', cost:'FREE (local)',
+  goal:'Wire configuration and health correctly, then watch a bad probe cause a real restart loop.',
+  steps:[
+   {h:'ConfigMap + Secret', p:'Same objects as the AWS/ConfigMaps deck — env-baked vs live-mount gotcha included.',
+    c:'cat > cfg.yaml <<Y\napiVersion: v1\nkind: ConfigMap\nmetadata: { name: web-cfg }\ndata:\n  MODE: "training"\n---\napiVersion: v1\nkind: Secret\nmetadata: { name: web-sec }\ntype: Opaque\nstringData:\n  API_TOKEN: "practice-not-real"\nY\nkubectl apply -f cfg.yaml'},
+   {h:'Wire them into a pod + probes', p:'readiness gates traffic, liveness restarts, startup gives slow apps grace. Verify each concept by reading the pod spec back.',
+    c:'cat > api.yaml <<Y\napiVersion: apps/v1\nkind: Deployment\nmetadata: { name: api }\nspec:\n  replicas: 1\n  selector: { matchLabels: { app: api } }\n  template:\n    metadata: { labels: { app: api } }\n    spec:\n      containers:\n      - name: api\n        image: nginx:1.27-alpine\n        env:\n        - name: MODE\n          valueFrom: { configMapKeyRef: { name: web-cfg, key: MODE } }\n        - name: API_TOKEN\n          valueFrom: { secretKeyRef: { name: web-sec, key: API_TOKEN } }\n        readinessProbe:\n          httpGet: { path: /, port: 80 }\n          initialDelaySeconds: 2\n        livenessProbe:\n          httpGet: { path: /, port: 80 }\n          initialDelaySeconds: 4\nY\nkubectl apply -f api.yaml',
+    v:'kubectl describe pod -l app=api | grep -A2 Environment   # MODE + API_TOKEN injected'},
+   {h:'🔥 Probe experiment: break liveness, watch the restart loop', p:'Point liveness at a dead port — you will manufacture your first CrashLoopBackOff and read the exact events an on-call sees.',
+    c:"sed -i 's/port: 80/port: 9999/' api.yaml\nkubectl apply -f api.yaml\nkubectl get pods -l app=api -w   # Running→Restarting→CrashLoopBackOff, Ctrl+C\nkubectl describe pod -l app=api | tail -8   # Liveness probe failed: connection refused", 
+    v:'RESTARTS counter climbing — the probe is killing a healthy-on-80 container'},
+   {h:'Fix it and roll back to health', p:'Diagnose → fix → verify. This loop is the job.',
+    c:"sed -i 's/port: 9999/port: 80/' api.yaml\nkubectl apply -f api.yaml\nkubectl rollout status deploy/api",
+    v:'RESTARTS stops climbing; pod Ready 1/1'}]},
+ {id:'k4', n:4, t:'Lab K4 — Storage: PVC that survives pod death', d:'PersistentVolumes on the kind default StorageClass.', cost:'FREE (local)',
+  goal:'Prove to yourself that emptyDir dies but PVC persists — the storage model from the deck, live.',
+  steps:[
+   {h:'Two writers: ephemeral vs PVC', p:'kind ships a default StorageClass (standard/local-path) that provisions volumes automatically.',
+    c:'kubectl get storageclass\ncat > stor.yaml <<Y\napiVersion: v1\nkind: PersistentVolumeClaim\nmetadata: { name: data }\nspec:\n  accessModes: ["ReadWriteOnce"]\n  resources: { requests: { storage: 1Gi } }\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata: { name: writer }\nspec:\n  replicas: 1\n  selector: { matchLabels: { app: writer } }\n  template:\n    metadata: { labels: { app: writer } }\n    spec:\n      containers:\n      - name: w\n        image: busybox:1.36\n        command: ["/bin/sh","-c","while true; do date >> /data/log.txt; sleep 5; done"]\n        volumeMounts:\n        - { name: keep, mountPath: /data }\n      volumes:\n      - name: keep\n        persistentVolumeClaim: { claimName: data }\nY\nkubectl apply -f stor.yaml',
+    v:'kubectl get pvc data   # Bound'},
+   {h:'Kill the pod — data survives', p:'The pod dies, the ReplicaSet makes a new one, the volume reattaches. This is why PVC ≠ container filesystem.',
+    c:'sleep 12 && kubectl delete pod -l app=writer\nsleep 8\nkubectl exec deploy/writer -- tail -3 /data/log.txt   # timestamps from BEFORE the kill are still there',
+    v:'log continues across pod generations'},
+   {h:'Contrast: emptyDir', p:'Same experiment with an emptyDir volume — data gone on restart. Now you have felt the difference.',
+    c:`kubectl patch deploy writer --type=json -p='[{"op":"replace","path":"/spec/template/spec/volumes/0","value":{"name":"keep","emptyDir":{}}}]\nkubectl delete pod -l app=writer\nkubectl exec deploy/writer -- wc -l /data/log.txt   # starts from 1 again`,
+ 
+    v:'fresh log — the ephemeral lesson'}]},
+ {id:'k5', n:5, t:'Lab K5 — Incident drills: diagnose & fix (the SRE core)', d:'Manufacture the four classic failures, then fix them from the events. This is the lab that makes you an SRE.', cost:'FREE (local)',
+  goal:'Recognize CrashLoopBackOff, ImagePullBackOff, OOMKilled and Pending from pod status alone — and know the fix for each.',
+  steps:[
+   {h:'Install metrics-server (resource visibility)', p:'kubectl top needs it. On kind, skip TLS verification of the metrics API.',
+    c:`kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml\nkubectl patch deploy metrics-server -n kube-system --type=json -p='[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]\nkubectl top nodes   # after ~60s`,
+
+    v:'kubectl top pods   # real CPU/memory numbers'},
+   {h:'🚨 Drill A — CrashLoopBackOff (bad command)', p:'Deploy an app whose command exits immediately. Diagnosis: `describe` → State: Terminated, Reason: Error + events.',
+    c:'cat > drill-a.yaml <<Y\napiVersion: apps/v1\nkind: Deployment\nmetadata: { name: drill-a }\nspec:\n  replicas: 1\n  selector: { matchLabels: { app: a } }\n  template:\n    metadata: { labels: { app: a } }\n    spec:\n      containers:\n      - { name: a, image: busybox:1.36, command: ["/bin/false"] }\nY\nkubectl apply -f drill-a.yaml && sleep 20\nkubectl get pods -l app=a   # STATUS: CrashLoopBackOff',
+    v:'kubectl describe pod -l app=a | grep -A3 Events   # Back-off restarting failed container'},
+   {h:'Fix A: make the command valid', p:'The container binary exits non-zero — replace with a long-running command.',
+    c:'kubectl set image deploy/drill-a a=busybox:1.36\nkubectl patch deploy drill-a --type=json -p=\'[{"op":"replace","path":"/spec/template/spec/containers/0/command","value":["/bin/sh","-c","sleep 3600"]}]\'\nkubectl get pods -l app=a',
+    v:'STATUS Running, RESTARTS stops growing'},
+   {h:'🚨 Drill B — ImagePullBackOff (wrong tag)', p:'The classic typo-deploy. Read the exact error from events — it names the missing tag.',
+    c:'kubectl set image deploy/web web=nginx:no-such-tag\nsleep 10 && kubectl get pods -l app=web\nkubectl describe pod -l app=web | grep -i "failed to"',
+    v:'events say: Failed to pull image nginx:no-such-tag'},
+   {h:'Fix B: correct the tag', p:'One command. Then confirm the rollout.',
+    c:'kubectl set image deploy/web web=nginx:1.27\nkubectl rollout status deploy/web'},
+   {h:'🚨 Drill C — OOMKilled (memory limit too small)', p:'Give the container 32Mi of memory then allocate 100MB inside it. The kernel kills it — exit code 137.',
+    c:'cat > drill-c.yaml <<Y\napiVersion: apps/v1\nkind: Deployment\nmetadata: { name: drill-c }\nspec:\n  replicas: 1\n  selector: { matchLabels: { app: c } }\n  template:\n    metadata: { labels: { app: c } }\n    spec:\n      containers:\n      - name: c\n        image: polinux/stress:1.0.4\n        resources: { limits: { memory: 32Mi } }\n        command: ["stress", "--vm", "1", "--vm-bytes", "100M", "--vm-hang", "0"]\nY\nkubectl apply -f drill-c.yaml && sleep 25\nkubectl get pods -l app=c   # RESTARTS climbing\nkubectl describe pod -l app=c | grep -i "last state"   # Reason: OOMKilled, Exit Code: 137',
+    v:'Last State: OOMKilled(137) — memory limit, not a code bug'},
+   {h:'Fix C: raise the limit', p:'Sizing limits is a real SRE task: measure (kubectl top), then right-size.',
+    c:'kubectl set resources deploy/drill-c -c=c --limits=memory=256Mi\nkubectl get pods -l app=c   # Running, stays running'},
+   {h:'🚨 Drill D — Pending (impossible scheduling)', p:'Request 100 CPUs on a 4-CPU cluster: the scheduler refuses forever. Read the message — it tells you the reason verbatim.',
+    c:'kubectl set resources deploy/drill-c -c=c --limits=memory=256Mi --requests=cpu=100\nsleep 5\nkubectl get pods -l app=c   # Pending\nkubectl describe pod -l app=c | tail -4   # 0/4 nodes are available: insufficient cpu',
+    v:'the event literally counts available vs requested CPU'},
+   {h:'Fix D + drill cleanup', p:'Restore sane requests. Then wipe the drills — cluster hygiene.',
+    c:'kubectl set resources deploy/drill-c -c=c --requests=cpu=10m\nkubectl get pods -l app=c   # Running\nkubectl delete -f drill-a.yaml -f drill-c.yaml'}]},
+ {id:'k6', n:6, t:'Lab K6 — RBAC & ServiceAccounts (least privilege)', d:'Impersonate a user with zero permissions and grant exactly what is needed.', cost:'FREE (local)',
+  goal:'Feel RBAC work: start with nothing, grant pod-read only, prove write access is denied.',
+  steps:[
+   {h:'Create a ServiceAccount for the \u201cjunior\u201d role', p:'Pods use ServiceAccounts; humans use Users/Groups. Same RBAC machinery.',
+    c:'kubectl create sa junior -n demo'},
+   {h:'Grant read-only on pods (Role + RoleBinding)', p:'Role = namespace rules; ClusterRole = cluster-wide. Least privilege starts here.',
+    c:'cat > rbac.yaml <<Y\napiVersion: rbac.authorization.k8s.io/v1\nkind: Role\nmetadata: { name: pod-reader, namespace: demo }\nrules:\n- apiGroups: [\"\"]\n  resources: [\"pods\", \"pods/log\"]\n  verbs: [\"get\", \"list\", \"watch\"]\n---\napiVersion: rbac.authorization.k8s.io/v1\nkind: RoleBinding\nmetadata: { name: junior-read, namespace: demo }\nsubjects:\n- kind: ServiceAccount\n  name: junior\n  namespace: demo\nroleRef:\n  kind: Role\n  name: pod-reader\n  apiGroup: rbac.authorization.k8s.io\nY\nkubectl apply -f rbac.yaml'},
+   {h:'Test as junior — read works, write is denied', p:'`--as` impersonation lets you verify RBAC exactly like the junior would experience it. 403 = working security.',
+    c:'J=system:serviceaccount:demo:junior\nkubectl get pods --as=$J\nkubectl get pods --as=$J -o name\nkubectl delete pod --as=$J --all 2>&1 | tail -1',
+    v:'get works; delete returns: Error... pods is forbidden'},
+   {h:'The SRE takeaway', p:'Apps almost never need cluster-admin. Default ServiceAccount tokens are the finding #1 in audits — grant per-app Roles like this one.',
+    c:'# nothing to run — internalize this'}]},
+ {id:'k7', n:7, t:'Lab K7 — Ingress: one entry point, many services', d:'Install ingress-nginx on kind and route by path.', cost:'FREE (local)',
+  goal:'Replace per-service NodePorts with a single Ingress routing /web and /api — the pattern your AWS Load Balancer Controller will mirror.',
+  steps:[
+   {h:'Recreate kind with port 80 mapped', p:'kind clusters need extraPortMappings to publish the ingress controller\'s port to localhost.',
+    c:'kind delete cluster --name sre-lab\ncat > kind-cfg.yaml <<Y\nkind: Cluster\napiVersion: kind.x-k8s.io/v1alpha4\nnodes:\n- role: control-plane\n  extraPortMappings:\n  - containerPort: 80\n    hostPort: 8088\nY\nkind create cluster --name sre-lab --config kind-cfg.yaml\nkubectl create namespace demo && kubectl config set-context --current --namespace=demo'},
+   {h:'Re-apply your manifests (declarative pays off)', p:'Because K2/K3 were YAML files, rebuilding the environment is two applies.',
+    c:'kubectl apply -f web.yaml -f api.yaml 2>/dev/null || true\nkubectl apply -f web.yaml\nkubectl get pods'},
+   {h:'Install ingress-nginx (the controller is required)', p:'An Ingress object does nothing until a controller exists — deck gotcha, made real.',
+    c:'kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml\nkubectl wait --namespace ingress-nginx --for=condition=ready pod --selector=app.kubernetes.io/component=controller --timeout=180s',
+    v:'controller pod Running'},
+   {h:'Route by path', p:'One external entry (localhost:8088) fronting two Deployments — exactly what an AWS ALB + controller does.',
+    c:'cat > ing.yaml <<Y\napiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata: { name: main }\nspec:\n  ingressClassName: nginx\n  rules:\n  - http:\n      paths:\n      - path: /\n        pathType: Prefix\n        backend: { service: { name: web, port: { number: 80 } } }\nY\nkubectl apply -f ing.yaml\nkubectl expose deploy api --port=80',
+    v:'curl -s localhost:8088 | head -1   # nginx page via the Ingress'}]},
+]},
+aws: {label:'🟩 Terraform × AWS — free tier', labs:[
+ {id:'aws0', n:1, t:'Lab 0 — Setup: IAM + provider + init', d:'Your Terraform cockpit. IAM is always free.', cost:'FREE (IAM)',
+  goal:'Configure AWS credentials and a Terraform project skeleton. No resources created yet.',
+  steps:[
+   {h:'Create an IAM user for practice (console)', p:'AWS Console → IAM → Users → Create user. Name it `tf-lab`. Attach `IAMUserChangePassword` for now; we add a scoped policy per lab. No billing access.',
+    c:'# console steps only\n# Console → IAM → Users → Create user → tf-lab\n# ⚠️ do NOT attach AdministratorAccess for daily use'},
+   {h:'Give it programmatic access, keep the key safe', p:'Create access key → CLI type. Save it in your local AWS profile — never in git.',
+    c:'aws configure --profile tflab\n# AWS Access Key ID: <paste>\n# AWS Secret Access Key: <paste>\n# Default region: us-east-1',
+    v:'aws sts get-caller-identity --profile tflab   # shows your account + user'},
+   {h:'Project skeleton', p:'One folder per lab keeps state isolated and teardown trivial.',
+    c:'mkdir -p ~/labs/tf-aws && cd ~/labs/tf-aws\ncat > main.tf <<TF\nterraform {\n  required_version = ">= 1.5"\n  required_providers {\n    aws = { source = "hashicorp/aws", version = "~> 5.0" }\n  }\n}\n\nprovider "aws" {\n  region  = "us-east-1"\n  profile = "tflab"\n}\nTF'},
+   {h:'init + validate', p:'First run of the core workflow.',
+    c:'terraform init && terraform validate',
+    v:'ls .terraform/providers/   # provider binary downloaded'},
+   {h:'Verify nothing is deployed (free)', p:'Zero resources so far — this is exactly where you want to be before each lab.',
+    c:'terraform state list   # empty is correct!'}]},
+ {id:'aws1', n:2, t:'Lab 1 — First resource: S3 bucket + versioning', d:'S3 is 5GB free for 12 months — a few KB of practice is $0.', cost:'FREE TIER (S3)',
+  goal:'Declare, plan, apply, verify and DESTROY your first real resource.',
+  steps:[
+   {h:'Declare the bucket', p:'Bucket names are globally unique — add random suffix. Tags are free metadata discipline.',
+    c:'cat >> main.tf <<TF\n\nresource "aws_s3_bucket" "lab" {\n  bucket = "tf-lab-\${random_id.suffix.hex}"\n  tags = {\n    Name  = "tf-lab-bucket"\n    Owner = "me"\n    Lab   = "first-resource"\n  }\n}\n\nresource "random_id" "suffix" {\n  byte_length = 4\n}\nTF'},
+   {h:'Plan — read the diff like a pro', p:'You should see +1 to add (two resources: bucket + random id).',
+    c:'terraform plan',
+    v:'"Plan: 2 to add, 0 to change, 0 to destroy."'},
+   {h:'Apply', p:'Type yes when prompted. Watch the state file appear.',
+    c:'terraform apply\nterraform state list',
+    v:'terraform state list   # random_id.suffix + aws_s3_bucket.lab'},
+   {h:'Add versioning and re-apply (update-in-place practice)', p:'Modify instead of recreate — this is the daily Terraform loop.',
+    c:'cat >> main.tf <<TF\n\nresource "aws_s3_bucket_versioning" "lab" {\n  bucket = aws_s3_bucket.lab.id\n  versioning_configuration { status = "Enabled" }\n}\nTF\nterraform apply',
+    v:'aws s3api get-bucket-versioning --bucket $(terraform output -raw bucket_url 2>/dev/null || aws s3 ls | grep tf-lab | awk \'{print $3}\')'},
+   {h:'DESTROY — the most important habit', p:'Free tier only stays free if you clean up. Destroy is also great state practice.',
+    c:'terraform destroy',
+    v:'aws s3 ls | grep tf-lab   # empty again'}]},
+ {id:'aws2', n:3, t:'Lab 2 — DynamoDB table (always free)', d:'25GB always-free — this lab will never cost you anything.', cost:'ALWAYS FREE (DynamoDB)',
+  goal:'Practice variables + outputs while creating a table, then seed an item with the AWS CLI.',
+  steps:[
+   {h:'Parameterize with a variable', p:'First-class input practice: types, defaults, validation.',
+    c:'cat > variables.tf <<TF\nvariable "table_name" {\n  type    = string\n  default = "tf-lab-items"\n}\nTF\ncat >> main.tf <<TF\n\nresource "aws_dynamodb_table" "items" {\n  name         = var.table_name\n  billing_mode = "PAY_PER_REQUEST"\n  hash_key     = "pk"\n  attribute {\n    name = "pk"\n    type = "S"\n  }\n}\nTF'},
+   {h:'Export an output', p:'Outputs are the module return values you learned in the notes.',
+    c:'cat > outputs.tf <<TF\noutput "table" {\n  value       = aws_dynamodb_table.items.name\n  description = "DynamoDB table name"\n}\nTF\nterraform apply',
+    v:'terraform output table'},
+   {h:'Seed one item (CLI)', p:'Verify via AWS CLI that the table really exists and works.',
+    c:'aws dynamodb put-item --table-name tf-lab-items \\\n  --item \'{"pk": {"S": "user#1"}, "name": {"S": "instructor"}}\'\naws dynamodb scan --table-name tf-lab-items'},
+   {h:'Change billing to PROVISIONED and re-apply', p:'Watch Terraform plan an in-place update (~ not +/−).',
+    c:"sed -i 's/PAY_PER_REQUEST/PROVISIONED/' main.tf\n# billing_mode=PROVISIONED also needs read/write capacity:\nsed -i '/billing_mode/a\\  read_capacity  = 1\\n  write_capacity = 1' main.tf\nterraform apply",
+    v:'plan shows: 1 to change, 0 to add/destroy'},
+   {h:'Destroy', p:'DynamoDB PAY_PER_REQUEST is free-tier safe, but destroy anyway — the habit is the point.',
+    c:'terraform destroy'}]},
+ {id:'aws3', n:4, t:'Lab 3 — Lambda function (always free)', d:'1M requests + 400,000 GB-seconds ALWAYS free.', cost:'ALWAYS FREE (Lambda)',
+  goal:'Deploy real code: zip a handler locally, wire archive_file, invoke it.',
+  steps:[
+   {h:'Write the handler', p:'A tiny Node function — no external deps.',
+    c:'mkdir -p src && cat > src/handler.js <<JS\nexports.handler = async (event) => {\n  return { statusCode: 200, body: JSON.stringify({ msg: "hello from terraform lab", event }) };\n};\nJS'},
+   {h:'Package it with archive_file', p:'The archive_file provider hashes the zip so redeploys only happen when code changes.',
+    c:'cat >> main.tf <<TF\n\ndata "archive_file" "fn" {\n  type        = "zip"\n  source_dir  = "${path.module}/src"\n  output_path = "${path.module}/fn.zip"\n}\n\nresource "aws_lambda_function" "fn" {\n  function_name = "tf-lab-fn"\n  role          = aws_iam_role.fn.arn\n  runtime       = "nodejs20.x"\n  handler       = "handler.handler"\n  filename      = data.archive_file.fn.output_path\n  source_code_hash = data.archive_file.fn.output_base64sha256\n}\nTF'},
+   {h:'Least-privilege execution role', p:'Security lab disguised as plumbing: only CloudWatch Logs.',
+    c:'cat >> main.tf <<TF\n\nresource "aws_iam_role" "fn" {\n  name = "tf-lab-fn-role"\n  assume_role_policy = jsonencode({\n    Version = "2012-10-17"\n    Statement = [{\n      Action = "sts:AssumeRole"\n      Effect = "Allow"\n      Principal = { Service = "lambda.amazonaws.com" }\n    }]\n  })\n}\n\nresource "aws_iam_role_policy_attachment" "logs" {\n  role       = aws_iam_role.fn.name\n  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"\n}\nTF\nterraform apply',
+    v:'aws lambda invoke --function-name tf-lab-fn out.json && cat out.json'},
+   {h:'Change the message and redeploy', p:'Edit handler.js, then apply again — watch source_code_hash trigger an update.',
+    c:"sed -i 's/hello from terraform lab/hello v2/' src/handler.js\nterraform apply", 
+    v:'aws lambda invoke --function-name tf-lab-fn out.json && cat out.json   # v2'},
+   {h:'Destroy', p:'Lambda + role + logs all removed. Check billing page → $0.',
+    c:'terraform destroy'}]},
+ {id:'aws4', n:5, t:'Lab 4 — Remote state: S3 backend + DynamoDB lock', d:'Reuses labs 1-2 concepts. S3/DynamoDB stay inside free tier.', cost:'FREE TIER (S3+DynamoDB)',
+  goal:'Upgrade from local state to the team-grade setup from the notes: S3 + locking.',
+  steps:[
+   {h:'Create the state infrastructure', p:'A dedicated config that runs BEFORE the main one. Separate folder = separate state.',
+    c:'mkdir -p ~/labs/tf-state && cd ~/labs/tf-state\ncat > main.tf <<TF\nterraform {\n  required_providers {\n    aws = { source = "hashicorp/aws", version = "~> 5.0" }\n  }\n}\nprovider "aws" { region = "us-east-1", profile = "tflab" }\n\nresource "aws_s3_bucket" "state" {\n  bucket = "tf-lab-state-\${random_id.s.hex}"\n}\nresource "aws_s3_bucket_versioning" "state" {\n  bucket = aws_s3_bucket.state.id\n  versioning_configuration { status = "Enabled" }\n}\nresource "aws_dynamodb_table" "lock" {\n  name         = "tf-lab-state-lock"\n  billing_mode = "PAY_PER_REQUEST"\n  hash_key     = "LockID"\n  attribute { name = "LockID", type = "S" }\n}\nresource "random_id" "s" { byte_length = 4 }\nTF\nterraform init && terraform apply'},
+   {h:'Point the main project at it', p:'Backend config — then run init, which offers to migrate local state.',
+    c:'cd ~/labs/tf-aws\ncat > backend.tf <<TF\nterraform {\n  backend "s3" {\n    bucket         = "<BUCKET-FROM-STEP-1>"\n    key            = "lab/terraform.tfstate"\n    region         = "us-east-1"\n    dynamodb_table = "tf-lab-state-lock"\n    profile        = "tflab"\n  }\n}\nTF\nterraform init   # answers yes to state migration',
+    v:'terraform state list   # same resources, now remote'},
+   {h:'Feel the lock (two terminals)', p:'Start an apply in one terminal; from another run a second one — it waits/fails on the lock.',
+    c:'# terminal 1: terraform apply\n# terminal 2: terraform plan   # blocked by the lock table',
+    v:'aws dynamodb scan --table-name tf-lab-state-lock   # lock row while applying'},
+   {h:'Teardown order matters', p:'Destroy main first, then the state infra. Destroying the backend while in use = broken state.',
+    c:'cd ~/labs/tf-aws && terraform destroy\ncd ~/labs/tf-state && terraform destroy'}]},
+ {id:'aws5', n:6, t:'Lab 5 (capstone) — Parameter Store + config wiring', d:'SSM Parameter Store is free (standard parameters).', cost:'FREE (SSM)',
+  goal:'Tie it together: Terraform manages a parameter; a data source reads it back; outputs compose values.',
+  steps:[
+   {h:'Write a parameter via Terraform', p:'Config-as-data — this is how apps receive settings without redeploy.',
+    c:'cat >> main.tf <<TF\n\nresource "aws_ssm_parameter" "greeting" {\n  name = "/tf-lab/greeting"\n  type = "String"\n  value = "hello-from-parameter-store"\n}\nTF\nterraform apply'},
+   {h:'Read it back as a data source', p:'Data sources = read-only lookups — practice the read path too.',
+    c:'cat >> main.tf <<TF\n\ndata "aws_ssm_parameter" "greeting" {\n  name = aws_ssm_parameter.greeting.name\n}\n\noutput "greeting" {\n  value = data.aws_ssm_parameter.greeting.value\n}\nTF\nterraform apply',
+    v:'terraform output greeting'},
+   {h:'Secure version: SecureString (KMS)', p:'type SecureString encrypts at rest — free with default AWS-managed key.',
+    c:"sed -i 's/type = \"String\"/type = \"SecureString\"/' main.tf\nterraform apply\naws ssm get-parameter --name /tf-lab/greeting --with-decryption --query Parameter.Value", 
+    v:'without --with-decryption the CLI shows ciphertext'},
+   {h:'Final teardown', p:'Zero resources left = zero surprise bills. Verify in Billing → Free Tier.',
+    c:'terraform destroy\nterraform state list   # empty'}]}]},
+ocp: {label:'🔴 OpenShift — free', labs:[
+ {id:'o1', n:1, t:'Lab O1 — Free OpenShift: Developer Sandbox', d:'Red Hat hosts it — 30 days free, renewable. No laptop requirements.', cost:'FREE (Sandbox)',
+  goal:'Get a real OpenShift cluster (a dedicated namespace of one) and log in with oc.',
+  steps:[
+   {h:'Sign up (free, no credit card)', p:'developers.redhat.com/developer-sandbox → Start your sandbox → log in with a Red Hat account. You get an OpenShift 4 namespace for 30 days, renewable.',
+    c:'# browser: https://developers.redhat.com/developer-sandbox\n# click: Start your sandbox for free'},
+   {h:'Install the oc CLI', p:'Download from the Console (?) menu → Command Line Tools, or via package manager.',
+    c:'# macOS: brew install openshift-cli\n# linux: download from console ? menu → oc for Linux\noc version',
+    v:'oc version --client   # prints the client version'},
+   {h:'Log in (copy the exact command)', p:'Console → click your name top-right → **Copy login command** → Display Token → paste the one-liner in your terminal.',
+    c:'# paste the oc login --token=... --server=... line from the console\noc whoami\noc project   # your personal namespace',
+    v:'oc status   # in project <your-namespace> on server https://api...'},
+   {h:'Orientation: what OpenShift adds on top of k8s', p:'Compare with your Kubernetes decks: same API, plus Routes, Projects, ImageStreams, build system and stricter security defaults.',
+    c:'oc api-resources | head -30\noc get projects\noc explain route --api-version=route.openshift.io/v1 | head -5',
+    v:'you see route.openshift.io, image.openshift.io, project.openshift.io'}]},
+ {id:'o2', n:2, t:'Lab O2 — Deploy an app the OpenShift way', d:'Everything here runs on the shared sandbox — no cost.', cost:'FREE (Sandbox)',
+  goal:'Deploy a real container image, expose it with a Route, and practice the deployment lifecycle.',
+  steps:[
+   {h:'Create a project (k8s namespace with guardrails)', p:'Projects = namespaces + OpenShift policy niceties.',
+    c:'oc new-project demo-app'},
+   {h:'Deploy an image (imperative, for speed)', p:'OpenShift runs the image with a random non-root UID — no root in the cluster by default.',
+    c:'oc new-app docker.io/openshift/hello-openshift --name=hello\noc get pods -w   # wait for Running, then Ctrl+C',
+    v:'oc get pods   # STATUS Running'},
+   {h:'Expose it with a Route (OpenShift\'s Ingress)', p:'Routes = edge-terminated HTTP URLs. One command vs writing an Ingress manifest.',
+    c:'oc expose service/hello\noc get route hello -o jsonpath="{.spec.host}"',
+    v:'curl http://$(oc get route hello -o jsonpath=\'{.spec.host}\')   # Hello OpenShift!'},
+   {h:'Logs + exec — the debugging duo', p:'Same reflexes as the Kubernetes Application Deployment deck.',
+    c:'oc logs deploy/hello --tail=5\noc exec deploy/hello -- ls /',
+    v:'log lines + directory listing prove you are inside the container'},
+   {h:'Scale to 3 and back', p:'Imperative scaling, then check the ReplicaSet behavior from the Controllers deck.',
+    c:'oc scale deploy/hello --replicas=3\noc get pods -o wide\noc scale deploy/hello --replicas=1',
+    v:'3 pods then 1 pod'},
+   {h:'Rollout a new image (update-in-place)', p:'Image change → new ReplicaSet → zero-downtime rollout.',
+    c:'oc set image deploy/hello hello=docker.io/openshift/hello-openshift:latest\noc rollout status deploy/hello\noc rollout history deploy/hello',
+    v:'rollout status prints: successfully rolled out'}]},
+ {id:'o3', n:3, t:'Lab O3 — ConfigMaps, Secrets & probes', d:'From the Config Maps + Running Pods decks — now on OpenShift.', cost:'FREE (Sandbox)',
+  goal:'Inject configuration, wire a secret, and add probes to a Deployment — declaratively, with YAML.',
+  steps:[
+   {h:'Declarative project setup', p:'Save manifests in a folder — everything here can be re-applied (`oc apply -f .`).',
+    c:'mkdir -p ~/labs/ocp && cd ~/labs/ocp\ncat > config.yaml <<Y\napiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: app-cfg\ndata:\n  GREETING: "hello from configmap"\n---\napiVersion: v1\nkind: Secret\nmetadata:\n  name: app-secret\ntype: Opaque\nstringData:\n  API_TOKEN: "practice-only-not-real"\nY\noc apply -f config.yaml',
+    v:'oc get cm app-cfg -o jsonpath="{.data.GREETING}"'},
+   {h:'Deployment with env wiring + probes', p:'Env from ConfigMap and Secret; startup/readiness/liveness exactly as in the pods deck.',
+    c:'cat > deploy.yaml <<Y\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web\nspec:\n  replicas: 2\n  selector: { matchLabels: { app: web } }\n  template:\n    metadata: { labels: { app: web } }\n    spec:\n      containers:\n      - name: web\n        image: registry.access.redhat.com/ubi9/ubi-minimal:latest\n        command: ["/bin/sh", "-c", "while true; do echo $GREETING; sleep 30; done"]\n        env:\n        - name: GREETING\n          valueFrom: { configMapKeyRef: { name: app-cfg, key: GREETING } }\n        - name: API_TOKEN\n          valueFrom: { secretKeyRef: { name: app-secret, key: API_TOKEN } }\n        readinessProbe:\n          exec: { command: ["true"] }\n        livenessProbe:\n          exec: { command: ["true"] }\nY\noc apply -f deploy.yaml',
+    v:'oc logs deploy/web --tail=2   # prints: hello from configmap'},
+   {h:'Change the ConfigMap and watch env NOT update', p:'Env vars are baked at container start — restart to pick it up (deck gotcha, live).',
+    c:'oc patch cm app-cfg -p \'{"data":{"GREETING":"v2 config"}}\'\noc logs deploy/web --tail=2   # still v1!\noc rollout restart deploy/web\noc logs deploy/web --tail=2   # v2',
+    v:'logs show v2 after restart'},
+   {h:'Verify the secret is mounted but never logged', p:'Secrets exist as env/files; dumping them into logs is the classic leak (SonarQube deck lesson).',
+    c:'oc set env deploy/web --list | grep API_TOKEN   # shows reference, not value\noc get secret app-secret -o jsonpath="{.data.API_TOKEN}" | base64 -d   # only for you'},
+   {h:'Clean the namespace', p:'Keep the sandbox tidy for the next lab.',
+    c:'oc delete project demo-app   # or oc delete -f deploy.yaml -f config.yaml'}]},
+ {id:'o4', n:4, t:'Lab O4 (bonus) — OpenShift Local (CRC) on your laptop', d:'A real local cluster. Needs 4 vCPU / ~10.5GB RAM free / 35GB disk. Still $0.', cost:'FREE (local)',
+  goal:'Run OpenShift 4 locally with `crc` — full control, no sandbox time limit.',
+  steps:[
+   {h:'Check the hardware box', p:'crc needs ~10.5GB RAM reserved for the VM. If you have 16GB total, close everything first.',
+    c:'free -h   # linux\n# need: 4 vCPU, ~10.5GB free RAM, 35GB disk'},
+   {h:'Install', p:'Download crc from console.redhat.com/openshift/create/local (needs a free Red Hat account) and run setup once.',
+    c:'crc setup   # pulls the bundle, preflights your machine'},
+   {h:'Start + oc login', p:'First start pulls a large bundle; later starts are minutes.',
+    c:'crc start   # pulls kubeadmin password at the end\noc login -u kubeadmin https://api.crc.testing:6443',
+    v:'oc get nodes   # one node, Ready'},
+   {h:'Repeat Lab O2 here', p:'Everything from O2/O3 works identically on CRC — new-app, routes, scale, rollouts.',
+    c:'oc new-project local-demo\noc new-app docker.io/openshift/hello-openshift --name=hello\noc expose service/hello\noc get route',
+    v:'curl the route host'},
+   {h:'Stop cleanly (disk + battery kindness)', p:'crc stop keeps state; crc delete wipes it. Sandbox vs CRC trade-offs are on the deck.',
+    c:'crc stop\n# later: crc start again  |  crc delete to wipe'}]},
+]},
+ eks: {label:'⚠️ Capstone — EKS (real AWS)', labs:[
+ {id:'e0', n:1, t:'Lab E0 — Read this BEFORE spending money', d:'EKS control plane is NOT free. Do not start without reading.', cost:'⚠️ ~$0.10/h + nodes',
+  goal:'Understand exactly what EKS costs and how to cap it. This page is the only \\u201cpay\u201d step — everything else stays free.',
+  steps:[
+   {h:'The real numbers', p:'EKS control plane: ~$0.10/hour (~$73/month) even with zero nodes. Two t3.small workers: ~$0.042/h combined. LoadBalancers: extra. This is why every previous lab ran on kind.',
+    c:'# control plane  24h        ~ $2.40\n# control plane  1 weekend  ~ $4.80\n# 2x t3.small     1 weekend  ~ $2.00\n# realistic single-day capstone: ~$5-8 total'},
+   {h:'Ways to spend $0 (choose one)', p:'Option A: AWS free credits — new accounts often get $100-200 credits; check Billing → Credits. Option B: ask your employer — this is a job skill. Option C: skip EKS, everything above taught the same objects (eksctl creates the same Deployments/Services you already ran on kind).',
+    c:'# check credits:\n# Console → Billing → Credits'},
+   {h:'Hard caps before you start', p:'Set a billing alarm FIRST (free). Budget → Create budget → $10 actual cost → alert. Then never leave the cluster up overnight.',
+    c:'# Console → Billing → Budgets → Create budget\n# → Template: Zero spend budget (or $10)\n# → email alert ON',
+    v:'budget shows in the list with alert configured'}]},
+ {id:'e1', n:2, t:'Lab E1 — EKS the right way: eksctl + your app', d:'The skills: eksctl, IRSA wiring, LoadBalancer service on AWS. Same objects as kind — real cloud.', cost:'⚠️ ~$0.15/h while running',
+  goal:'Create a minimal EKS cluster, deploy the app from K2 unchanged, and reach it through an AWS LoadBalancer.',
+  steps:[
+   {h:'Install eksctl + create the smallest cluster', p:'2 × t3.small, us-east-1. Creation takes ~15 minutes — read the nodegroup flags while it runs.',
+    c:'brew install eksctl   # or: curl -sL https://github.com/eksctl-io/eksctl/releases/latest/download/eksctl_$(uname -s)_amd64.tar.gz | tar xz -C /tmp\neksctl create cluster \\\n  --name sre-lab \\\n  --region us-east-1 \\\n  --nodes 2 --node-type t3.small \\\n  --node-volume-size 20 \\\n  --profile tflab',
+    v:'kubectl get nodes   # 2 EC2 workers, Ready (context auto-switched)'},
+   {h:'Deploy YOUR app — unchanged', p:'The exact web.yaml from Lab K2. This is the point: Kubernetes is portable; only Services/LBs differ.',
+    c:'kubectl create namespace demo\nkubectl apply -n demo -f web.yaml\nkubectl get pods -n demo',
+    v:'2 pods Running on real EC2 workers'},
+   {h:'AWS-native exposure: type LoadBalancer', p:'On EKS, Service type=LoadBalancer provisions a real Classic/Network LB via the cloud controller — the \u201cLoadBalancer \u2192 NodePort \u2192 ClusterIP\u201d chain from the Networking deck, made physical.',
+    c:'kubectl expose deploy web -n demo --port=80 --type=LoadBalancer\nkubectl get svc -n demo -w   # EXTERNAL-IP becomes an AWS DNS name',
+    v:'curl http://<EXTERNAL-IP>   # nginx page from AWS LB'},
+   {h:'SRE view: what eksctl built for you', p:'Look around: CloudFormation stacks (eksctl is CF under the hood), 2 nodegroups, VPC with subnets. Find each in the console — you manage these later.',
+    c:'aws cloudformation list-stacks --profile tflab --query "StackSummaries[?contains(StackName, \'eksctl-\')].[StackName,StackStatus]" --output table\nkubectl get nodes -o wide   # private IPs, instance type in labels',
+    v:'kubectl get nodes --show-labels | grep -o instance-type[^,]*'}]},
+ {id:'e2', n:3, t:'Lab E2 — IRSA: pods with AWS permissions, no keys', d:'IAM Roles for Service Accounts — the secure pattern for pods calling AWS APIs.', cost:'⚠️ runs while EKS is up',
+  goal:'Let a pod read an SSM parameter through an IRSA role — no access keys anywhere. The anti-pattern from Lab 0, solved properly.',
+  steps:[
+   {h:'Create the SSM parameter (free)', p:'Reuse the Lab 5 pattern: a greeting parameter the pod will read.',
+    c:'aws ssm put-parameter --profile tflab --name /sre-lab/greeting \\\n  --type String --value "hello-from-irsa"'},
+   {h:'Create an IAM policy: ssm:GetParameter on one path', p:'Least privilege down to the parameter ARN.',
+    c:'ACCOUNT=$(aws sts get-caller-identity --profile tflab --query Account --output text)\ncat > policy.json <<J\n{\n  "Version": "2012-10-17",\n  "Statement": [{\n    "Effect": "Allow",\n    "Action": "ssm:GetParameter",\n    "Resource": "arn:aws:ssm:us-east-1:$ACCOUNT:parameter/sre-lab/*"\n  }]\n}\nJ\naws iam create-policy --profile tflab --policy-name sre-lab-ssm-read --policy-document file://policy.json'},
+   {h:'Cluster + IRSA binding (eksctl one-liner)', p:'This creates an OIDC provider for the cluster and an IAM role trusted only by your namespace\'s ServiceAccount.',
+    c:'eksctl create iamserviceaccount \\\n  --name ssm-reader --namespace demo --cluster sre-lab \\\n  --attach-policy-arn arn:aws:iam::$ACCOUNT:policy/sre-lab-ssm-read \\\n  --profile tflab --approve',
+    v:'eksctl logs: created role sre-lab-demo-...-irsa'},
+   {h:'Pod that reads AWS with NO credentials mounted', p:'The pod uses its ServiceAccount token; the SDK exchanges it for IRSA credentials automatically.',
+    c:'cat > irsa-pod.yaml <<Y\napiVersion: v1\nkind: Pod\nmetadata: { name: ssm-reader }\nspec:\n  serviceAccountName: ssm-reader\n  containers:\n  - name: r\n    image: amazon/aws-cli:2.15\n    command: ["/bin/sh","-c","aws ssm get-parameter --name /sre-lab/greeting --query Parameter.Value --output text; sleep 3600"]\n  # no AWS keys in env!\nY\nkubectl apply -f irsa-pod.yaml\nsleep 10\nkubectl logs ssm-reader',
+    v:'logs print: hello-from-irsa — cloud perms via RBAC-style binding'},
+   {h:'🧨 TEARDOWN — do it now, do it every time', p:'Order: app resources, then irsa, then the cluster. Verify the billing page shows EKS gone the next day. This habit is why the capstone costs dollars, not $73.',
+    c:'kubectl delete -f irsa-pod.yaml\nkubectl delete svc web -n demo   # releases the LoadBalancer first\neksctl delete iamserviceaccount --name ssm-reader --namespace demo --cluster sre-lab --profile tflab\neksctl delete cluster --name sre-lab --profile tflab   # ~10 min, waits for CF stacks',
+    v:'aws cloudformation list-stacks --profile tflab   # no eksctl stacks left (wait for DELETE_COMPLETE)'}]},
+]}}
+const KEY='labs-v1';
+let done={}; try{ done=JSON.parse(localStorage.getItem(KEY))||{} }catch(e){ done={} }
+const save=()=>localStorage.setItem(KEY,JSON.stringify(done));
+let track=Object.keys(TRACKS)[0];
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+function setTrack(t){ track=t;
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  render();
+}
+function renderTabs(){
+  const el=document.getElementById('tabs'); el.innerHTML='';
+  Object.entries(TRACKS).forEach(([id,T])=>{
+    const b=document.createElement('button'); b.className='tab'+(id===track?' on':'');
+    b.dataset.t=id; b.textContent=T.label; b.onclick=()=>setTrack(id);
+    el.appendChild(b);
+  });
+}
+function labDone(l){ return l.steps.every((_,i)=>done[l.id+':'+i]) }
+function toggleStep(id,el){
+  done[id]=el.checked; if(!el.checked) delete done[id];
+  save(); render();
+}
+function copyBtn(btn,pre){
+  navigator.clipboard.writeText(pre.innerText).then(()=>{ btn.textContent='copied ✓'; setTimeout(()=>btn.textContent='copy',1200) });
+}
+function render(){
+  const T=TRACKS[track];
+  document.getElementById('trk-label').textContent=T.label;
+  const total=T.labs.reduce((n,l)=>n+l.steps.length,0);
+  const dn=T.labs.reduce((n,l)=>n+l.steps.filter((_,i)=>done[l.id+':'+i]).length,0);
+  document.getElementById('done-n').textContent=dn;
+  document.getElementById('done-t').textContent=total;
+  const pct=Math.round(100*dn/total);
+  document.getElementById('pbar').style.width=pct+'%';
+  document.getElementById('pct').textContent=pct+'%';
+  const el=document.getElementById('labs'); el.innerHTML='';
+  T.labs.forEach(L=>{
+    const d=document.createElement('div'); d.className='lab'+(labDone(L)?' open':'');
+    const dnL=L.steps.filter((_,i)=>done[L.id+':'+i]).length;
+    d.innerHTML=`<div class="lab-h" onclick="this.parentNode.classList.toggle('open')">
+      <span class="num">${L.n}</span>
+      <div><h3>${L.t}</h3><div class="d">${L.d}</div></div>
+      <div class="meta"><span class="free">${L.cost}</span><br><span class="pill">${dnL}/${L.steps.length} steps</span></div>
+    </div><div class="lab-b"><p class="goal">🎯 ${L.goal}</p><div class="steps">${
+      L.steps.map((s,i)=>`<div class="step"><h4>${esc(s.h)}</h4>${s.p?`<p>${esc(s.p)}</p>`:''}
+        ${s.c?`<div class="snip"><span class="lang">terminal / hcl</span><pre>${esc(s.c)}</pre><button class="cp" onclick="copyBtn(this,this.parentNode.querySelector('pre'))">copy</button></div>`:''}
+        ${s.v?`<div class="verify"><b>✓ verify</b><p>${esc(s.v)}</p></div>`:''}
+        <div class="donebox"><input type="checkbox" id="${L.id}:${i}" ${done[L.id+':'+i]?'checked':''} onclick="toggleStep('${L.id}:${i}',this)"><label for="${L.id}:${i}">step done</label></div></div>`).join('')}
+    </div></div>`;
+    el.appendChild(d);
+  });
+}
+renderTabs();
+render();
+</script>
+</body>
+</html>

@@ -70,6 +70,18 @@ main{max-width:1080px;margin:0 auto;padding:8px 24px 72px}
 
 .noresults{display:none;text-align:center;color:var(--mut);padding:60px 0;font-size:1rem}
 footer{text-align:center;color:#525a75;font-size:.82rem;padding:30px 20px;border-top:1px solid var(--border)}
+.practice-strip{max-width:1080px;margin:52px auto 0;padding:0 24px}
+.pcard{display:flex;justify-content:space-between;align-items:center;gap:18px;text-decoration:none;
+  background:linear-gradient(92deg,rgba(192,132,252,.14),rgba(139,155,255,.1));
+  border:1px solid rgba(192,132,252,.4);border-radius:16px;padding:22px 26px;color:var(--tx);
+  transition:transform .13s,border-color .13s}
+.pcard:hover{transform:translateY(-2px);border-color:var(--acc)}
+.pcard.labs{background:linear-gradient(92deg,rgba(52,211,153,.14),rgba(139,155,255,.1));border-color:rgba(52,211,153,.4)}
+.pcard.labs h2{color:#a7f3d0}
+.pcard.labs .go{color:#a7f3d0}
+.pcard h2{margin:0;font-size:1.15rem;color:#d7b8ff}
+.pcard p{margin:6px 0 0;color:var(--mut);font-size:.9rem;max-width:640px}
+.pcard .go{flex:none;font-weight:700;color:#d7b8ff;font-size:.95rem;white-space:nowrap}
 .skillbox{max-width:1080px;margin:56px auto 0;padding:0 24px}
 .skillbox .box{background:linear-gradient(135deg,rgba(124,140,255,.08),rgba(192,132,252,.06));
   border:1px solid var(--border);border-radius:16px;padding:26px 30px}
@@ -104,6 +116,26 @@ footer{text-align:center;color:#525a75;font-size:.82rem;padding:30px 20px;border
 <!--GROUPS-->
 <p class="noresults">No decks match your search.</p>
 </main>
+<section class="practice-strip">
+  <a class="pcard labs" href="practice/labs.html">
+    <div>
+      <h2>🧪 Hands-on Labs — the SRE path</h2>
+      <p>20 guided labs: Kubernetes locally (kind) with break-fix incident drills, Terraform on
+         AWS free-tier services (S3 · DynamoDB · Lambda · SSM), a cost-capped real EKS capstone,
+         and OpenShift on the free Sandbox / local CRC. Progress tracking included.</p>
+    </div>
+    <span class="go">Run the labs →</span>
+  </a>
+  <a class="pcard" href="practice/terraform-notes-practice.html">
+    <div>
+      <h2>🎯 Practice Arena — Terraform</h2>
+      <p>46 interactive questions across 6 levels — multiple choice, type-the-command,
+         fill-the-blank and real-world scenarios. Instant feedback, explanations and
+         deck page references. Progress saved in your browser.</p>
+    </div>
+    <span class="go">Practice →</span>
+  </a>
+</section>
 <section class="skillbox">
   <div class="box">
     <h2>🧰 Built with the <code>pdf-to-html-teacher</code> skill</h2>
