@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EKS Terraform Reviewer — HTML Notes</title>
+<style>
+:root{--bg:#0e1016;--surface:#151824;--surface2:#1b1f30;--border:#252a3d;--tx:#eceef6;
+  --mut:#9aa1b8;--acc:#f6a65c;--acc2:#8b9bff;--acc3:#c084fc;--warn:#fbbf24}
+*{box-sizing:border-box}
+body{margin:0;font-family:ui-sans-serif,system-ui,'Segoe UI',sans-serif;background:var(--bg);color:var(--tx);line-height:1.6;-webkit-font-smoothing:antialiased}
+header{position:relative;overflow:hidden;text-align:center;padding:52px 20px 30px;
+  background:radial-gradient(560px 260px at 15% -10%,rgba(246,166,92,.14),transparent 60%),
+             radial-gradient(520px 240px at 85% 0%,rgba(139,155,255,.14),transparent 60%),var(--bg);
+  border-bottom:1px solid var(--border)}
+h1{margin:0;font-size:clamp(1.5rem,3.5vw,2.1rem);font-weight:800}
+h1 span{background:linear-gradient(92deg,#f6a65c,#8b9bff 60%,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{max-width:700px;margin:12px auto 0;color:var(--mut);font-size:.98rem}
+.sub a{color:var(--acc)}
+.back{display:inline-block;margin:14px auto 0;color:var(--acc2);text-decoration:none;font-size:.9rem}
+main{max-width:900px;margin:0 auto;padding:24px 20px 80px}
+h2{margin:52px 0 4px;font-size:1.3rem;letter-spacing:-.01em}
+h2 .n{color:var(--acc);margin-right:8px}
+p.desc{margin:4px 0 14px;color:var(--mut);font-size:.95rem}
+.tree{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 20px;
+  font-family:ui-monospace,'Cascadia Code',Menlo,Consolas,monospace;font-size:.85rem;color:var(--acc2);
+  overflow-x:auto;white-space:pre}
+.filecard{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin:14px 0;overflow:hidden}
+.filecard summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;
+  padding:12px 18px;font-family:ui-monospace,Menlo,monospace;font-weight:700;color:var(--acc3)}
+.filecard summary::-webkit-details-marker{display:none}
+.filecard summary::before{content:'▸';color:var(--mut);transition:transform .15s}
+.filecard[open] summary::before{transform:rotate(90deg)}
+.filecard .why{padding:0 18px 10px;color:var(--mut);font-size:.88rem}
+pre{margin:0;background:#0b0d14;border-top:1px solid var(--border);padding:16px 18px;overflow-x:auto;
+  font-family:ui-monospace,'Cascadia Code',Menlo,Consolas,monospace;font-size:.83rem;line-height:1.55;color:#d6dcf0}
+code{font-family:ui-monospace,Menlo,monospace;background:var(--surface2);border:1px solid var(--border);
+  border-radius:6px;padding:1px 6px;font-size:.88em;color:#c9b6ff}
+pre code{background:none;border:none;padding:0;color:inherit}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.88rem}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--surface2);color:var(--acc3)}
+td{background:var(--surface)}
+a.lab{color:var(--acc);text-decoration:none;font-size:.84rem;font-weight:600}
+a.lab:hover{text-decoration:underline}
+.decklink{display:flex;align-items:center;gap:12px;background:linear-gradient(92deg,rgba(246,166,92,.14),rgba(139,155,255,.1));
+  border:1px solid rgba(246,166,92,.4);border-radius:12px;padding:14px 20px;margin:0 0 8px;text-decoration:none;color:var(--tx)}
+.decklink:hover{border-color:var(--acc)}
+.decklink b{color:var(--acc)}
+.warn{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.35);border-radius:12px;
+  padding:14px 18px;margin:16px 0;color:#fde9b8;font-size:.92rem}
+footer{text-align:center;color:#525a75;font-size:.82rem;padding:30px 20px;border-top:1px solid var(--border)}
+footer a{color:var(--acc2)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🛰️ EKS <span>Terraform Reviewer</span></h1>
+  <p class="sub">Study reviewer built from the <a href="https://github.com/stacksimplify/terraform-on-aws-eks"
+     target="_blank">stacksimplify/terraform-on-aws-eks</a> course — 55 sections from IaC basics to
+     Fargate, autoscaling and logging, with the <b>real Terraform code</b> each phase uses.
+     Pairs with the <a href="terraform-starter.html">Terraform Starter</a> page and the
+     <a href="../decks/terraform-on-aws.html">Terraform on AWS</a> deck.</p>
+  <a class="back" href="../index.html">← All notes</a>
+</header>
+<main>
+<a class="decklink" href="../decks/terraform-on-aws-eks-v5.html">📚 <span>The full v5 course book is converted to HTML at full slide fidelity —
+  <b>Terraform fundamentals + AWS EKS, all 457 pages with a real table of contents</b></span>
+  <span style="margin-left:auto;color:var(--acc);font-weight:700">Open the deck →</span></a>
+
+<h2><span class="n">🗺️</span>The course map — 4 phases</h2>
+<p class="desc">Every section ships one or more Terraform root modules. The numbering is cumulative: each section rebuilds the cluster via S3 remote state, then adds one concept.</p>
+<div class="tree">Phase 1 · Terraform foundations      01–05  IaC, settings, providers, variables, loops
+Phase 2 · The core stack            06–12  VPC → bastion → EKS cluster → node groups
+                                           → k8s resources via Terraform → remote state
+Phase 3 · Identity &amp; storage       13–25  IRSA (OIDC), EBS CSI, IAM users/roles for k8s admins
+Phase 4 · Traffic &amp; platform        26–55  ALB controller → Ingress → ExternalDNS → NLB
+                                           → Fargate → EFS → autoscalers (CA/HPA/VPA) → logging</div>
+
+<h2><span class="n">🧱</span>What one section builds — the recurring shape</h2>
+<p class="desc">Sections 12+ all use this exact root-module layout (files prefixed <code>c1</code>…<code>c12</code> in build order). Learn one and you can read them all.</p>
+<div class="tree">01-ekscluster-terraform-manifests/
+├── c1-versions.tf            # required versions + providers + S3 backend
+├── c2-01 generic-variables.tf / c2-02 local-values.tf
+├── c3-*  VPC                 # terraform-aws-modules/vpc module
+├── c4-*  Bastion host        # EC2 + AMI datasource + EIP + provisioners
+├── c5-*  EKS                 # IAM roles → cluster → node groups
+├── c6-*  OIDC provider       # for IRSA / addon controllers
+└── c7-*  kubernetes provider # auth from remote state
+
+02-&lt;feature&gt;-terraform-manifests/     # depends on 01 via terraform_remote_state
+└── c4-*  the feature          # e.g. IRSA role, helm LBC, EFS CSI…</div>
+
+<h2><span class="n">1</span><code>c1-versions.tf</code> — settings, providers, remote state</h2>
+<p class="desc">Every section pins AWS provider <code>&gt;= 5.31</code> and (from section 12) stores state in S3 with DynamoDB locking.</p>
+<details class="filecard" open><summary>08-AWS-EKS-Cluster-Basics/01-ekscluster-terraform-manifests/c1-versions.tf</summary>
+<div class="why">From section 12 the backend block appears — same shape as the <a href="terraform-starter.html">Terraform Starter</a> page, but one state key per section: <code>dev/eks-cluster/terraform.tfstate</code>.</div>
+<pre><code>terraform {
+  required_version = "&gt;= 1.6.0"
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "&gt;= 5.31"
+    }
+  }
+  backend "s3" {
+    bucket         = "terraform-on-aws-eks"
+    key            = "dev/eks-cluster/terraform.tfstate"
+    region         = "us-east-1"
+    dynamodb_table = "dev-ekscluster"    # state locking
+  }
+}
+
+provider "aws" {
+  region = var.aws_region
+}</code></pre></details>
+<h2><span class="n">2</span><code>c3-02-vpc-module.tf</code> — VPC with kubernetes subnet tags</h2>
+<p class="desc">The official VPC module — the <b>subnet tags are the critical part</b>: they tell Kubernetes controllers where to place internet-facing vs internal load balancers.</p>
+<details class="filecard" open><summary>06/08 · c3-02-vpc-module.tf (excerpt)</summary>
+<div class="why">Without <code>kubernetes.io/role/elb</code> on public subnets, the ALB controller can't discover subnets and Ingress creation fails. <code>shared</code> tag = multiple clusters may use the VPC.</div>
+<pre><code>data "aws_availability_zones" "available" {}
+
+module "vpc" {
+  source  = "terraform-aws-modules/vpc/aws"
+  version = "5.4.0"
+
+  name            = local.eks_cluster_name
+  cidr            = var.vpc_cidr_block
+  azs             = data.aws_availability_zones.available.names
+  public_subnets  = var.vpc_public_subnets
+  private_subnets = var.vpc_private_subnets
+
+  enable_nat_gateway = var.vpc_enable_nat_gateway
+  single_nat_gateway = var.vpc_single_nat_gateway
+  enable_dns_hostnames = true
+  enable_dns_support   = true
+
+  tags = local.common_tags
+
+  public_subnet_tags = {
+    "kubernetes.io/role/elb" = 1
+    "kubernetes.io/cluster/${local.eks_cluster_name}" = "shared"
+  }
+  private_subnet_tags = {
+    "kubernetes.io/role/internal-elb" = 1
+    "kubernetes.io/cluster/${local.eks_cluster_name}" = "shared"
+  }
+}</code></pre></details>
+
+<h2><span class="n">3</span><code>c5-03</code> + <code>c5-06</code> — IAM roles and the EKS cluster</h2>
+<p class="desc">Two IAM roles (cluster control plane, node group), then the cluster resource — with a <code>depends_on</code> that prevents classic EKS deletion races.</p>
+<details class="filecard" open><summary>c5-03-iamrole-for-eks-cluster.tf + c5-06-eks-cluster.tf</summary>
+<div class="why"><b>Gotcha:</b> the <code>depends_on</code> on IAM policy attachments is mandatory — without it, cluster destroy fails because EKS loses the permissions that let it clean up its own ENIs/SGs.</div>
+<pre><code>resource "aws_iam_role" "eks_master_role" {
+  name = "${local.name}-eks-master-role"
+  assume_role_policy = jsonencode({
+    Version   = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "eks.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+    }]
+  })
+}
+resource "aws_iam_role_policy_attachment" "eks-AmazonEKSClusterPolicy" {
+  policy_arn = "arn:aws:iam::aws:policy/AmazonEKSClusterPolicy"
+  role       = aws_iam_role.eks_master_role.name
+}
+
+resource "aws_eks_cluster" "eks_cluster" {
+  name     = "${local.name}-${var.cluster_name}"
+  role_arn = aws_iam_role.eks_master_role.arn
+  version  = var.cluster_version
+
+  vpc_config {
+    subnet_ids              = module.vpc.public_subnets   # + private in later sections
+    endpoint_private_access = var.cluster_endpoint_private_access
+    endpoint_public_access  = var.cluster_endpoint_public_access
+    public_access_cidrs     = var.cluster_endpoint_public_access_cidrs
+  }
+  kubernetes_network_config { service_ipv4_cidr = var.cluster_service_ipv4_cidr }
+  enabled_cluster_log_types  = ["api", "audit", "authenticator", "controllerManager", "scheduler"]
+
+  depends_on = [
+    aws_iam_role_policy_attachment.eks-AmazonEKSClusterPolicy,
+    aws_iam_role_policy_attachment.eks-AmazonEKSVPCResourceController,
+  ]
+}</code></pre></details>
+
+<h2><span class="n">4</span><code>c5-07-eks-node-group-public.tf</code> — managed node group</h2>
+<p class="desc">Scaling config, capacity type, AMI type — and the same <code>depends_on</code> pattern with the three worker-node policies.</p>
+<details class="filecard"><summary>c5-07-eks-node-group-public.tf (excerpt)</summary>
+<div class="why">Node group role needs <code>AmazonEKSWorkerNodePolicy</code>, <code>AmazonEKS_CNI_Policy</code>, <code>AmazonEC2ContainerRegistryReadOnly</code> (defined in <code>c5-04</code>).</div>
+<pre><code>resource "aws_eks_node_group" "eks_ng_public" {
+  cluster_name    = aws_eks_cluster.eks_cluster.name
+  node_group_name = "${local.name}-eks-ng-public"
+  node_role_arn   = aws_iam_role.eks_nodegroup_role.arn
+  subnet_ids      = module.vpc.public_subnets
+
+  ami_type       = "AL2_x86_64"
+  capacity_type  = "ON_DEMAND"
+  disk_size      = 20
+  instance_types = ["t3.medium"]
+
+  remote_access { ec2_ssh_key = "eks-terraform-key" }
+
+  scaling_config {
+    desired_size = 1
+    min_size     = 1
+    max_size     = 2
+  }
+  update_config { max_unavailable = 1 }
+
+  depends_on = [
+    aws_iam_role_policy_attachment.eks-AmazonEKSWorkerNodePolicy,
+    aws_iam_role_policy_attachment.eks-AmazonEKS_CNI_Policy,
+    aws_iam_role_policy_attachment.eks-AmazonEC2ContainerRegistryReadOnly,
+  ]
+}</code></pre></details>
+<h2><span class="n">5</span>OIDC + IRSA — pods assume IAM roles (section 13)</h2>
+<p class="desc">The key EKS identity pattern: an OIDC provider bridges the cluster to IAM, letting a <b>service account</b> assume a role — no stored credentials.</p>
+<details class="filecard" open><summary>c6-02-iam-oidc-connect-provider.tf + 02-eks-irsa-demo…/c4-02 + c4-03</summary>
+<div class="why">The trust policy's <code>StringEquals</code> condition pins the role to <b>one namespace + service account</b> (<code>system:serviceaccount:default:irsa-demo-sa</code>) — that's the actual access control.</div>
+<pre><code># 01-ekscluster module: register the cluster's OIDC issuer with IAM
+resource "aws_iam_openid_connect_provider" "oidc_provider" {
+  client_id_list  = ["sts.${data.aws_partition.current.dns_suffix}"]
+  thumbprint_list = [var.eks_oidc_root_ca_thumbprint]
+  url             = aws_eks_cluster.eks_cluster.identity[0].oidc[0].issuer
+}
+
+# 02-irsa-demo module: role trusting that provider for one service account
+resource "aws_iam_role" "irsa_iam_role" {
+  name = "${local.name}-irsa-iam-role"
+  assume_role_policy = jsonencode({
+    Version   = "2012-10-17"
+    Statement = [{
+      Action = "sts:AssumeRoleWithWebIdentity"
+      Effect = "Allow"
+      Principal = { Federated = data.terraform_remote_state.eks.outputs.aws_iam_openid_connect_provider_arn }
+      Condition = {
+        StringEquals = {
+          "${data.terraform_remote_state.eks.outputs.aws_iam_openid_connect_provider_extract_from_arn}:sub"
+            = "system:serviceaccount:default:irsa-demo-sa"
+        }
+      }
+    }]
+  })
+}
+
+# and the kubernetes service account annotated with the role
+resource "kubernetes_service_account_v1" "irsa_demo_sa" {
+  metadata {
+    name = "irsa-demo-sa"
+    annotations = { "eks.amazonaws.com/role-arn" = aws_iam_role.irsa_iam_role.arn }
+  }
+}</code></pre></details>
+
+<h2><span class="n">6</span>Multi-root chaining — remote state + kubernetes + helm providers</h2>
+<p class="desc">Feature modules (<code>02-*</code>) never import the cluster — they <b>read its outputs</b> via <code>terraform_remote_state</code>, then auth to Kubernetes with those outputs.</p>
+<details class="filecard" open><summary>c2-remote-state-datasource.tf + c7-01-kubernetes-provider.tf + c4-03-lbc-helm-provider.tf</summary>
+<div class="why">This is the course's architectural signature: each concept is its own root module with clean blast radius, wired together purely through state outputs.</div>
+<pre><code># read the cluster module's outputs
+data "terraform_remote_state" "eks" {
+  backend = "s3"
+  config = {
+    bucket = "terraform-on-aws-eks"
+    key    = "dev/eks-cluster/terraform.tfstate"
+    region = "us-east-1"
+  }
+}
+
+# kubernetes provider auth (from cluster outputs)
+provider "kubernetes" {
+  host                   = data.terraform_remote_state.eks.outputs.cluster_endpoint
+  cluster_ca_certificate = base64decode(data.terraform_remote_state.eks.outputs.cluster_certificate_authority_data)
+}
+
+# helm provider needs a token — generated from the cluster name
+data "aws_eks_cluster_auth" "cluster" {
+  name = data.terraform_remote_state.eks.outputs.cluster_id
+}
+provider "helm" {
+  kubernetes {
+    host                   = data.terraform_remote_state.eks.outputs.cluster_endpoint
+    cluster_ca_certificate = base64decode(data.terraform_remote_state.eks.outputs.cluster_certificate_authority_data)
+    token                  = data.aws_eks_cluster_auth.cluster.token
+  }
+}</code></pre></details>
+<h2><span class="n">7</span>Helm releases &amp; Ingress — the traffic layer (sections 26–41)</h2>
+<p class="desc">The AWS Load Balancer Controller is installed as a <b>helm_release</b> with an IRSA role; Ingress resources then create real ALBs.</p>
+<details class="filecard" open><summary>02-lbc-install-terraform-manifests/c4-04-lbc-install.tf + 04-ingress…/c6-kubernetes-ingress-service.tf</summary>
+<div class="why"><b>Gotcha:</b> the <code>image.repository</code> ECR account ID differs per region (602401143452 = us-east-1). The <code>serviceAccount.annotations</code> key has escaped dots — that's intentional helm syntax.</div>
+<pre><code>resource "helm_release" "loadbalancer_controller" {
+  depends_on = [aws_iam_role.lbc_iam_role]
+  name       = "aws-load-balancer-controller"
+  repository = "https://aws.github.io/eks-charts"
+  chart      = "aws-load-balancer-controller"
+  namespace  = "kube-system"
+
+  set { name = "image.repository"
+        value = "602401143452.dkr.ecr.us-east-1.amazonaws.com/amazon/aws-load-balancer-controller" }
+  set { name = "serviceAccount.create"; value = "true" }
+  set { name = "serviceAccount.name";   value = "aws-load-balancer-controller" }
+  set { name = "serviceAccount.annotations.eks\\.amazonaws\\.com/role-arn"
+        value = aws_iam_role.lbc_iam_role.arn }
+  set { name = "vpcId";       value = data.terraform_remote_state.eks.outputs.vpc_id }
+  set { name = "region";      value = var.aws_region }
+  set { name = "clusterName"; value = data.terraform_remote_state.eks.outputs.cluster_id }
+}
+
+resource "kubernetes_ingress_v1" "ingress" {
+  metadata {
+    name = "ingress-basics"
+    annotations = {
+      "alb.ingress.kubernetes.io/load-balancer-name" = "ingress-basics"
+      "alb.ingress.kubernetes.io/scheme"             = "internet-facing"
+      "alb.ingress.kubernetes.io/healthcheck-path"   = "/index.html"
+      "alb.ingress.kubernetes.io/success-codes"      = 200
+    }
+  }
+  spec {
+    ingress_class_name = "my-aws-ingress-class"
+    default_backend {
+      service { name = kubernetes_service_v1.myapp3_np_service.metadata[0].name
+                port { number = 80 } }
+    }
+  }
+}</code></pre></details>
+
+<h2><span class="n">8</span>EBS CSI — the add-on pattern (section 18)</h2>
+<p class="desc">Not every controller is a helm release — EKS managed add-ons install via <code>aws_eks_addon</code>, wired to IRSA the same way.</p>
+<details class="filecard" open><summary>02-ebs-addon-terraform-manifests/c4-03-ebs-csi-addon-install.tf</summary>
+<div class="why"><code>service_account_role_arn</code> is the IRSA hookup — the add-on's SA gets the IAM role for EBS volume operations. Section 14 installs the same driver via helm instead; add-on = AWS-managed lifecycle.</div>
+<pre><code>resource "aws_eks_addon" "ebs_eks_addon" {
+  depends_on = [aws_iam_role_policy_attachment.ebs_csi_iam_role_policy_attach]
+  cluster_name              = data.terraform_remote_state.eks.outputs.cluster_id
+  addon_name                = "aws-ebs-csi-driver"
+  service_account_role_arn  = aws_iam_role.ebs_csi_iam_role.arn
+}</code></pre></details>
+
+<h2><span class="n">9</span>Kubernetes access via IAM — roles, users, bindings (sections 19–25)</h2>
+<p class="desc">The course maps AWS identities to k8s RBAC: IAM roles/users → <code>aws-auth</code>-style cluster role bindings, all in Terraform.</p>
+<details class="filecard" open><summary>c9-01-iam-role-eksadmins.tf + c10-03-k8s-clusterrole-clusterrolebinding.tf</summary>
+<div class="why">The IAM role grants <code>eks:*</code> + <code>ssm:GetParameter</code>; anyone who can <code>sts:AssumeRole</code> it gets the mapped k8s ClusterRole. Three tiers: admin / read-only / developer — each its own c-file set.</div>
+<pre><code>resource "aws_iam_role" "eks_admin_role" {
+  name = "${local.name}-eks-admin-role"
+  assume_role_policy = jsonencode({
+    Version   = "2012-10-17"
+    Statement = [{
+      Action    = "sts:AssumeRole"
+      Effect    = "Allow"
+      Principal = { AWS = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root" }
+    }]
+  })
+  inline_policy {
+    name   = "eks-full-access-policy"
+    policy = jsonencode({
+      Version   = "2012-10-17"
+      Statement = [{
+        Action   = ["iam:ListRoles", "eks:*", "ssm:GetParameter"]
+        Effect   = "Allow"
+        Resource = "*"
+      }]
+    })
+  }
+}
+
+resource "kubernetes_cluster_role_binding_v1" "eks_admin_cluster_role_binding" {
+  metadata { name = "eks-admin-cluster-role-binding" }
+  role_ref {
+    api_group = "rbac.authorization.k8s.io"
+    kind      = "ClusterRole"
+    name      = "cluster-admin"
+  }
+  subject {
+    kind      = "Group"
+    name      = "eks-admin-group"
+    api_group = "rbac.authorization.k8s.io"
+  }
+}</code></pre></details>
+<h2><span class="n">10</span>NLB Service + ExternalDNS (sections 30, 40)</h2>
+<p class="desc">Type=LoadBalancer services with <code>service.beta.kubernetes.io</code> annotations create NLBs; ExternalDNS (another IRSA helm release) publishes hostnames to Route 53.</p>
+<details class="filecard" open><summary>05-nlb-basics-terraform-manifests/c5-kubernetes-app3-nlb-service.tf + c4-03-externaldns-install.tf</summary>
+<div class="why">Annotation prefixes: <code>service.beta.kubernetes.io</code> for NLB services vs <code>alb.ingress.kubernetes.io</code> for Ingress. ExternalDNS <code>policy = "sync"</code> deletes DNS records when the Ingress dies (<code>upsert-only</code> wouldn't).</div>
+<pre><code>resource "kubernetes_service_v1" "myapp3_nlb_service" {
+  metadata {
+    name = "basics-lbc-network-lb"
+    annotations = {
+      "service.beta.kubernetes.io/aws-load-balancer-name" = "basics-lbc-network-lb"
+      "service.beta.kubernetes.io/aws-load-balancer-type" = "external"
+      "service.beta.kubernetes.io/aws-load-balancer-nlb-target-type" = "instance"
+      "service.beta.kubernetes.io/aws-load-balancer-healthcheck-protocol" = "http"
+      "service.beta.kubernetes.io/aws-load-balancer-healthcheck-path"     = "/index.html"
+      "service.beta.kubernetes.io/aws-load-balancer-healthcheck-interval" = 10
+    }
+  }
+  spec {
+    selector = { app = "app3" }
+    port { port = 80; target_port = 80 }
+    type   = "LoadBalancer"
+  }
+}
+
+resource "helm_release" "external_dns" {
+  depends_on = [aws_iam_role.externaldns_iam_role]
+  name       = "external-dns"
+  repository = "https://kubernetes-sigs.github.io/external-dns/"
+  chart      = "external-dns"
+  namespace  = "default"
+
+  set { name = "image.repository"; value = "registry.k8s.io/external-dns/external-dns" }
+  set { name = "serviceAccount.create"; value = "true" }
+  set { name = "serviceAccount.name"; value = "external-dns" }
+  set { name = "serviceAccount.annotations.eks\\.amazonaws\\.com/role-arn"
+        value = aws_iam_role.externaldns_iam_role.arn }
+  set { name = "provider"; value = "aws" }
+  set { name = "policy";   value = "sync" }
+}</code></pre></details>
+
+<h2><span class="n">11</span>Fargate profiles — serverless pods (sections 43–45)</h2>
+<p class="desc">A Fargate profile selects pods by namespace; those pods run on AWS-managed Fargate — no EC2 nodes at all.</p>
+<details class="filecard" open><summary>04-fargate-profiles-terraform-manifests/c5-01 + c5-02</summary>
+<div class="why">The pod execution role trusts <code>eks-fargate-pods.amazonaws.com</code> — not EC2. Profiles use <b>private</b> subnets only, and the selector namespace is where pods get scheduled onto Fargate (section 45 goes all-Fargate).</div>
+<pre><code>resource "aws_iam_role" "fargate_profile_role" {
+  name = "${local.name}-eks-fargate-profile-role-apps"
+  assume_role_policy = jsonencode({
+    Version   = "2012-10-17"
+    Statement = [{
+      Action    = "sts:AssumeRole"
+      Effect    = "Allow"
+      Principal = { Service = "eks-fargate-pods.amazonaws.com" }
+    }]
+  })
+}
+resource "aws_iam_role_policy_attachment" "eks_fargate_pod_execution_role_policy" {
+  policy_arn = "arn:aws:iam::aws:policy/AmazonEKSFargatePodExecutionRolePolicy"
+  role       = aws_iam_role.fargate_profile_role.name
+}
+
+resource "aws_eks_fargate_profile" "fargate_profile" {
+  cluster_name           = data.terraform_remote_state.eks.outputs.cluster_id
+  fargate_profile_name   = "${local.name}-fp-app1"
+  pod_execution_role_arn = aws_iam_role.fargate_profile_role.arn
+  subnet_ids             = data.terraform_remote_state.eks.outputs.private_subnets
+  selector {
+    namespace = kubernetes_namespace_v1.fp_ns_app1.metadata[0].name
+  }
+}</code></pre></details>
+<h2><span class="n">12</span>EFS + autoscalers + logging (sections 46–55)</h2>
+<p class="desc">Persistent shared storage via EFS CSI (helm), scaling at three levels (Cluster Autoscaler, HPA, VPA), and control-plane logging.</p>
+<details class="filecard" open><summary>c4-04-efs-csi-install.tf + c4-02-storage-class.tf + c4-03-cluster-autoscaler-install.tf + c6-hpa-resource.tf</summary>
+<div class="why">EFS StorageClass is minimal because the CSI driver does the work; the PV then points at a pre-created filesystem ID. Cluster Autoscaler scales <b>nodes</b> (IRSA role + cluster name autodiscovery); HPA scales <b>pods</b> on CPU%. EKS control-plane logging is just a list on the cluster resource — logs land in CloudWatch.</div>
+<pre><code># EFS CSI driver (helm) — same IRSA pattern as LBC
+resource "helm_release" "efs_csi_driver" {
+  depends_on = [aws_iam_role.efs_csi_iam_role]
+  name       = "aws-efs-csi-driver"
+  repository = "https://kubernetes-sigs.github.io/aws-efs-csi-driver"
+  chart      = "aws-efs-csi-driver"
+  namespace  = "kube-system"
+  set { name = "image.repository"
+        value = "602401143452.dkr.ecr.us-east-1.amazonaws.com/eks/aws-efs-csi-driver" }
+  set { name = "controller.serviceAccount.create"; value = "true" }
+  set { name = "controller.serviceAccount.name";   value = "efs-csi-controller-sa" }
+  set { name = "controller.serviceAccount.annotations.eks\\.amazonaws\\.com/role-arn"
+        value = aws_iam_role.efs_csi_iam_role.arn }
+}
+
+resource "kubernetes_storage_class_v1" "efs_sc" {
+  metadata { name = "efs-sc" }
+  storage_provisioner = "efs.csi.aws.com"
+}
+
+# Cluster Autoscaler (helm) — scales node groups
+resource "helm_release" "cluster_autoscaler_release" {
+  depends_on = [aws_iam_role.cluster_autoscaler_iam_role]
+  name       = "${local.name}-ca"
+  repository = "https://kubernetes.github.io/autoscaler"
+  chart      = "cluster-autoscaler"
+  namespace  = "kube-system"
+  set { name = "cloudProvider";             value = "aws" }
+  set { name = "autoDiscovery.clusterName"; value = data.terraform_remote_state.eks.outputs.cluster_id }
+  set { name = "awsRegion";                 value = var.aws_region }
+  set { name = "rbac.serviceAccount.create"; value = "true" }
+  set { name = "rbac.serviceAccount.name";   value = "cluster-autoscaler" }
+  set { name = "rbac.serviceAccount.annotations.eks\\.amazonaws\\.com/role-arn"
+        value = aws_iam_role.cluster_autoscaler_iam_role.arn }
+}
+
+# HPA — scales pods on CPU
+resource "kubernetes_horizontal_pod_autoscaler_v1" "hpa_myapp3" {
+  metadata { name = "hpa-app3" }
+  spec {
+    max_replicas = 10
+    min_replicas = 1
+    scale_target_ref { api_version = "apps/v1"; kind = "Deployment"
+                       name = kubernetes_deployment_v1.myapp3.metadata[0].name }
+    target_cpu_utilization_percentage = 50
+  }
+}
+
+# Control-plane logging — already in the cluster resource (section 55)
+enabled_cluster_log_types = ["api", "audit", "authenticator", "controllerManager", "scheduler"]
+</code></pre></details>
+
+<h2><span class="n">📖</span>From the v5 course book — Terraform + AWS EKS topics index</h2>
+<p class="desc">Topic map of the 457-page <i>Terraform on AWS EKS Kubernetes — 50 Real-World Demos</i> book (Kalyan Reddy Daida, v5) — the exact pages where each topic lives, with the one takeaway that matters and the matching lab.</p>
+<table>
+<tr><th>Book pages</th><th>Topic</th><th>Key takeaway</th></tr>
+<tr><td>1–14</td><td>IaC &amp; Terraform basics<br><a class="lab" href="https://github.com/stacksimplify/terraform-on-aws-eks/tree/master/01-Infrastructure-as-Code-IaC-Basics" target="_blank">🧪 Lab: 01-IaC-Basics</a> · <a class="lab" href="https://github.com/stacksimplify/terraform-on-aws-eks/tree/master/02-Terraform-Basics" target="_blank">02-Terraform-Basics</a></td><td>Declarative HCL vs imperative CLI/CFT; <b>plan → apply</b> workflow; state records what Terraform created; providers install from the registry on <code>init</code>.</td></tr>
+<tr><td>15–34</td><td>Settings, providers, resources, lock file<br><a class="lab" href="https://github.com/stacksimplify/terraform-on-aws-eks/tree/master/03-Terraform-Settings-Providers-Resources" target="_blank">🧪 Lab: 03-Settings-Providers-Resources</a></td><td><code>required_providers</code> pins versions; commit <b>.terraform.lock.hcl</b> — "inconsistent dependency lock file" after adding a resource from a new provider is fixed by re-running <code>init</code>.</td></tr>
+<tr><td>35–47</td><td>Input variables &amp; data sources<br><a class="lab" href="https://github.com/stacksimplify/terraform-on-aws-eks/tree/master/04-Terraform-Variables-and-Datasources" target="_blank">🧪 Lab: 04-Variables-Datasources</a></td><td><code>variable</code> types/defaults/validation + tfvars override; <code>data</code> sources query existing infra instead of creating it.</td></tr>
+<tr><td>48–62</td><td>Loops &amp; meta-arguments<br><a class="lab" href="https://github.com/stacksimplify/terraform-on-aws-eks/tree/master/05-Terraform-Loops-MetaArguments-SplatOperator" target="_blank">🧪 Lab: 05-Loops-MetaArgs</a></td><td><code>count</code> vs <code>for_each</code> (use for_each for stable maps); splat expressions; <code>depends_on</code> for hidden ordering.</td></tr>
+<tr><td>63–79</td><td>VPC module + EC2 bastion<br><a class="lab" href="https://github.com/stacksimplify/terraform-on-aws-eks/tree/master/06-AWS-VPC" target="_blank">🧪 Labs: 06-VPC · 07-Bastion</a></td><td>3-tier VPC via module; subnets tagged <code>kubernetes.io/role/elb</code> / <code>role/internal-elb</code> so EKS load balancers land correctly.</td></tr>
+<tr><td>80–96</td><td>EKS fundamentals<br><a class="lab" href="https://github.com/stacksimplify/terraform-on-aws-eks/tree/master/08-AWS-EKS-Cluster-Basics" target="_blank">🧪 Lab: 08-EKS-Cluster-Basics</a></td><td>Control plane runs in <b>AWS's account</b>, your account holds worker resources; ENIs for the control plane land in your subnets. Cluster creation: Terraform, eksctl or console — this course is Terraform-only.</td></tr>
+<tr><td>97–112</td><td>EKS networking<br><a class="lab" href="https://github.com/stacksimplify/terraform-on-aws-eks/tree/master/06-AWS-VPC" target="_blank">🧪 Lab: 06-AWS-VPC</a> · <a class="lab" href="https://github.com/stacksimplify/terraform-on-aws-eks/tree/master/07-AWS-EC2-BastionHost" target="_blank">07-Bastion</a></td><td>3-tier VPC (public/private/database), bastion in public subnets, pods talk through NAT. Sample app: <code>stacksimplify/kubenginx</code>.</td></tr>
+<tr><td>114–131</td><td>Remote state<br><a class="lab" href="https://github.com/stacksimplify/terraform-on-aws-eks/tree/master/12-Terraform-Remote-State-Storage" target="_blank">🧪 Lab: 12-Remote-State-Storage</a></td><td>S3 backend + DynamoDB locking; feature modules consume cluster outputs via <code>terraform_remote_state</code> datasource.</td></tr>
+<tr><td>132–143</td><td>IRSA deep dive<br><a class="lab" href="https://github.com/stacksimplify/terraform-on-aws-eks/tree/master/13-EKS-IRSA" target="_blank">🧪 Lab: 13-EKS-IRSA</a></td><td>Workloads call AWS APIs via an <b>OIDC identity provider</b> + JWT token projected into the pod — role trust is scoped to <code>system:serviceaccount:&lt;ns&gt;:&lt;sa&gt;</code>.</td></tr>
+<tr><td>146–173</td><td>EBS CSI (5 demos)<br><a class="lab" href="https://github.com/stacksimplify/terraform-on-aws-eks/tree/master/14-EBS-CSI-Install-Kubernetes-Storage" target="_blank">🧪 Labs: 14–18 · EBS CSI</a></td><td>Block storage for pods: helm install or EKS add-on; dynamic provisioning via StorageClass; resize &amp; <code>reclaimPolicy: Retain</code> features.</td></tr>
+<tr><td>175–201</td><td>EKS authentication &amp; authorization (7 demos)<br><a class="lab" href="https://github.com/stacksimplify/terraform-on-aws-eks/tree/master/19-EKS-Admins-AWS-Admin-User" target="_blank">🧪 Labs: 19–25 · EKS IAM</a></td><td>AWS IAM identities map to k8s RBAC through the <b>aws-auth ConfigMap</b>: admin / basic / read-only / developer users &amp; roles via IAM Groups → ClusterRole/Role bindings.</td></tr>
+<tr><td>202–330</td><td>Load Balancer Controller + Ingress (17 demos)<br><a class="lab" href="https://github.com/stacksimplify/terraform-on-aws-eks/tree/master/26-EKS-with-LoadBalancer-Controller" target="_blank">🧪 Labs: 26–39 · LBC + Ingress</a></td><td>ALB controller via helm + IRSA; Ingress variants: context-path routing, SSL with ACM, SSL discovery from host, name-based virtual hosts, Ingress groups, <code>target-type: ip</code>, internal LB.</td></tr>
+<tr><td>331–352</td><td>NLB (3 demos)<br><a class="lab" href="https://github.com/stacksimplify/terraform-on-aws-eks/tree/master/40-EKS-NLB-Basics" target="_blank">🧪 Labs: 40–42 · NLB</a></td><td>Type=LoadBalancer Service + <code>service.beta.kubernetes.io</code> annotations: NLB basics, TLS + ExternalDNS, internal NLB (curl pod test).</td></tr>
+<tr><td>353–379</td><td>Fargate (4 demos)<br><a class="lab" href="https://github.com/stacksimplify/terraform-on-aws-eks/tree/master/43-EKS-Fargate-Profiles" target="_blank">🧪 Labs: 43–45 · Fargate</a></td><td>Profiles select pods by <b>namespace</b>; private subnets only; <code>eks-fargate-pods.amazonaws.com</code> trust; CoreDNS needs a Fargate profile too; Fargate-only cluster (no node groups).</td></tr>
+<tr><td>380–401</td><td>EFS CSI (4 demos)<br><a class="lab" href="https://github.com/stacksimplify/terraform-on-aws-eks/tree/master/46-EKS-EFS-CSI-Install" target="_blank">🧪 Labs: 46–49 · EFS</a></td><td>Shared persistent storage: static provisioning (pre-created filesystem + PV) and dynamic; also mounts for <b>Fargate</b> workloads.</td></tr>
+<tr><td>403–428</td><td>Autoscaling (3 demos)<br><a class="lab" href="https://github.com/stacksimplify/terraform-on-aws-eks/tree/master/50-EKS-Cluster-Autoscaler" target="_blank">🧪 Labs: 50–53 · Autoscaling</a></td><td>Cluster Autoscaler scales <b>nodes</b> (helm + IRSA + autodiscovery); HPA scales <b>pods</b> on CPU (needs metrics-server); VPA adjusts pod <b>requests/limits</b>.</td></tr>
+<tr><td>429–456</td><td>Monitoring &amp; logging<br><a class="lab" href="https://github.com/stacksimplify/terraform-on-aws-eks/tree/master/55-EKS-Monitoring-Logging-Terraform" target="_blank">🧪 Labs: 54–55 · Monitoring</a></td><td>CloudWatch <b>Container Insights</b> (CloudWatch agent + Fluentd via helm), the 5 control-plane log types, and the <b>kubectl Terraform provider</b> for raw YAML manifests.</td></tr>
+</table>
+
+<h2><span class="n">🧪</span>Workflow &amp; the gotchas that bite</h2>
+<div class="warn">⚠️ <b>Order matters:</b> <code>01-ekscluster</code> first, then <code>02-*</code> feature modules (they read its
+state). Destroy in reverse. The <code>depends_on</code> blocks on IAM policy attachments are not optional
+decoration — cluster/node-group destroy fails without them.</div>
+<div class="tree">cd 08-AWS-EKS-Cluster-Basics/01-ekscluster-terraform-manifests
+terraform init          # pulls providers + configures S3 backend
+terraform plan          # VPC + bastion + cluster + node group
+terraform apply
+
+cd ../../13-EKS-IRSA/02-eks-irsa-demo-terraform-manifests
+terraform init &amp;&amp; terraform apply    # reads cluster state, adds IRSA demo</div>
+<table>
+<tr><th>Gotcha</th><th>Why it bites</th></tr>
+<tr><td>Subnet tags missing</td><td>ALB controller can't discover subnets → Ingress stuck pending. Needs <code>kubernetes.io/role/elb</code> / <code>role/internal-elb</code>.</td></tr>
+<tr><td>Wrong LBC ECR region</td><td><code>image.repository</code> account ID is per-region; us-east-1 = 602401143452.</td></tr>
+<tr><td>Token missing for helm</td><td>Helm provider needs <code>data.aws_eks_cluster_auth</code> token, not just CA + endpoint.</td></tr>
+<tr><td>Cluster name drift</td><td>Renaming <code>local.name</code> forces cluster replacement — plan before touching locals.</td></tr>
+<tr><td>Cost</td><td>Real ALB/NLB + NAT gateways + EC2 nodes are billable — destroy sections when done.</td></tr>
+</table>
+
+</main>
+<footer>EKS Terraform Reviewer · source: stacksimplify/terraform-on-aws-eks ·
+<a href="../index.html">HTML Notes reviewer</a></footer>
+</body>
+</html>

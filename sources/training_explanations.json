@@ -791,6 +791,56 @@
      "a": "Scheduled index lifecycle management — closes/deletes aged indices to control storage."
     }
    ]
+  },
+  "eks-v5.pdf": {
+   "title": "Terraform on AWS EKS — v5 course book (Terraform + EKS, 457 pages)",
+   "explanation": "🎯 **Covers:** the full 457-page book — Terraform fundamentals (pages 1–79: IaC, install, language basics, settings/providers, dependency lock file, resources, state, input variables, count/for_each, VPC, modules, provisioners) then AWS EKS (pages 80–457: cluster + node groups, IRSA, EBS CSI, IAM access tiers, Load Balancer Controller + Ingress, NLB, Fargate, EFS, autoscalers, monitoring).\n💡 **Why it matters:** one reference deck for both the Terraform language and the complete EKS platform build on AWS.\n⚠️ **Gotcha:** depends_on on IAM policy attachments is mandatory for clean cluster/node-group destroy.",
+   "key_concepts": [
+    "Multi-root chaining: feature modules read the cluster via `terraform_remote_state`",
+    "Subnet tags `kubernetes.io/role/elb` / `role/internal-elb` drive LB placement",
+    "IRSA: OIDC provider + trust policy on `:sub` = service-account→IAM-role bridge",
+    "EBS CSI ships two ways: `helm_release` or managed `aws_eks_addon` with IRSA",
+    "aws-auth mapping: IAM roles/groups → ClusterRole/Role bindings per access tier",
+    "Ingress variants: context-path, SSL with ACM, SSL discovery, virtual hosts, groups, target-type ip, internal",
+    "NLB via Service annotations (`service.beta.kubernetes.io`); ExternalDNS `policy = sync`",
+    "Fargate: profile namespace selector + `eks-fargate-pods.amazonaws.com` execution role",
+    "Autoscaling layers: CA = nodes, HPA = pods (metrics-server), VPA = requests/limits",
+    "Control-plane logging = 5 log types on the cluster resource → CloudWatch"
+   ],
+   "gotchas": [
+    "`depends_on` on IAM policy attachments is required for clean cluster/node-group destroy",
+    "VPC subnet discovery fails without the kubernetes.io/role tags",
+    "LBC ECR image repository account ID is region-specific",
+    "aws-auth mis-edits can lock you out of the cluster — manage it via Terraform",
+    "Fargate profiles: private subnets only; CoreDNS profile needed on Fargate-only clusters",
+    "Cluster Autoscaler needs the IRSA role + `autoDiscovery.clusterName` to find node groups"
+   ],
+   "questions": [
+    {
+     "q": "How do feature modules get cluster details without importing it?",
+     "a": "`data.terraform_remote_state` reads the cluster root module's S3 state outputs (cluster_endpoint, CA data, vpc_id, OIDC ARN)."
+    },
+    {
+     "q": "What pins an IRSA role to one service account?",
+     "a": "The trust policy `StringEquals` condition on `<oidc-host>:sub` = `system:serviceaccount:<ns>:<sa>`."
+    },
+    {
+     "q": "helm release vs EKS add-on for EBS CSI?",
+     "a": "Both work with IRSA; the add-on is AWS-managed lifecycle, helm gives you chart version control."
+    },
+    {
+     "q": "What maps an IAM role to cluster-admin?",
+     "a": "The aws-auth ConfigMap / ClusterRoleBinding — managed here through Terraform kubernetes resources."
+    },
+    {
+     "q": "Cluster Autoscaler vs HPA?",
+     "a": "CA adds/removes **nodes** (helm + IRSA + cluster-name autodiscovery); HPA rescales **pods** on CPU utilization."
+    },
+    {
+     "q": "EFS static vs dynamic provisioning?",
+     "a": "Static: pre-created filesystem + PV pointing at it; dynamic: the CSI driver creates per-claim paths from the StorageClass."
+    }
+   ]
   }
  },
  "pages": {},
@@ -801,12 +851,52 @@
     "title": "How the .tf files are laid out (full project)",
     "plain": "A real project is one folder, five core files: **versions.tf** (pins terraform + all providers), **providers.tf** (region, credentials, default_tags), **variables.tf** (typed inputs), **main.tf** (resources), **outputs.tf** (exports) — plus **backend.tf** (remote S3 state + locking), tfvars files (values, gitignored) and `.terraform.lock.hcl` (committed). Full copy-paste code for every file, including a Codespaces devcontainer, lives in the site's **Terraform Starter** page under Practice.",
     "diagram": [
-     ["box", 15, 55, 150, 60, "variables.tf|+ terraform.tfvars"],
-     ["arrow", 165, 85, 220, 85, "inputs"],
-     ["box", 220, 25, 185, 120, "versions.tf|providers.tf|main.tf|outputs.tf|backend.tf"],
-     ["arrow", 405, 85, 460, 85, "plan/apply"],
-     ["box", 460, 55, 165, 60, "AWS infra|per workspace"],
-     ["label", 220, 155, "workspace = separate state for the same files"]
+     [
+      "box",
+      15,
+      55,
+      150,
+      60,
+      "variables.tf|+ terraform.tfvars"
+     ],
+     [
+      "arrow",
+      165,
+      85,
+      220,
+      85,
+      "inputs"
+     ],
+     [
+      "box",
+      220,
+      25,
+      185,
+      120,
+      "versions.tf|providers.tf|main.tf|outputs.tf|backend.tf"
+     ],
+     [
+      "arrow",
+      405,
+      85,
+      460,
+      85,
+      "plan/apply"
+     ],
+     [
+      "box",
+      460,
+      55,
+      165,
+      60,
+      "AWS infra|per workspace"
+     ],
+     [
+      "label",
+      220,
+      155,
+      "workspace = separate state for the same files"
+     ]
     ],
     "height": 175
    },
@@ -815,15 +905,78 @@
     "title": "Terraform Workspaces — one codebase, many states",
     "plain": "A **workspace** is a named, separate **state file** for the same configuration. `terraform workspace new dev` / `select prod` switches which state (and therefore which real infrastructure) your plan/apply touches. Interpolate `${terraform.workspace}` to vary resource names per environment. Key gotcha: workspaces isolate **state only** — you still supply per-env variables (tfvars/`-var`); and `default` is the workspace every config starts in.",
     "diagram": [
-     ["box", 15, 55, 130, 60, "One HCL|codebase"],
-     ["arrow", 145, 85, 215, 30, "select dev"],
-     ["arrow", 145, 85, 215, 82, "select stage"],
-     ["arrow", 145, 85, 215, 135, "select prod"],
-     ["box", 215, 8, 190, 45, "workspace dev|own state file"],
-     ["box", 215, 62, 190, 45, "workspace stage|own state file"],
-     ["box", 215, 115, 190, 45, "workspace prod|own state file"],
-     ["arrow", 405, 85, 470, 85, "apply"],
-     ["box", 470, 55, 200, 60, "Separate real|infrastructure"]
+     [
+      "box",
+      15,
+      55,
+      130,
+      60,
+      "One HCL|codebase"
+     ],
+     [
+      "arrow",
+      145,
+      85,
+      215,
+      30,
+      "select dev"
+     ],
+     [
+      "arrow",
+      145,
+      85,
+      215,
+      82,
+      "select stage"
+     ],
+     [
+      "arrow",
+      145,
+      85,
+      215,
+      135,
+      "select prod"
+     ],
+     [
+      "box",
+      215,
+      8,
+      190,
+      45,
+      "workspace dev|own state file"
+     ],
+     [
+      "box",
+      215,
+      62,
+      190,
+      45,
+      "workspace stage|own state file"
+     ],
+     [
+      "box",
+      215,
+      115,
+      190,
+      45,
+      "workspace prod|own state file"
+     ],
+     [
+      "arrow",
+      405,
+      85,
+      470,
+      85,
+      "apply"
+     ],
+     [
+      "box",
+      470,
+      55,
+      200,
+      60,
+      "Separate real|infrastructure"
+     ]
     ],
     "height": 175
    },
@@ -832,11 +985,46 @@
     "title": "Workspaces — commands, per-env config & blast radius",
     "plain": "Flow: `terraform workspace new dev` → `select prod` → `list` (`*` marks current). Vary per env with `${terraform.workspace}` (e.g. `bucket = \"tf-lab-${terraform.workspace}-${random_id.suffix.hex}\"`), map-looked-up vars (`var.x[terraform.workspace]`) or `-var-file=env/<ws>.tfvars`. But workspaces isolate **state, not blast radius** — credentials, backend and IAM are shared, and `default` is the workspace every config starts in, so one wrong `select` can touch prod. Serious prod/dev separation = **one state per environment in different AWS accounts** — separate root modules or Terragrunt.",
     "diagram": [
-     ["box", 15, 55, 155, 55, "terraform|workspace new dev"],
-     ["arrow", 170, 82, 240, 82, "select"],
-     ["box", 240, 55, 155, 55, "workspace|select prod"],
-     ["arrow", 395, 82, 465, 82, "apply"],
-     ["box", 465, 55, 195, 55, "plan/apply touches|that state only"]
+     [
+      "box",
+      15,
+      55,
+      155,
+      55,
+      "terraform|workspace new dev"
+     ],
+     [
+      "arrow",
+      170,
+      82,
+      240,
+      82,
+      "select"
+     ],
+     [
+      "box",
+      240,
+      55,
+      155,
+      55,
+      "workspace|select prod"
+     ],
+     [
+      "arrow",
+      395,
+      82,
+      465,
+      82,
+      "apply"
+     ],
+     [
+      "box",
+      465,
+      55,
+      195,
+      55,
+      "plan/apply touches|that state only"
+     ]
     ],
     "height": 170
    }

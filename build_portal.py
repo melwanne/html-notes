@@ -14,7 +14,7 @@ GROUPS = [
   ["kubernetes-networking", "kubernetes-storage-and-scheduling",
    "managing-kubernetes-api-server-and-pods", "kubectl-cheat-sheet", "tasks-kubernetes-deployment"]),
  ("Terraform / IaC", "State, modules, workflows and AWS delivery.", '#c084fc',
-  ["terraform", "terraform-notes", "terraform-on-aws"]),
+  ["terraform", "terraform-notes", "terraform-on-aws", "terraform-on-aws-eks-v5"]),
  ("Monitoring & Quality", "Grafana/Prometheus pipelines and SonarQube gates.", '#f472b6',
   ["grafana", "grafana-queries-prometheus-setup", "sonarqube"]),
  ("Automation & CI/CD", "Ansible automation, Azure DevOps delivery and Git branching.", '#38bdf8',
@@ -30,6 +30,7 @@ SLUG_NOTE = {
  'ansible-in-pod': 'ANSIBL_PODE.pdf',
  'branching-strategies': 'branchingstrat.pdf',
  'elastic-search-efk-kibana': 'ELASTIC SEARCHEFKKIBANA.pdf',
+ 'terraform-on-aws-eks-v5': 'eks-v5.pdf',
 }
 
 def pages_of(path):
