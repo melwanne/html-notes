@@ -38,6 +38,59 @@ Student baseline: comfortable with Kubernetes. Therefore these notes focus on th
 <b>delta</b> — what OpenShift adds on top of vanilla Kubernetes.
 </div>
 
+<h2>⚡ Quick Reference — Kubernetes vs OpenShift (read this before the lessons)</h2>
+
+<h3>A. The concept map — same idea, different name (or built-in)</h3>
+<table>
+<tr><th style="width:30%">Kubernetes (you build it)</th><th style="width:30%">OpenShift (built-in / opinionated)</th><th>Delta to remember</th></tr>
+<tr><td>Namespace</td><td><b>Project</b></td><td>Project = namespace + quota/limits defaults + RBAC per team; created via <code>oc new-project</code></td></tr>
+<tr><td>Ingress (+ install an ingress controller)</td><td><b>Route</b></td><td>Route works out of the box, TLS edge/reencrypt/passthrough, no controller to install</td></tr>
+<tr><td>Deployment</td><td>Deployment <span class="meta">(also DeploymentConfig on older clusters)</span></td><td>OpenShift 4.x standard is plain Deployment; DC is legacy — recognize it, don't use it</td></tr>
+<tr><td>Service + manual LoadBalancer/port-forward</td><td><b>Route URL immediately after expose</b></td><td><code>oc expose svc/name</code> → usable https URL in seconds</td></tr>
+<tr><td>Build images: write Dockerfile + CI + push to registry</td><td><b>BuildConfig + ImageStream</b> / binary build</td><td><code>oc new-build</code>, <code>oc start-build --from-dir .</code> — the registry is part of the cluster</td></tr>
+<tr><td>Pull images from Docker Hub (rate limits!)</td><td><b>Internal registry</b> <code>image-registry.openshift-image-registry.svc</code></td><td>Images live inside the cluster; no Hub account needed</td></tr>
+<tr><td>RunAsAny / root containers common</td><td><b>SCC: restricted</b> by default — no root, random UID</td><td>Biggest gotcha: images assuming root need <code>user: 1001</code> or a custom SCC</td></tr>
+<tr><td>kubectl + maybe a 3rd-party dashboard</td><td><b>Web Console</b> (Developer + Administrator views) + <code>oc</code></td><td><code>oc</code> is kubectl with OpenShift extras; everything in console is visible as YAML</td></tr>
+<tr><td>Cert-manager / manual secrets for TLS</td><td>Wild-card TLS via default ingress cert</td><td>Routes get valid certs automatically in the Sandbox</td></tr>
+<tr><td>Templates / Helm / Kustomize by choice</td><td><b>Templates</b> built-in (parameterized object bundles)</td><td><code>oc process -p KEY=VAL template</code> to render YAML</td></tr>
+</table>
+
+<h3>B. Command translation — kubectl ↔ oc</h3>
+<p class="meta">Rule of thumb: <b>everything you type with kubectl works with oc</b> (same verbs, same resources). Below: the daily-use map, then OpenShift-only verbs.</p>
+<table>
+<tr><th style="width:34%">kubectl</th><th style="width:34%">oc</th><th>Note</th></tr>
+<tr><td><code>kubectl config use-context ctx</code></td><td><code>oc login https://api… --token=…</code></td><td><code>oc login</code> = auth + context in one step</td></tr>
+<tr><td><code>kubectl config current-context</code></td><td><code>oc whoami</code> · <code>oc project</code></td><td>whoami + which project you're in</td></tr>
+<tr><td><code>kubectl create namespace demo</code></td><td><code>oc new-project demo</code></td><td>new-project also sets it as current</td></tr>
+<tr><td><code>kubectl get pods -n ns</code></td><td><code>oc get pods</code></td><td>current project replaces -n most of the time</td></tr>
+<tr><td><code>kubectl create deploy web --image=…</code></td><td><code>oc new-app --image=…</code> / <code>oc new-app .</code></td><td>new-app also builds from source or a local dir</td></tr>
+<tr><td><code>kubectl expose deploy web --port 8080</code></td><td><code>oc expose svc web</code></td><td>expose on a service → <b>Route</b>, not LoadBalancer</td></tr>
+<tr><td><code>kubectl get ing</code></td><td><code>oc get routes</code></td><td>the URL is in the <code>HOST/PORT</code> column</td></tr>
+<tr><td><code>kubectl logs -f pod</code></td><td><code>oc logs -f pod</code></td><td>same</td></tr>
+<tr><td><code>kubectl exec -it pod -- sh</code></td><td><code>oc rsh pod</code> / <code>oc exec -it pod -- sh</code></td><td>rsh is the ergonomic shortcut</td></tr>
+<tr><td><code>kubectl port-forward svc/web 8080:8080</code></td><td><code>oc port-forward svc/web 8080:8080</code></td><td>same; but prefer the Route</td></tr>
+<tr><td><code>kubectl rollout status deploy/web</code></td><td><code>oc rollout status deploy/web</code></td><td>same; <code>oc rollout latest dc/web</code> is OC-only</td></tr>
+<tr><td><code>kubectl scale deploy/web --replicas=3</code></td><td><code>oc scale deploy/web --replicas=3</code></td><td>same</td></tr>
+<tr><td><code>kubectl describe pod pod</code></td><td><code>oc describe pod pod</code></td><td>on OpenShift look for the <b>SCC</b> line in the output</td></tr>
+<tr><td><code>kubectl delete all -l app=web</code></td><td><code>oc delete all -l app=web</code></td><td>same trick — label-selector cleanup</td></tr>
+</table>
+
+<h3>C. OpenShift-only commands (no kubectl equivalent)</h3>
+<table>
+<tr><th style="width:34%">Command</th><th>What it does / when to reach for it</th></tr>
+<tr><td><code>oc new-build --binary --name=web -l app=web</code></td><td>Create a BuildConfig from local files; pairs with the next command (used in the docker-build part of the lab)</td></tr>
+<tr><td><code>oc start-build web --from-dir . --follow</code></td><td>Upload local dir, build the image in-cluster, stream logs — your "docker build &amp;&amp; push" replacement</td></tr>
+<tr><td><code>oc status</code></td><td>Project health snapshot: services, deployments, routes, builds in one shot</td></tr>
+<tr><td><code>oc get bc · is · builds</code></td><td>BuildConfigs, ImageStreams, build runs — the build-pipeline objects</td></tr>
+<tr><td><code>oc logs build/web-1</code></td><td>Logs of a build run (not a pod) — first place to look when a build fails</td></tr>
+<tr><td><code>oc tag --source=docker nginx:latest web:latest</code></td><td>Import an external image into an ImageStream</td></tr>
+<tr><td><code>oc process template -p K=V | oc apply -f -</code></td><td>Render + apply a built-in Template with parameters</td></tr>
+<tr><td><code>oc adm policy who-can get routes</code></td><td>RBAC debugging (admin context)</td></tr>
+<tr><td><code>oc get scc</code></td><td>List Security Context Constraints — check before debugging "permission denied" images (admin context)</td></tr>
+</table>
+
+<div class="hook">Kubectl verbs survive the move to OpenShift — <b>oc = kubectl + login / project / route / build</b>. When in doubt: run it with <code>oc</code>, and the Web Console shows the exact CLI for every button.</div>
+
 <h2>Lesson 1 — The Mental Model: OpenShift = Kubernetes + Batteries <span class="meta">(in progress)</span></h2>
 
 <h3>1. The one-sentence definition</h3>
