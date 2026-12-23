@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWS VPC → EKS Study Pack — HTML Notes</title>
+<style>
+:root{--bg:#0e1016;--surface:#151824;--surface2:#1b1f30;--border:#252a3d;--tx:#eceef6;
+  --mut:#9aa1b8;--acc:#f6a65c;--acc2:#8b9bff;--acc3:#c084fc;--warn:#fbbf24}
+*{box-sizing:border-box}
+body{margin:0;font-family:ui-sans-serif,system-ui,'Segoe UI',sans-serif;background:var(--bg);color:var(--tx);line-height:1.6;-webkit-font-smoothing:antialiased}
+header{position:relative;overflow:hidden;text-align:center;padding:52px 20px 30px;
+  background:radial-gradient(560px 260px at 15% -10%,rgba(246,166,92,.14),transparent 60%),
+             radial-gradient(520px 240px at 85% 0%,rgba(139,155,255,.14),transparent 60%),var(--bg);
+  border-bottom:1px solid var(--border)}
+h1{margin:0;font-size:clamp(1.5rem,3.5vw,2.1rem);font-weight:800}
+h1 span{background:linear-gradient(92deg,#f6a65c,#8b9bff 60%,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{max-width:700px;margin:12px auto 0;color:var(--mut);font-size:.98rem}
+.sub a{color:var(--acc)}
+.back{display:inline-block;margin:14px auto 0;color:var(--acc2);text-decoration:none;font-size:.9rem}
+main{max-width:900px;margin:0 auto;padding:24px 20px 80px}
+h2{margin:52px 0 4px;font-size:1.3rem;letter-spacing:-.01em}
+h2 .n{color:var(--acc);margin-right:8px}
+p.desc{margin:4px 0 14px;color:var(--mut);font-size:.95rem}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.88rem}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--surface2);color:var(--acc3)}
+td{background:var(--surface)}
+code{font-family:ui-monospace,Menlo,monospace;background:var(--surface2);border:1px solid var(--border);
+  border-radius:6px;padding:1px 6px;font-size:.88em;color:#c9b6ff}
+a.lab{color:var(--acc);text-decoration:none;font-size:.84rem;font-weight:600}
+a.lab:hover{text-decoration:underline}
+.decklink{display:flex;align-items:center;gap:12px;background:linear-gradient(92deg,rgba(246,166,92,.14),rgba(139,155,255,.1));
+  border:1px solid rgba(246,166,92,.4);border-radius:12px;padding:14px 20px;margin:0 0 8px;text-decoration:none;color:var(--tx)}
+.decklink:hover{border-color:var(--acc)}
+.decklink b{color:var(--acc)}
+.warn{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.35);border-radius:12px;
+  padding:14px 18px;margin:16px 0;color:#fde9b8;font-size:.92rem}
+details.quiz{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin:10px 0;padding:0}
+details.quiz summary{cursor:pointer;padding:12px 18px;font-weight:600;color:var(--acc2)}
+details.quiz .ans{padding:0 18px 12px;color:var(--mut);font-size:.9rem}
+footer{text-align:center;color:#525a75;font-size:.82rem;padding:30px 20px;border-top:1px solid var(--border)}
+footer a{color:var(--acc2)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🚢 AWS VPC → EKS <span>Study Pack</span></h1>
+  <p class="sub">Distilled from your 69-page VPC + EKS notes: the 3-tier network, the Terraform
+     moving parts, the EKS resources — plus the <b>teacher corrections</b> to your notes, a $0 lab
+     and a self-check quiz. Pairs with the <a href="eks-reviewer.html">EKS Terraform Reviewer</a>.</p>
+  <a class="back" href="../index.html">← All notes</a>
+</header>
+<main>
+<a class="decklink" href="../decks/aws-eks-vpc.html">📚 <span>The original 69-page notes, rendered slide-for-slide
+  <b>with a real table of contents</b></span>
+  <span style="margin-left:auto;color:var(--acc);font-weight:700">Open the deck →</span></a>
+<a class="decklink" href="../labs/eks-lab/">🔬 <span><b>Hands-on lab</b> — Terraform with mock AWS, kind node groups, optional real apply — code + solutions in this repo</span>
+  <span style="margin-left:auto;color:var(--acc);font-weight:700">labs/eks-lab →</span></a>
+
+
+<h2><span class="n">🧠</span>Part 1 — the network: 3-tier VPC</h2>
+<p class="desc">Your notes, pages 1–8: two AZs × (public, private) tiers with a bastion.</p>
+<table>
+<tr><th>Piece</th><th>One-line meaning</th></tr>
+<tr><td>VPC / subnet</td><td>Your isolated network, sliced into ranges. Each subnet lives in one AZ.</td></tr>
+<tr><td>Internet Gateway</td><td>Door between the VPC and the internet — a resource also needs a <b>route</b>, a public IP and security rules.</td></tr>
+<tr><td>Route table</td><td>Public: default route <code>0.0.0.0/0</code> → IGW. Private: → NAT, or none.</td></tr>
+<tr><td>NAT gateway + Elastic IP</td><td>Outbound-only IPv4 internet for private subnets. Billed hourly.</td></tr>
+<tr><td>Security group</td><td>Stateful allow-list on a network interface.</td></tr>
+<tr><td>Getting in</td><td>Users: ALB. Admins: bastion — or better, SSM Session Manager. Office: Site-to-Site VPN or Direct Connect.</td></tr>
+</table>
+
+<h2><span class="n">⚙️</span>Terraform moving parts (files c1…c5)</h2>
+<table>
+<tr><th>Concept</th><th>What it does in the course</th></tr>
+<tr><td>Files c1…c5</td><td>Versions, variables, locals, VPC module, bastion, EKS. Terraform loads every <code>.tf</code> in the folder.</td></tr>
+<tr><td>Variables, weakest → strongest</td><td>block <code>default</code> → <code>TF_VAR_</code> env var → <code>terraform.tfvars</code> → <code>*.auto.tfvars</code> → <code>-var</code> / <code>-var-file</code> flags.</td></tr>
+<tr><td>Locals</td><td>Reusable expressions: <code>name = division-environment</code>, common tags.</td></tr>
+<tr><td>Module</td><td><code>terraform-aws-modules/vpc/aws</code> builds subnets, routes and NAT from inputs.</td></tr>
+<tr><td>Data sources / Outputs</td><td>Read facts (AZs, latest AMI) / expose IDs (<code>vpc_id</code>, subnet IDs).</td></tr>
+<tr><td><code>depends_on</code></td><td>IAM attachments before the cluster/nodes, deleted after.</td></tr>
+<tr><td><code>null_resource</code> + provisioners</td><td>Copy the key, run commands on the bastion.</td></tr>
+</table>
+
+
+<h2><span class="n">🚢</span>EKS resources to remember</h2>
+<table>
+<tr><th>Resource</th><th>Notes</th></tr>
+<tr><td>Cluster IAM role</td><td>Trusts <code>eks.amazonaws.com</code>; has <code>AmazonEKSClusterPolicy</code>.</td></tr>
+<tr><td>Node group IAM role</td><td>Trusts <code>ec2.amazonaws.com</code>; WorkerNodePolicy, CNI_Policy, ECR ReadOnly.</td></tr>
+<tr><td>Cluster settings</td><td>Service CIDR 172.20.0.0/16, public/private endpoint flags, allowed CIDRs, control-plane logs → CloudWatch.</td></tr>
+<tr><td>Node groups</td><td>Public + private, t3.medium, desired 1 / min 1 / max 2, <code>max_unavailable</code> for upgrades.</td></tr>
+<tr><td>Security groups</td><td>Cluster SG (EKS-created) · remote-access SG (created when an SSH key is set) · bastion SG (yours).</td></tr>
+<tr><td>Verify</td><td><code>aws eks update-kubeconfig</code> → <code>kubectl get nodes -o wide</code> → SSH via bastion → <code>ps -ef</code> for kubelet/kube-proxy.</td></tr>
+</table>
+
+<h2><span class="n">⚠️</span>Teacher corrections — fix these in your notes</h2>
+<p class="desc">Checked against AWS docs, 22 Dec 2026. The ones an exam or a real cluster will catch.</p>
+<table>
+<tr><th>In the notes</th><th>Correct version</th></tr>
+<tr><td>"IGW is Layer 7 (Ambassador), NAT is Layer 4 (Kong)"</td><td>IGW and NAT work on IP traffic (L3/L4). The ALB is L7. Ambassador and Kong are API gateways — different thing.</td></tr>
+<tr><td>"VPN traffic never touches the public internet"</td><td>Site-to-Site VPN is encrypted but crosses the internet. Direct Connect is private but not encrypted by default.</td></tr>
+<tr><td>Version 1.21</td><td>Out of support — standard support now covers 1.35–1.37.</td></tr>
+<tr><td>AL2_x86_64 AMIs</td><td>EKS stopped publishing AL2 AMIs (Nov 2025). Use AL2023_x86_64_STANDARD or Bottlerocket.</td></tr>
+<tr><td>Docker runtime, auth v1alpha1, <code>kubectl version --short</code></td><td>Current clusters use containerd, <code>client.authentication.k8s.io/v1beta1</code>, plain <code>kubectl version</code>.</td></tr>
+<tr><td>"Nodes reach the control plane through the ENIs"</td><td>Only when the <b>private endpoint</b> is enabled. With private access off (course setting), nodes use the public endpoint; private nodes go via NAT.</td></tr>
+<tr><td>SSH key set, no <code>source_security_group_ids</code></td><td>Port 22 on the nodes is open to <code>0.0.0.0/0</code>. Set the bastion SG as the source.</td></tr>
+<tr><td>Diagram shows 2 NAT gateways</td><td>Your tfvars has <code>single_nat_gateway = true</code> — only 1 is built.</td></tr>
+</table>
+<div class="warn">⚠️ Security: page 24 of your notes shows a private key. Never reuse it — delete that key pair and create a new one, and remove the screenshot before sharing the notes.</div>
+
+<h2><span class="n">✅</span>Self-check quiz</h2>
+<details class="quiz"><summary>1. What makes a subnet public?</summary><div class="ans">Its route table sends internet traffic to an Internet Gateway.</div></details>
+<details class="quiz"><summary>2. Why can a private node join a cluster whose endpoint is public only?</summary><div class="ans">It reaches the public endpoint outbound through the NAT gateway.</div></details>
+<details class="quiz"><summary>3. Which three policies does the node role need?</summary><div class="ans"><code>AmazonEKSWorkerNodePolicy</code>, <code>AmazonEKS_CNI_Policy</code>, <code>AmazonEC2ContainerRegistryReadOnly</code>.</div></details>
+<details class="quiz"><summary>4. Which wins: terraform.tfvars or x.auto.tfvars?</summary><div class="ans"><code>x.auto.tfvars</code> — auto.tfvars beats terraform.tfvars.</div></details>
+<details class="quiz"><summary>5. SSH key set but no source security group on the node group — what happens?</summary><div class="ans">Port 22 is opened to <code>0.0.0.0/0</code>.</div></details>
+<details class="quiz"><summary>6. After a drain, why did the web pods stay Pending?</summary><div class="ans"><code>nodeSelector tier=private</code> matched only the cordoned node.</div></details>
+
+<footer>From your PDF-CLOUDOS notes · part of the <a href="../index.html">html-notes</a> portal</footer>
+</main>
+</body>
+</html>

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the topic-grouped GitHub Pages portal (index.html) from decks/ + sources/."""
+"""Build the full-deck library page (library.html) from decks/ + sources/. The curated topic home is index.html."""
 import html, json, os, re
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -19,6 +19,8 @@ GROUPS = [
   ["grafana", "grafana-queries-prometheus-setup", "sonarqube"]),
  ("Automation & CI/CD", "Ansible automation, Azure DevOps delivery and Git branching.", '#38bdf8',
   ["ansible", "ansible-in-pod", "azure-devops-containers", "azure-devops-kubernetes", "branching-strategies"]),
+ ("Cloud Kubernetes — AKS · EKS · OpenShift", "The multi-cloud notes: VNet/VPC networking, AKS and EKS with Terraform, and the OpenShift delta.", '#34d399',
+  ["azure-aks", "aws-eks-vpc", "openshift", "openshift-guides"]),
  ("Tools & Cheat Sheets", "Docker commands, platform runbooks, Elasticsearch and SQL.", '#facc15',
   ["docker-commands", "cheatsheet-2024", "cheatsheet-2025", "elastic-search-efk-kibana", "db-sql"]),
 ]
@@ -31,6 +33,10 @@ SLUG_NOTE = {
  'branching-strategies': 'branchingstrat.pdf',
  'elastic-search-efk-kibana': 'ELASTIC SEARCHEFKKIBANA.pdf',
  'terraform-on-aws-eks-v5': 'eks-v5.pdf',
+ 'azure-aks': 'azure-aks.pdf',
+ 'aws-eks-vpc': 'aws-eks-vpc.pdf',
+ 'openshift': 'openshift.pdf',
+ 'openshift-guides': 'openshift-guides.pdf',
 }
 
 def pages_of(path):
@@ -71,12 +77,12 @@ def main():
                         f'<h2>{html.escape(gname)}</h2>'
                         f'<span class="gcount">{len(cards)} decks \u00b7 {pages} pages</span></div>'
                         f'<p class="gdesc">{gdesc}</p><div class="grid">{"".join(cards)}</div></section>')
-    tpl = open(os.path.join(ROOT, 'portal_template.html'), encoding='utf-8').read()
+    tpl = open(os.path.join(ROOT, 'library_template.html'), encoding='utf-8').read()
     out = (tpl.replace('<!--GROUPS-->', ''.join(sections))
               .replace('<!--COUNT-->', str(total))
               .replace('<!--TOTALPAGES-->', str(total_pages)))
-    open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(out)
-    print(f'index.html: {total} decks, {total_pages} pages')
+    open(os.path.join(ROOT, 'library.html'), 'w', encoding='utf-8').write(out)
+    print(f'library.html: {total} decks, {total_pages} pages')
 
 if __name__ == '__main__':
     main()

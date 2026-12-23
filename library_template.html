@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Library — HTML Notes — DevOps Reviewer</title>
+<style>
+:root{
+  --bg:#0e1016; --surface:#151824; --surface2:#1b1f30; --border:#252a3d;
+  --tx:#eceef6; --mut:#9aa1b8; --acc:#7c8cff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;
+     background:var(--bg);color:var(--tx);-webkit-font-smoothing:antialiased;line-height:1.5}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;padding:72px 24px 44px;text-align:center;
+  background:
+    radial-gradient(600px 300px at 20% -10%, rgba(124,140,255,.16), transparent 60%),
+    radial-gradient(500px 260px at 85% 0%, rgba(192,132,252,.12), transparent 60%),
+    var(--bg);border-bottom:1px solid var(--border)}
+.hero .kicker{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--acc);background:rgba(124,140,255,.1);border:1px solid rgba(124,140,255,.25);
+  padding:6px 14px;border-radius:999px;margin-bottom:18px}
+.hero h1{margin:0;font-size:clamp(1.7rem,4vw,2.6rem);font-weight:800;letter-spacing:-.02em}
+.hero h1 span{background:linear-gradient(92deg,#8b9bff,#c084fc 60%,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{max-width:560px;margin:14px auto 0;color:var(--mut);font-size:1.02rem}
+.stats{display:flex;justify-content:center;gap:10px;margin-top:24px;flex-wrap:wrap}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px 18px;font-size:.88rem;color:var(--mut)}
+.stat b{color:var(--tx);font-size:1.05rem;margin-right:4px}
+#search{display:block;margin:26px auto 0;width:min(480px,92%);padding:12px 20px;border-radius:14px;
+  border:1px solid var(--border);background:var(--surface);color:var(--tx);font-size:.95rem}
+#search::placeholder{color:#5d647c}
+#search:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(124,140,255,.18)}
+
+/* ---------- layout ---------- */
+main{max-width:1080px;margin:0 auto;padding:8px 24px 72px}
+.group{margin-top:52px}
+.ghead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.ghead .dot{width:10px;height:10px;border-radius:3px;flex:none;transform:translateY(1px)}
+.group h2{margin:0;font-size:1.28rem;font-weight:750;letter-spacing:-.01em}
+.group .gcount{color:var(--mut);font-size:.82rem}
+.gdesc{color:var(--mut);margin:6px 0 0;font-size:.93rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px;margin-top:18px}
+
+/* ---------- cards ---------- */
+.card{position:relative;display:flex;flex-direction:column;gap:10px;
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:18px 20px 16px;text-decoration:none;color:var(--tx);
+  transition:transform .15s ease,border-color .15s ease,background .15s ease}
+.card::before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:3px;
+  background:var(--g,#7c8cff);opacity:.9}
+.card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--g) 55%,var(--border));background:var(--surface2)}
+.cardtop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tag{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--g)}
+.pages{font-size:.72rem;color:var(--mut);background:var(--bg);border:1px solid var(--border);padding:2px 9px;border-radius:999px;flex:none}
+.card h3{margin:0;font-size:1.04rem;font-weight:700;letter-spacing:-.01em;line-height:1.35}
+.card .desc{margin:0;color:var(--mut);font-size:.88rem;line-height:1.55;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.peek{margin-top:2px;font-size:.85rem;border-top:1px dashed var(--border);padding-top:10px}
+.peek summary{cursor:pointer;color:#c9b6ff;list-style:none;display:flex;align-items:center;gap:6px}
+.peek summary::-webkit-details-marker{display:none}
+.peek summary::before{content:'❓'}
+.peek summary:hover{color:#e2d5ff}
+.peek p{margin:8px 0 0;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--mut);font-size:.84rem;line-height:1.5}
+.open{margin-top:auto;padding-top:6px;font-size:.84rem;font-weight:600;color:var(--g);display:flex;align-items:center;gap:6px}
+.card:hover .open{gap:10px}
+.open .arr{transition:transform .15s ease}
+
+.noresults{display:none;text-align:center;color:var(--mut);padding:60px 0;font-size:1rem}
+footer{text-align:center;color:#525a75;font-size:.82rem;padding:30px 20px;border-top:1px solid var(--border)}
+.practice-strip{max-width:1080px;margin:52px auto 0;padding:0 24px}
+.pcard{display:flex;justify-content:space-between;align-items:center;gap:18px;text-decoration:none;
+  background:linear-gradient(92deg,rgba(192,132,252,.14),rgba(139,155,255,.1));
+  border:1px solid rgba(192,132,252,.4);border-radius:16px;padding:22px 26px;color:var(--tx);
+  transition:transform .13s,border-color .13s}
+.pcard:hover{transform:translateY(-2px);border-color:var(--acc)}
+.pcard.labs{background:linear-gradient(92deg,rgba(52,211,153,.14),rgba(139,155,255,.1));border-color:rgba(52,211,153,.4)}
+.pcard.labs h2{color:#a7f3d0}
+.pcard.labs .go{color:#a7f3d0}
+.pcard h2{margin:0;font-size:1.15rem;color:#d7b8ff}
+.pcard p{margin:6px 0 0;color:var(--mut);font-size:.9rem;max-width:640px}
+.pcard .go{flex:none;font-weight:700;color:#d7b8ff;font-size:.95rem;white-space:nowrap}
+.skillbox{max-width:1080px;margin:56px auto 0;padding:0 24px}
+.skillbox .box{background:linear-gradient(135deg,rgba(124,140,255,.08),rgba(192,132,252,.06));
+  border:1px solid var(--border);border-radius:16px;padding:26px 30px}
+.skillbox h2{margin:0;font-size:1.15rem;letter-spacing:-.01em}
+.skillbox .box>p{margin:8px 0 0;color:var(--mut);font-size:.92rem;max-width:640px}
+.skillbox .links{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.skillbox .links a{font-size:.84rem;font-weight:600;color:var(--acc);text-decoration:none;
+  background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 14px;
+  transition:border-color .15s,color .15s}
+.skillbox .links a:hover{border-color:var(--acc);color:#c9d2ff}
+.skillbox code{font-family:ui-monospace,'Cascadia Code',Menlo,monospace;font-size:.8rem;
+  background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:2px 7px;color:#c9b6ff}
+.skillbox .usage{margin-top:16px;background:var(--bg);border:1px solid var(--border);border-radius:12px;
+  padding:14px 18px;overflow-x:auto}
+.skillbox .usage pre{margin:0;font-family:ui-monospace,Menlo,monospace;font-size:.78rem;color:#aab2cc;line-height:1.6}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <span class="kicker">Study Reviewer</span>
+  <h1>DevOps Notes, <span>built for reading</span></h1>
+  <p class="sub">Every deck on one page, grouped by topic — the full catalogue behind the
+   <a href="index.html" style="color:var(--acc)">study home</a>. Use the filter to jump straight to a deck.</p>
+  <div class="stats">
+    <span class="stat"><b><!--COUNT--></b>decks</span>
+    <span class="stat"><b>5</b>topic groups</span>
+    <span class="stat"><b><!--TOTALPAGES--></b>pages</span>
+  </div>
+  <input id="search" type="search" placeholder="Filter decks…  (e.g. terraform, pods, state)">
+</header>
+<main>
+<!--GROUPS-->
+<p class="noresults">No decks match your search.</p>
+</main>
+<section class="practice-strip">
+  <a class="pcard labs" href="practice/labs.html">
+    <div>
+      <h2>🧪 Hands-on Labs — the SRE path</h2>
+      <p>20 guided labs: Kubernetes locally (kind) with break-fix incident drills, Terraform on
+         AWS free-tier services (S3 · DynamoDB · Lambda · SSM), a cost-capped real EKS capstone,
+         and OpenShift on the free Sandbox / local CRC. Progress tracking included.</p>
+    </div>
+    <span class="go">Run the labs →</span>
+  </a>
+  <a class="pcard" href="practice/terraform-notes-practice.html">
+    <div>
+      <h2>🎯 Practice Arena — Terraform</h2>
+      <p>46 interactive questions across 6 levels — multiple choice, type-the-command,
+         fill-the-blank and real-world scenarios. Instant feedback, explanations and
+         deck page references. Progress saved in your browser.</p>
+    </div>
+    <span class="go">Practice →</span>
+  </a>
+  <a class="pcard labs" href="practice/terraform-starter.html">
+    <div>
+      <h2>🚀 Terraform Starter — the real file layout</h2>
+      <p>Copy-paste <code>.tf</code> files for a workspaces-ready project — versions, providers,
+         variables, main, outputs, S3 remote-state backend, tfvars/gitignore discipline and a
+         Codespaces devcontainer — plus <b>workspaces in depth</b>: 5 per-env code patterns,
+         the decision table and a safe lab. Real code, ready for a fresh repo or Codespace.</p>
+    </div>
+    <span class="go">Grab the code →</span>
+  </a>
+  <a class="pcard labs" href="practice/eks-reviewer.html">
+    <div>
+      <h2>🛰️ EKS Terraform Reviewer</h2>
+      <p>Built from the stacksimplify/terraform-on-aws-eks course: 4-phase course map, the
+         recurring root-module shape, real code for VPC module, EKS cluster, node groups,
+         OIDC/IRSA, remote-state chaining, helm LBC + Ingress — plus the gotchas that bite.</p>
+    </div>
+    <span class="go">Review EKS →</span>
+  </a>
+  <a class="pcard labs" href="practice/eks-vpc-study-pack.html">
+    <div>
+      <h2>🚢 AWS VPC → EKS Study Pack</h2>
+      <p>Your 69-page VPC + EKS notes distilled: the 3-tier network, Terraform moving parts,
+         EKS resources — plus the <b>teacher corrections</b> to your notes (IGW is not L7!), a $0
+         kind lab and a self-check quiz. Companion: <a href="practice/aks-study-pack.html">Azure AKS Study Pack</a>.</p>
+    </div>
+    <span class="go">Review VPC → EKS →</span>
+  </a>
+  <a class="pcard labs" href="practice/aks-study-pack.html">
+    <div>
+      <h2>☸️ Azure AKS Study Pack</h2>
+      <p>Your 46-page Terraform-on-Azure notes distilled: Terraform basics, VNet + NSGs with
+         <code>for_each</code>, system vs user node pools, Disk/Files/Blob CSI, MySQL Flexible Server,
+         Ingress + DNS + TLS, and the two access planes — with a $0 lab and quiz.</p>
+    </div>
+    <span class="go">Review AKS →</span>
+  </a>
+  <a class="pcard labs" href="labs/">
+    <div>
+      <h2>🔬 Hands-on labs — $0 paths</h2>
+      <p><b>labs/eks-lab</b>, <b>labs/aks-lab</b> and <b>labs/ocp-lab</b> live in this repo:
+         Terraform with mock providers (no cloud account), AKS/EKS-style node pools on kind,
+         OpenShift on the Developer Sandbox — with solutions and break-and-fix drills.</p>
+    </div>
+    <span class="go">Open labs/ →</span>
+  </a>
+</section>
+<section class="skillbox">
+  <div class="box">
+    <h2>🧰 Built with the <code>pdf-to-html-teacher</code> skill</h2>
+    <p>Every deck here was generated from a training PDF by this skill — one self-contained HTML file
+       with WebP page images, collapsible slide text, credential masking, teacher notes (Study Cards:
+       covers / key concepts / gotchas / self-test questions) and topic-summary SVG diagrams.</p>
+    <div class="links">
+      <a href="skill/SKILL.md">📖 SKILL.md — full usage &amp; options</a>
+      <a href="skill/scripts/pdf_to_html.py">⚙️ pdf_to_html.py — generator</a>
+      <a href="skill/references/EXPLANATION-STYLE.md">✍️ note-writing style guide</a>
+      <a href="sources/training_explanations.json">🧠 study-card data (JSON)</a>
+    </div>
+    <div class="usage"><pre>python3 skill/scripts/pdf_to_html.py &lt;input.pdfs...&gt; &lt;output.html&gt; \
+    --explanations sources/training_explanations.json --back-link ../index.html</pre></div>
+  </div>
+</section>
+<footer>Every deck is one self-contained HTML file · opens offline · HTML Notes reviewer</footer>
+<script>
+const s=document.getElementById('search');
+s.addEventListener('input',()=>{const q=s.value.trim().toLowerCase();let any=false;
+ document.querySelectorAll('.card').forEach(c=>{const hit=!q||c.textContent.toLowerCase().includes(q);c.style.display=hit?'':'none';if(hit)any=true;});
+ document.querySelectorAll('.group').forEach(g=>{const any2=[...g.querySelectorAll('.card')].some(c=>c.style.display!=='none');g.style.display=any2?'':'none';});
+ document.querySelector('.noresults').style.display=any?'none':'block';});
+</script>
+</body>
+</html>

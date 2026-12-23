@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Azure AKS Study Pack — HTML Notes</title>
+<style>
+:root{--bg:#0e1016;--surface:#151824;--surface2:#1b1f30;--border:#252a3d;--tx:#eceef6;
+  --mut:#9aa1b8;--acc:#f6a65c;--acc2:#8b9bff;--acc3:#c084fc;--warn:#fbbf24}
+*{box-sizing:border-box}
+body{margin:0;font-family:ui-sans-serif,system-ui,'Segoe UI',sans-serif;background:var(--bg);color:var(--tx);line-height:1.6;-webkit-font-smoothing:antialiased}
+header{position:relative;overflow:hidden;text-align:center;padding:52px 20px 30px;
+  background:radial-gradient(560px 260px at 15% -10%,rgba(246,166,92,.14),transparent 60%),
+             radial-gradient(520px 240px at 85% 0%,rgba(139,155,255,.14),transparent 60%),var(--bg);
+  border-bottom:1px solid var(--border)}
+h1{margin:0;font-size:clamp(1.5rem,3.5vw,2.1rem);font-weight:800}
+h1 span{background:linear-gradient(92deg,#f6a65c,#8b9bff 60%,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{max-width:700px;margin:12px auto 0;color:var(--mut);font-size:.98rem}
+.sub a{color:var(--acc)}
+.back{display:inline-block;margin:14px auto 0;color:var(--acc2);text-decoration:none;font-size:.9rem}
+main{max-width:900px;margin:0 auto;padding:24px 20px 80px}
+h2{margin:52px 0 4px;font-size:1.3rem;letter-spacing:-.01em}
+h2 .n{color:var(--acc);margin-right:8px}
+p.desc{margin:4px 0 14px;color:var(--mut);font-size:.95rem}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.88rem}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--surface2);color:var(--acc3)}
+td{background:var(--surface)}
+code{font-family:ui-monospace,Menlo,monospace;background:var(--surface2);border:1px solid var(--border);
+  border-radius:6px;padding:1px 6px;font-size:.88em;color:#c9b6ff}
+a.lab{color:var(--acc);text-decoration:none;font-size:.84rem;font-weight:600}
+a.lab:hover{text-decoration:underline}
+.decklink{display:flex;align-items:center;gap:12px;background:linear-gradient(92deg,rgba(246,166,92,.14),rgba(139,155,255,.1));
+  border:1px solid rgba(246,166,92,.4);border-radius:12px;padding:14px 20px;margin:0 0 8px;text-decoration:none;color:var(--tx)}
+.decklink:hover{border-color:var(--acc)}
+.decklink b{color:var(--acc)}
+.warn{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.35);border-radius:12px;
+  padding:14px 18px;margin:16px 0;color:#fde9b8;font-size:.92rem}
+details.quiz{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin:10px 0;padding:0}
+details.quiz summary{cursor:pointer;padding:12px 18px;font-weight:600;color:var(--acc2)}
+details.quiz .ans{padding:0 18px 12px;color:var(--mut);font-size:.9rem}
+footer{text-align:center;color:#525a75;font-size:.82rem;padding:30px 20px;border-top:1px solid var(--border)}
+footer a{color:var(--acc2)}
+</style>
+</head>
+<body>
+<header>
+  <h1>☸️ Azure AKS <span>Study Pack</span></h1>
+  <p class="sub">Distilled from your 46-page Terraform-on-Azure notes: Terraform basics, VNet + NSGs,
+     AKS node pools, storage + database, Ingress/DNS/TLS — plus a $0 lab and a self-check quiz.
+     Bridges directly from your <a href="eks-vpc-study-pack.html">AWS VPC → EKS Study Pack</a>.</p>
+  <a class="back" href="../index.html">← All notes</a>
+</header>
+<main>
+<a class="decklink" href="../decks/azure-aks.html">📚 <span>The original 46-page course slides, rendered slide-for-slide
+  <b>with a real table of contents</b></span>
+  <span style="margin-left:auto;color:var(--acc);font-weight:700">Open the deck →</span></a>
+<a class="decklink" href="../labs/aks-lab/">🔬 <span><b>Hands-on lab</b> — Terraform with mock Azure, AKS-style node pools on kind, optional real apply — code + solutions in this repo</span>
+  <span style="margin-left:auto;color:var(--acc);font-weight:700">labs/aks-lab →</span></a>
+
+
+<h2><span class="n">⚙️</span>1. Terraform basics (pages 1–12)</h2>
+<table>
+<tr><th>Concept</th><th>In your notes</th></tr>
+<tr><td>Files and syntax</td><td><code>.tf</code> files; blocks, labels, arguments, identifiers, comments.</td></tr>
+<tr><td>Arguments vs attributes vs meta-arguments</td><td>You set <b>arguments</b>; Azure returns <b>attributes</b>; <code>count</code>, <code>for_each</code>, <code>depends_on</code>, <code>provider</code>, <code>lifecycle</code> change behaviour.</td></tr>
+<tr><td>Multiple providers</td><td>A second <code>azurerm</code> block with <code>alias</code>, chosen with <code>provider = azurerm.alias</code>.</td></tr>
+<tr><td>Variables, weakest → strongest</td><td><code>default</code> → <code>TF_VAR_</code> env var → <code>terraform.tfvars</code> → <code>*.auto.tfvars</code> → <code>-var</code> / <code>-var-file</code>.</td></tr>
+<tr><td>Locals + <code>random_string</code></td><td>Name prefixes, common tags, unique suffixes.</td></tr>
+<tr><td>Import</td><td>Bring an existing resource under Terraform management.</td></tr>
+</table>
+
+<h2><span class="n">🌐</span>2. Network + 3. AKS (pages 13–33)</h2>
+<p class="desc">4-subnet VNet (web, app, database, bastion) in <code>10.1.0.0/16</code>; web/app/database subnets each get an NSG
+   whose rules are built with <code>for_each</code>. Azure reserves 5 addresses per subnet.</p>
+<table>
+<tr><th>Piece</th><th>Key point</th></tr>
+<tr><td>Control plane</td><td>Microsoft runs it. You run <b>node pools</b>: system pools for cluster add-ons, user pools for your apps.</td></tr>
+<tr><td>Create + connect</td><td>CLI, Terraform, Bicep or portal → <code>az aks get-credentials</code> → kubectl as usual (Pods, Deployments, Services).</td></tr>
+<tr><td>Runtime</td><td>Current AKS nodes use <b>containerd</b>, not Docker.</td></tr>
+<tr><td>Pod networking</td><td><b>CNI Overlay</b> saves VNet IPs; <b>Pod Subnet</b> gives pods real VNet IPs.</td></tr>
+</table>
+
+<h2><span class="n">💾</span>4. Storage, database, secrets (pages 34–39)</h2>
+<table>
+<tr><th>Topic</th><th>Key point</th></tr>
+<tr><td>Azure Disk CSI</td><td>Block storage, usually one node at a time (RWO). Good for databases.</td></tr>
+<tr><td>Azure Files CSI</td><td>Shared file system, many pods (RWX).</td></tr>
+<tr><td>Azure Blob CSI</td><td>Object storage for large unstructured data.</td></tr>
+<tr><td>MySQL Flexible Server</td><td>Managed database in a delegated subnet — no PV/PVC needed.</td></tr>
+<tr><td>Private DNS + VNet peering</td><td>Link the DNS zone to every VNet that must resolve the database name.</td></tr>
+<tr><td>Secrets</td><td>Base64 is <b>encoding, not encryption</b>. Key Vault is the stronger option.</td></tr>
+</table>
+
+<h2><span class="n">🔀</span>5. Ingress, DNS, TLS, access (pages 40–46)</h2>
+<table>
+<tr><th>Topic</th><th>Key point</th></tr>
+<tr><td>Ingress</td><td>Layer 7 routing by host and path in front of Services.</td></tr>
+<tr><td>DNS delegation, ExternalDNS, cert-manager</td><td>Route 53 delegates to Azure DNS; records and certificates are automated.</td></tr>
+<tr><td>NAT</td><td>DNAT brings traffic in; SNAT takes it out.</td></tr>
+<tr><td>Two access planes</td><td>Azure IAM gets you the kubeconfig; Kubernetes RBAC (or Azure RBAC for Kubernetes) controls what you do inside.</td></tr>
+</table>
+
+<h2><span class="n">✅</span>Self-check quiz</h2>
+<details class="quiz"><summary>1. Which built-in NSG rule lets subnets talk to each other?</summary><div class="ans"><code>AllowVnetInBound</code> (priority 65000).</div></details>
+<details class="quiz"><summary>2. What must the Azure Bastion subnet be called?</summary><div class="ans"><code>AzureBastionSubnet</code>.</div></details>
+<details class="quiz"><summary>3. Which pool type runs cluster add-ons?</summary><div class="ans">System node pool.</div></details>
+<details class="quiz"><summary>4. Disk or Files for a volume shared by many pods?</summary><div class="ans">Azure Files (RWX).</div></details>
+<details class="quiz"><summary>5. Does Azure IAM alone decide what you can deploy when the cluster uses Kubernetes RBAC?</summary><div class="ans">No. IAM gets the credentials; RBAC grants actions inside the cluster.</div></details>
+
+<footer>From your PDF-CLOUDOS notes · part of the <a href="../index.html">html-notes</a> portal</footer>
+</main>
+</body>
+</html>

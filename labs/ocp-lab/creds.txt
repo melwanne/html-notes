@@ -1,0 +1,46 @@
+============================================================
+ RED HAT / OPENSHIFT DEVELOPER SANDBOX — CREDENTIALS
+ Lab: ocp-lab  |  Keep this file PRIVATE — it holds secrets
+============================================================
+
+[1] RED HAT ACCOUNT  (used for developers.redhat.com + Sandbox)
+------------------------------------------------------------
+LOGIN (your email)        : melwanne
+PASSWORD                  : cpdPQ9!c
+FIRST NAME                : Melwanne Krizha
+LAST NAME                 : Jumarang
+
+
+[2] DEVELOPER SANDBOX  (free OpenShift cluster, no credit card)
+------------------------------------------------------------
+SANDBOX URL               : https://developers.redhat.com/developer-sandbox
+CONSOLE URL               : https://console.redhat.com/openshift/sandbox
+CLUSTER CONSOLE URL       : https://console-openshift-console.apps.rm3.7wse.p1.openshiftapps.com
+NAMESPACE (project name)  : melwanne-dev
+API SERVER (derived)      : https://api.rm3.7wse.p1.openshiftapps.com:6443
+TOKEN EXPIRES             : ~24 hours after login command is copied
+
+[3] OPENSHIFT LOGIN COMMAND  (the ONLY thing 'oc' needs)
+------------------------------------------------------------
+Copy the whole one-liner from the web console:
+  console → username (top-right) → "Copy login command" → "Display Token"
+
+OC LOGIN COMMAND           : oc login --token=sha256~qRvfVX39xgPu7l6mQ6LFAFpH6EZJs9MJK-wIRRA9AJw --server=https://api.rm3.7wse.p1.openshiftapps.com:6443
+
+  (fill in after step: username (top-right) → Copy login command → Display Token)
+
+[4] WHERE EACH CREDENTIAL IS USED
+------------------------------------------------------------
+| Credential              | Used by                        |
+|-------------------------|--------------------------------|
+| Red Hat login+password  | Website signup/login only      |
+| oc login --token --server | WSL terminal → cluster access|
+| namespace               | every oc command runs inside it|
+
+[5] SECURITY NOTES
+------------------------------------------------------------
+- The oc TOKEN is a password-equivalent: anyone holding it can
+  use your cluster. Mask it when sharing screenshots.
+- Tokens expire (~24h): re-copy from console when oc login fails.
+- Consider deleting the password line after memorizing / storing
+  it in a password manager instead.

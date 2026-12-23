@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenShift Notes — WSL Developer Sandbox Lab</title>
+<style>
+  @page { size: A4; margin: 18mm 15mm; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; color: #1a1a2e; font-size: 11pt; line-height: 1.5; }
+  h1 { color: #cc0000; border-bottom: 3px solid #cc0000; padding-bottom: 6px; font-size: 20pt; }
+  h2 { color: #cc0000; margin-top: 26px; border-left: 5px solid #cc0000; padding-left: 10px; }
+  h3 { color: #333; margin-top: 18px; }
+  .hook { background: #fff3cd; border: 1px solid #e0a800; border-radius: 6px; padding: 10px 14px; margin: 12px 0; }
+  .hook::before { content: "🧠 MEMORY HOOK — "; font-weight: bold; }
+  .teacher { background: #e8f0fe; border-left: 4px solid #1a56cc; padding: 10px 14px; margin: 12px 0; }
+  .teacher::before { content: "👨‍🏫 TEACHER'S NOTE — "; font-weight: bold; }
+  .quiz { background: #e6f4ea; border: 1px dashed #188038; padding: 10px 14px; margin: 12px 0; border-radius: 6px; }
+  code { background: #f1f3f4; padding: 1px 5px; border-radius: 3px; font-family: Consolas, monospace; font-size: 9.5pt; }
+  pre { background: #1e1e2e; color: #d0d0e0; padding: 12px 14px; border-radius: 6px; overflow-x: auto; font-size: 9.5pt; }
+  pre code { background: none; color: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+  th { background: #cc0000; color: white; text-align: left; padding: 7px 10px; }
+  td { border: 1px solid #ddd; padding: 6px 10px; vertical-align: top; }
+  tr:nth-child(even) { background: #fafafa; }
+  .status { font-weight: bold; color: #b00000; }
+  .meta { color: #666; font-size: 9pt; }
+  .lesson { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<h1>🎓 OpenShift Notes</h1>
+<p class="meta">Course: OpenShift lab for WSL + Red Hat Developer Sandbox ($0) &nbsp;|&nbsp;
+Student lab: <code>~/ocp-lab</code> &nbsp;|&nbsp; Companion PDF: <code>OpenShift_WSL_Lab.pdf</code><br>
+Notes format: updated by your teacher after every lesson. Last updated: Lesson 1.</p>
+
+<div class="teacher">
+Student baseline: comfortable with Kubernetes. Therefore these notes focus on the
+<b>delta</b> — what OpenShift adds on top of vanilla Kubernetes.
+</div>
+
+<h2>Lesson 1 — The Mental Model: OpenShift = Kubernetes + Batteries <span class="meta">(in progress)</span></h2>
+
+<h3>1. The one-sentence definition</h3>
+<p><b>OpenShift is Kubernetes with a paved road: everything you would build by hand in vanilla k8s
+— external access, image builds, registry, security, UI — is built-in and opinionated.</b></p>
+
+<h3>2. The Delta Map (vanilla k8s → OpenShift)</h3>
+<table>
+<tr><th>You do this in vanilla k8s…</th><th>…OpenShift does it with</th><th>In our lab</th></tr>
+<tr><td>Install Ingress controller + write Ingress manifests</td><td><b>Route</b> (<code>route.openshift.io/v1</code>) — zero config, TLS included</td><td>Route <code>web</code> in <code>web.yaml</code></td></tr>
+<tr><td>Set up a registry + CI to build images</td><td><b>BuildConfig + ImageStream</b> — build images inside the cluster</td><td><code>docker-build/</code> → Step 6</td></tr>
+<tr><td><code>kubectl create namespace</code></td><td><b>Project</b> = namespace + annotations + RBAC defaults</td><td>Whole Sandbox = 1 project</td></tr>
+<tr><td>Fight with security contexts (root?)</td><td><b>SCCs</b> (Security Context Constraints) — restrictive by default</td><td>Why everything runs on 8080</td></tr>
+<tr><td><code>kubectl</code></td><td><b><code>oc</code></b> = kubectl + superpowers</td><td>Steps 1–8</td></tr>
+</table>
+
+<h3>3. The "aha" that explains the whole lab: why port 8080?</h3>
+<ul>
+<li>OpenShift's default SCC (<code>restricted-v2</code>): containers must run as a <b>random high UID</b>, never root.</li>
+<li>Classic httpd needs root to bind port 80 → can't run.</li>
+<li>Red Hat's <code>ubi9/httpd-24</code> image is built for this: random UID, binds <b>8080</b>.</li>
+</ul>
+<div class="hook">In OpenShift, nobody is root — so nothing binds low ports.
+See 8080 or "permission denied on 80"? That's SCC.</div>
+
+<h3>4. <code>oc</code> — the kubectl superset</h3>
+<p>All kubectl flags work (<code>oc apply</code>, <code>oc get pods</code>). OpenShift-only verbs:</p>
+<table>
+<tr><th>Command</th><th>What it does that kubectl can't</th></tr>
+<tr><td><code>oc new-app</code></td><td>Generate a whole app from source/image</td></tr>
+<tr><td><code>oc expose</code></td><td>Create a Route from a Service in one word (vs Ingress + controller)</td></tr>
+<tr><td><code>oc new-build</code> / <code>oc start-build</code></td><td>Cluster-side image builds</td></tr>
+<tr><td><code>oc whoami</code> / <code>oc status</code></td><td>Session awareness — kubectl has no login state</td></tr>
+</table>
+
+<h3>5. Step 0 — Copy the lab into the WSL home <span class="status">[HW pending]</span></h3>
+<p><b>Why:</b> (1) <code>/mnt/c</code> is a Windows drvfs mount — no Linux file modes, flaky for bash;
+(2) CRLF line endings on /mnt/c cause <code>$'\r': command not found</code> — native ext4 keeps LF;
+(3) native ext4 is much faster.</p>
+<pre><code>cp -r /mnt/c/Users/mk.jumarang/Desktop/BYE/PDF/Training/OPENSHIFT/ocp-lab ~/ocp-lab
+cd ~/ocp-lab
+chmod +x scripts/*.sh
+ls -l scripts/          # PASS when: -rwxr-xr-x on both .sh files</code></pre>
+
+<h3>6. Active recall questions (Lesson 1)</h3>
+<div class="quiz">
+<b>Q1.</b> <code>kubectl apply -f web.yaml</code> — which object in it would vanilla k8s <i>reject</i>?<br>
+<b>Q2.</b> Container crashes with <code>bind: permission denied</code> on port 80. Who does OpenShift blame? Why?<br>
+<b>Q3.</b> Why run the lab from <code>~/ocp-lab</code> instead of <code>/mnt/c</code>? Name two reasons.<br>
+<span class="meta">Answers: Q1 — the Route (<code>route.openshift.io/v1</code> is OpenShift-only; kubectl errors "no matches for kind").
+Q2 — the SCC <code>restricted-v2</code>: random non-root UID cannot bind ports &lt;1024.
+Q3 — Linux file modes + LF endings + speed.</span>
+</div>
+
+<h2 class="lesson">Lesson 2 — Installing <code>oc</code>: <code>install-oc.sh</code> dissected <span class="meta">(in progress — download running)</span></h2>
+
+<h3>1. The safety harness (memorize)</h3>
+<pre><code>#!/usr/bin/env bash
+set -euo pipefail</code></pre>
+<table>
+<tr><th>Switch</th><th>Meaning</th><th>Failure it prevents</th></tr>
+<tr><td><code>-e</code></td><td>exit immediately if any command fails</td><td>script continuing in a broken state</td></tr>
+<tr><td><code>-u</code></td><td>error on unset variables</td><td><code>$HOEM</code> typo → silently empty</td></tr>
+<tr><td><code>-o pipefail</code></td><td>pipeline fails if ANY stage fails</td><td><code>curl | tar</code> "succeeding" after a 404</td></tr>
+</table>
+<div class="hook">euo pipefail — a script that respects you tells you when it breaks.</div>
+
+<h3>2. Architecture detection</h3>
+<pre><code>case "$(uname -m)" in
+  x86_64)  file=openshift-client-linux.tar.gz ;;
+  aarch64) file=openshift-client-linux-arm64.tar.gz ;;
+  *) echo "Unsupported CPU"; exit 1 ;;
+esac</code></pre>
+<p>Detect first, download second. The <code>*)</code> catch-all exits loudly — never guess hardware.</p>
+
+<h3>3. Download → extract, no sudo</h3>
+<pre><code>tmp=$(mktemp -d)                       # unique temp dir — parallel runs never collide
+curl -fL "$MIRROR/$file" -o "$tmp/oc.tar.gz"   # -f fail on HTTP errors, -L follow redirects
+mkdir -p "$HOME/.local/bin"            # XDG user-bin dir: no root needed
+tar -xzf "$tmp/oc.tar.gz" -C "$HOME/.local/bin" oc kubectl   # extract ONLY oc+kubectl</code></pre>
+<div class="hook">curl -fL: f = fail (a 404 page must never become your binary), L = follow redirects.</div>
+
+<h3>4. Idempotent PATH + proof of life</h3>
+<pre><code>grep -q '.local/bin' "$HOME/.bashrc" || echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.bashrc"
+"$HOME/.local/bin/oc" version --client   # never say "done" — prove it</code></pre>
+<p><code>grep -q ... || ...</code> = idempotency: run the script 50×, still one PATH line.</p>
+
+<h3>5. Real-world war story (hit during this lesson)</h3>
+<div class="teacher">
+<b>Corporate TLS-MITM proxy:</b> <code>curl</code> in WSL failed with <i>"unable to get local issuer
+certificate"</i> — the corporate proxy re-signs HTTPS with the company CA; Windows trusts it,
+fresh WSL does not. Fixes, in order of preference:
+<ol>
+<li>Download on the <b>Windows side</b> (BITS / Invoke-WebRequest — uses Windows trust store), copy into WSL ← <i>what we did</i></li>
+<li>Import the corporate CA cert into WSL's CA store</li>
+<li><code>curl -k</code> — skip verification (last resort: you lose MITM protection)</li>
+</ol>
+<b>WSL background-process lesson:</b> <code>nohup ... &amp;</code> inside WSL dies when the client detaches.
+Use Windows <b>BITS</b> (<code>bitsadmin /create … /addfile … /resume</code>) — jobs persist in the BITS
+service and resume on their own.
+</div>
+
+<h3>6. Recall questions (Lesson 2)</h3>
+
+<h2 class="lesson">Lesson 3 — When the network says no (war stories + fixes)</h2>
+
+<h3>1. The three walls we hit, in order</h3>
+<table>
+<tr><th>Wall</th><th>Symptom</th><th>Diagnosis</th><th>Fix</th></tr>
+<tr><td>Corporate TLS-MITM proxy</td><td><code>curl: unable to get local issuer certificate</code></td><td>Proxy re-signs HTTPS with company CA; Linux doesn't trust it</td><td>Download via Windows trust store (BITS), or import corp CA into Linux/Mac trust store</td></tr>
+<tr><td>Corporate web filter</td><td>HTTP <b>403</b> on developers.redhat.com/login</td><td>Block page came from the proxy, not Red Hat</td><td>Alternate route (sso.redhat.com / console.redhat.com) or hotspot</td></tr>
+<tr><td>Firewalled port 6443</td><td><code>oc login</code> / curl → <b>TCP connect timeout</b> (CODE=000)</td><td>443 open, 6443 dropped — port-based egress filtering</td><td>Home WiFi / phone hotspot; k8s API needs 6443</td></tr>
+</table>
+<div class="hook">Corporate networks love 443 and hate everything else. Kubernetes API = 6443.
+Check the PORT before you blame the config.</div>
+
+<h3>2. Parallel ranged downloads (the bandwidth multiplier)</h3>
+<pre><code>curl -sk -r 0-7448871      URL -o part0 &amp;   # -r START-END: HTTP range request
+curl -sk -r 7448872-14897743 URL -o part1 &amp;  # 6 workers in parallel...
+wait                                        # each bypasses per-connection throttle
+cat parts/p0 ... parts/p5 &gt; oc.tar.gz</code></pre>
+<p>Per-connection throttling is per-CONNECTION. 6 connections ≈ 6× throughput.
+Resume after interruption: measure the part file, request only the missing tail.</p>
+
+<h3>3. The off-by-one that corrupted a tarball</h3>
+<p>Recorded file size was <b>44,693,229</b>; script used <b>44,693,228</b> → tarball one
+byte short → <code>gzip: unexpected end of file</code>. Localized by binary-searching the
+zlib stream for the first failing prefix, then fetched the single missing byte:
+<code>curl -r 44693228-44693228</code>.</p>
+<div class="hook">Verify BEFORE extracting: gzip -t file.tar.gz. Off-by-one errors hide until you verify.</div>
+
+<h3>4. Windows-shell quoting trap (for the record)</h3>
+<p>PowerShell treats <code>\"</code> as end-of-string (escape char is backtick) → nested-quote
+commands silently truncate. Reliable pattern: pass whole scripts as
+<b>base64</b> → <code>echo &lt;b64&gt; | base64 -d | bash</code>. Also: CRLF from Windows files
+breaks bash (<code>$'\r': command not found</code>) — strip with <code>tr -d '\r'</code>.</p>
+
+<h3>5. Background downloads</h3>
+<p>WSL kills background processes when the client detaches (<code>nohup curl ... &amp;</code> died).
+Windows <b>BITS</b> (<code>bitsadmin /create /addfile /resume</code>) persists jobs in the BITS
+service and resumes on its own. macOS: background jobs survive naturally.</p>
+
+<h3>6. Recall questions (Lesson 3)</h3>
+<div class="quiz">
+<b>Q1.</b> Why did <code>oc login</code> time out on the office network while the browser reached Red Hat fine?<br>
+<b>Q2.</b> What HTTP feature lets one client download a file with 6 connections simultaneously?<br>
+<b>Q3.</b> The tarball was exactly the recorded size but still corrupt — what was missing, and how did we prove it?<br>
+<b>Q4.</b> Name the two trust stores involved in the MITM-proxy failure and which one lacked the corp CA.
+</div>
+
+<div class="quiz">
+<b>Q1.</b> What does each switch in <code>set -euo pipefail</code> prevent? (one phrase each)<br>
+<b>Q2.</b> Remove <code>-f</code> from <code>curl -fL</code>; server returns 404 — what lands in your tarball file?<br>
+<b>Q3.</b> Why wrap the <code>.bashrc</code> append in <code>grep -q ... || ...</code>?<br>
+<b>Q4.</b> WSL <code>nohup curl ... &amp;</code> dies the moment your terminal detaches. What Windows-native
+mechanism survives, and why?
+</div>
+
+</body>
+</html>
