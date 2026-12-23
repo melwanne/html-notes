@@ -50,9 +50,9 @@ footer a{color:var(--acc2)}
 <h2><span class="n">🗺️</span>1. The infra — same stack, four names</h2>
 <p class="desc">Read the four columns top-down: every row is the <b>same concept</b> with a different product name. If you remember one column, you can guess the other three.</p>
 <figure style="margin:14px 0">
-<svg viewBox="0 0 1240 620" style="width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Arial" font-size="12">
+<svg viewBox="0 0 1240 745" style="width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Arial" font-size="12">
 <defs><marker id="arC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa1b8"/></marker></defs>
-<rect x="20" y="16" width="290" height="560" rx="10" fill="none" stroke="#34d399"/>
+<rect x="20" y="16" width="290" height="700" rx="10" fill="none" stroke="#34d399"/>
 <text x="165" y="40" fill="#34d399" text-anchor="middle" font-weight="bold" font-size="14">Azure — AKS</text>
 <text x="165" y="58" fill="#9aa1b8" text-anchor="middle" font-size="11">az CLI · everything "A"</text>
 <rect x="40" y="70" width="250" height="40" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="165" y="88" fill="#eceef6" text-anchor="middle">🌐 Internet</text><text x="165" y="103" fill="#9aa1b8" text-anchor="middle" font-size="10">DNS: Azure DNS</text>
@@ -70,9 +70,14 @@ footer a{color:var(--acc2)}
 <rect x="40" y="412" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="165" y="432" fill="#eceef6" text-anchor="middle" font-size="11">🔑 Identity: Entra ID · azure-rbac</text>
 <rect x="40" y="448" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="165" y="468" fill="#eceef6" text-anchor="middle" font-size="11">💻 kubectl + az · creds: get-credentials</text>
 <rect x="40" y="484" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="165" y="504" fill="#eceef6" text-anchor="middle" font-size="11">💾 CSI: Azure Disk / Files (c6)</text>
-<text x="165" y="545" fill="#9aa1b8" text-anchor="middle" font-size="10">lab: labs/aks-lab · deck: azure-aks (46p)</text>
-<text x="165" y="562" fill="#9aa1b8" text-anchor="middle" font-size="10">billing: pay nodes only</text>
-<rect x="325" y="16" width="290" height="560" rx="10" fill="none" stroke="#f6a65c"/>
+<text x="165" y="540" fill="#34d399" text-anchor="middle" font-weight="bold" font-size="12">🧭 Traffic routing &amp; NAT</text>
+<rect x="40" y="550" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="165" y="570" fill="#eceef6" text-anchor="middle" font-size="10">⬇ IN · DNAT: Azure LB public IP → pod</text>
+<rect x="40" y="585" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="165" y="605" fill="#eceef6" text-anchor="middle" font-size="10">⬆ OUT · SNAT: Azure LB SNAT pool</text>
+<rect x="40" y="620" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="165" y="640" fill="#eceef6" text-anchor="middle" font-size="10">🛡️ NSG — per subnet/NIC, stateful</text>
+<text x="165" y="668" fill="#9aa1b8" text-anchor="middle" font-size="9.5">kube-proxy rewrites VIP → pod IP (DNAT #2)</text>
+<text x="165" y="695" fill="#9aa1b8" text-anchor="middle" font-size="10">lab: labs/aks-lab · deck: azure-aks (46p)</text>
+<text x="165" y="712" fill="#9aa1b8" text-anchor="middle" font-size="10">billing: pay nodes only</text>
+<rect x="325" y="16" width="290" height="700" rx="10" fill="none" stroke="#f6a65c"/>
 <text x="470" y="40" fill="#f6a65c" text-anchor="middle" font-weight="bold" font-size="14">AWS — EKS</text>
 <text x="470" y="58" fill="#9aa1b8" text-anchor="middle" font-size="11">aws CLI / eksctl · everything "E"</text>
 <rect x="345" y="70" width="250" height="40" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="470" y="88" fill="#eceef6" text-anchor="middle">🌐 Internet</text><text x="470" y="103" fill="#9aa1b8" text-anchor="middle" font-size="10">DNS: Route 53</text>
@@ -90,9 +95,14 @@ footer a{color:var(--acc2)}
 <rect x="345" y="412" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="470" y="432" fill="#eceef6" text-anchor="middle" font-size="11">🔑 Identity: IAM + aws-auth ConfigMap</text>
 <rect x="345" y="448" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="470" y="468" fill="#eceef6" text-anchor="middle" font-size="11">💻 kubectl + aws/eksctl · update-kubeconfig</text>
 <rect x="345" y="484" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="470" y="504" fill="#eceef6" text-anchor="middle" font-size="11">💾 CSI: EBS / EFS</text>
-<text x="470" y="545" fill="#9aa1b8" text-anchor="middle" font-size="10">lab: labs/eks-lab · deck: aws-eks-vpc (69p)</text>
-<text x="470" y="562" fill="#9aa1b8" text-anchor="middle" font-size="10">billing: control plane + NAT + nodes</text>
-<rect x="630" y="16" width="290" height="560" rx="10" fill="none" stroke="#ef4444"/>
+<text x="470" y="540" fill="#f6a65c" text-anchor="middle" font-weight="bold" font-size="12">🧭 Traffic routing &amp; NAT</text>
+<rect x="360" y="550" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="470" y="570" fill="#eceef6" text-anchor="middle" font-size="10">⬇ IN · IGW routes 1:1 → ALB (proxy)</text>
+<rect x="360" y="585" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="470" y="605" fill="#eceef6" text-anchor="middle" font-size="10">⬆ OUT · SNAT: NAT GW (egress only)</text>
+<rect x="360" y="620" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="470" y="640" fill="#eceef6" text-anchor="middle" font-size="10">🛡️ SG — stateful, per ENI (ALB→nodes)</text>
+<text x="470" y="668" fill="#9aa1b8" text-anchor="middle" font-size="9.5">ALB = proxy: opens NEW TCP to pod — no DNAT</text>
+<text x="470" y="695" fill="#9aa1b8" text-anchor="middle" font-size="10">lab: labs/eks-lab · deck: aws-eks-vpc (69p)</text>
+<text x="470" y="712" fill="#9aa1b8" text-anchor="middle" font-size="10">billing: control plane + NAT + nodes</text>
+<rect x="630" y="16" width="290" height="700" rx="10" fill="none" stroke="#ef4444"/>
 <text x="775" y="40" fill="#ef4444" text-anchor="middle" font-weight="bold" font-size="14">OpenShift</text>
 <text x="775" y="58" fill="#9aa1b8" text-anchor="middle" font-size="11">oc CLI · everything built-in</text>
 <rect x="650" y="70" width="250" height="40" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="775" y="88" fill="#eceef6" text-anchor="middle">🌐 Internet</text><text x="775" y="103" fill="#9aa1b8" text-anchor="middle" font-size="10">*.apps.cluster wildcard DNS</text>
@@ -110,9 +120,14 @@ footer a{color:var(--acc2)}
 <rect x="650" y="412" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="775" y="432" fill="#eceef6" text-anchor="middle" font-size="11">🔑 Identity: RBAC · OAuth · HTPasswd</text>
 <rect x="650" y="448" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="775" y="468" fill="#eceef6" text-anchor="middle" font-size="11">💻 oc = kubectl + login/project/route/build</text>
 <rect x="650" y="484" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="775" y="504" fill="#eceef6" text-anchor="middle" font-size="11">💾 CSI: multiple drivers pre-wired</text>
-<text x="775" y="545" fill="#9aa1b8" text-anchor="middle" font-size="10">lab: labs/ocp-lab · notes: openshift_notes.html</text>
-<text x="775" y="562" fill="#9aa1b8" text-anchor="middle" font-size="10">billing: Sandbox $0 · self-managed $$</text>
-<rect x="935" y="16" width="290" height="560" rx="10" fill="none" stroke="#a78bfa"/>
+<text x="775" y="540" fill="#ef4444" text-anchor="middle" font-weight="bold" font-size="12">🧭 Traffic routing &amp; NAT</text>
+<rect x="665" y="550" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="775" y="570" fill="#eceef6" text-anchor="middle" font-size="10">⬇ IN · FIP DNAT (Neutron) → Route proxy</text>
+<rect x="665" y="585" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="775" y="605" fill="#eceef6" text-anchor="middle" font-size="10">⬆ OUT · SNAT: Neutron router</text>
+<rect x="665" y="620" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="775" y="640" fill="#eceef6" text-anchor="middle" font-size="10">🛡️ SDN + NetPol per project + SG</text>
+<text x="775" y="668" fill="#9aa1b8" text-anchor="middle" font-size="9.5">HAProxy opens NEW TCP conn to pod</text>
+<text x="775" y="695" fill="#9aa1b8" text-anchor="middle" font-size="10">lab: labs/ocp-lab · notes: openshift_notes.html</text>
+<text x="775" y="712" fill="#9aa1b8" text-anchor="middle" font-size="10">billing: Sandbox $0 · self-managed $$</text>
+<rect x="935" y="16" width="290" height="700" rx="10" fill="none" stroke="#a78bfa"/>
 <text x="1080" y="40" fill="#a78bfa" text-anchor="middle" font-weight="bold" font-size="14">On-Prem — SPACE</text>
 <text x="1080" y="58" fill="#9aa1b8" text-anchor="middle" font-size="11">kubectl · odc · you own every layer</text>
 <rect x="955" y="70" width="250" height="40" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="1080" y="88" fill="#eceef6" text-anchor="middle">🌐 Internet → Route53</text><text x="1080" y="103" fill="#9aa1b8" text-anchor="middle" font-size="10">External-DNS pushes records ↑ (reversed!)</text>
@@ -130,8 +145,13 @@ footer a{color:var(--acc2)}
 <rect x="955" y="412" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="1080" y="432" fill="#eceef6" text-anchor="middle" font-size="11">🔑 Identity: IAM/RMS · odc CLI</text>
 <rect x="955" y="448" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="1080" y="468" fill="#eceef6" text-anchor="middle" font-size="11">💻 kubectl + odc · ArgoCD GitOps</text>
 <rect x="955" y="484" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="1080" y="504" fill="#eceef6" text-anchor="middle" font-size="11">💾 WekaFS CSI · restic backups</text>
-<text x="1080" y="545" fill="#9aa1b8" text-anchor="middle" font-size="10">observability you run: Prometheus/Thanos · EFK</text>
-<text x="1080" y="562" fill="#9aa1b8" text-anchor="middle" font-size="10">billing: owned, not rented — GPU is the currency</text>
+<text x="1080" y="540" fill="#a78bfa" text-anchor="middle" font-weight="bold" font-size="12">🧭 Traffic routing &amp; NAT</text>
+<rect x="955" y="550" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="1080" y="570" fill="#eceef6" text-anchor="middle" font-size="10">⬇ IN · DNAT: MetalLB VIP → kube-proxy → pod</text>
+<rect x="955" y="585" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="1080" y="605" fill="#eceef6" text-anchor="middle" font-size="10">⬆ OUT · SNAT: OpenStack Neutron router</text>
+<rect x="955" y="620" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="1080" y="640" fill="#eceef6" text-anchor="middle" font-size="10">🛡️ OpenStack SG + cluster NetPol</text>
+<text x="1080" y="668" fill="#9aa1b8" text-anchor="middle" font-size="9.5">MetalLB announces VIP over ARP — you own it</text>
+<text x="1080" y="695" fill="#9aa1b8" text-anchor="middle" font-size="10">observability you run: Prometheus/Thanos · EFK</text>
+<text x="1080" y="712" fill="#9aa1b8" text-anchor="middle" font-size="10">billing: owned, not rented — GPU is the currency</text>
 </svg>
 </figure>
 <h3 style="margin:22px 0 6px;font-size:1.05rem;color:#a78bfa">🚪 Zoom-in: two L7 doors — Ambassador vs Kong</h3>
