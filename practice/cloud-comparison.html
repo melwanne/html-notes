@@ -171,21 +171,23 @@ L4:  MetalLB — the VIP that accepts the connection (clouds give you this for f
 <div class="hook">💡 <b>Remember by shape:</b> Azure commands are <code>az &lt;service&gt; &lt;verb&gt; -g RG -n NAME</code> (resource group first, always). AWS commands are <code>aws &lt;service&gt; &lt;verb&gt; --cluster-name</code> (flags, no positionals) or hand the whole problem to <code>eksctl</code>. OpenShift barely needs the cloud CLI — <code>oc</code> <i>is</i> the tool.</div>
 <h2><span class="n">🧩</span>3. Features &amp; defaults — who gives you what for free</h2>
 <table>
-<tr><th>Capability</th><th>AKS</th><th>EKS</th><th>OpenShift</th></tr>
-<tr><td class="k">Kubernetes name</td><td>AKS</td><td>EKS</td><td>OKD/OCP (the distribution)</td></tr>
-<tr><td class="k">Namespace unit</td><td>Namespace</td><td>Namespace</td><td><b>Project</b> = namespace + RBAC template</td></tr>
-<tr><td class="k">Exposure default</td><td>Ingress (install controller) + AppGW option</td><td>Ingress via AWS LB Controller → ALB</td><td><b>Route built-in</b> (HAProxy router)</td></tr>
-<tr><td class="k">Registry</td><td>ACR — separate service</td><td>ECR — separate service</td><td><b>Internal registry</b> + ImageStreams</td></tr>
-<tr><td class="k">Image build in-cluster</td><td>❌ — push from outside</td><td>❌ — push from outside (CodeBuild aside)</td><td>✅ BuildConfig / <code>oc new-build</code></td></tr>
-<tr><td class="k">Security model</td><td>Pod Security Admission</td><td>Pod Security Admission (+ PSP legacy)</td><td><b>SCC</b> restricted: no root, random UID, read-only-ish</td></tr>
-<tr><td class="k">Identity/IAM</td><td>Entra ID + azure-rbac</td><td>IAM + aws-auth ConfigMap</td><td>OAuth + HTPasswd + RBAC</td></tr>
-<tr><td class="k">Network</td><td>VNet, subnets, NSG (L3/L4 rules)</td><td>VPC, subnets, SG (stateful)</td><td>SDN/NetPol per project</td></tr>
-<tr><td class="k">Storage</td><td>Azure Disk / Files (CSI)</td><td>EBS / EFS (CSI)</td><td>multiple CSI drivers pre-wired</td></tr>
-<tr><td class="k">CLI extras</td><td>az (rg everywhere)</td><td>aws + eksctl</td><td>oc: login, project, route, build, rsh</td></tr>
-<tr><td class="k">Console</td><td>Azure portal</td><td>AWS console + EKS</td><td>Developer <b>and</b> Admin web consoles</td></tr>
-<tr><td class="k">$-hook</td><td>Free control plane, pay nodes</td><td>$0.10/h control plane + NAT + nodes</td><td>Sandbox free · self-managed is heavy</td></tr>
-<tr><td class="k">Your lab</td><td><code>labs/aks-lab</code></td><td><code>labs/eks-lab</code></td><td><code>labs/ocp-lab</code></td></tr>
+<tr><th>Capability</th><th>AKS</th><th>EKS</th><th>OpenShift</th><th>SPACE on-prem</th></tr>
+<tr><td class="k">Kubernetes name</td><td>AKS</td><td>EKS</td><td>OKD/OCP (the distribution)</td><td>CaaS K8s on OpenStack (SPACE N10)</td></tr>
+<tr><td class="k">Namespace unit</td><td>Namespace</td><td>Namespace</td><td><b>Project</b> = namespace + RBAC template</td><td>Namespace (ns <code>mlp</code>)</td></tr>
+<tr><td class="k">Exposure default</td><td>Ingress (install controller) + AppGW option</td><td>Ingress via AWS LB Controller → ALB</td><td><b>Route built-in</b> (HAProxy router)</td><td>MetalLB VIP → <b>Emissary</b> (annotations) → Kong</td></tr>
+<tr><td class="k">TLS termination</td><td><b>Edge</b> — at Ingress/AppGW, cert via cert-manager/Let's Encrypt</td><td><b>Edge</b> — at ALB (ACM-issued cert)</td><td>Route has <b>3 modes</b>: <b>edge</b> (router decrypts → HTTP pod) · <b>reencrypt</b> (router decrypts → re-encrypts HTTPS to pod) · <b>passthrough</b> (encrypted to the pod — pod owns the cert)</td><td><b>Edge</b> — cert-manager wildcard <code>*.sr-cloud.com</code> terminated at Emissary; Kong speaks plain HTTP <code>:8000</code> inside — you own the certs</td></tr>
+<tr><td class="k">Registry</td><td>ACR — separate service</td><td>ECR — separate service</td><td><b>Internal registry</b> + ImageStreams</td><td>Harbor + Nexus</td></tr>
+<tr><td class="k">Image build in-cluster</td><td>❌ — push from outside</td><td>❌ — push from outside (CodeBuild aside)</td><td>✅ BuildConfig / <code>oc new-build</code></td><td>❌ — build outside, push to Harbor (CIM builds)</td></tr>
+<tr><td class="k">Security model</td><td>Pod Security Admission</td><td>Pod Security Admission (+ PSP legacy)</td><td><b>SCC</b> restricted: no root, random UID, read-only-ish</td><td>IAM/RMS + Kong OAuth2 + NetPol</td></tr>
+<tr><td class="k">Identity/IAM</td><td>Entra ID + azure-rbac</td><td>IAM + aws-auth ConfigMap</td><td>OAuth + HTPasswd + RBAC</td><td>IAM/RMS · odc CLI · CORP SSO</td></tr>
+<tr><td class="k">Network</td><td>VNet, subnets, NSG (L3/L4 rules)</td><td>VPC, subnets, SG (stateful)</td><td>SDN/NetPol per project</td><td>OpenStack nets + MetalLB VIPs</td></tr>
+<tr><td class="k">Storage</td><td>Azure Disk / Files (CSI)</td><td>EBS / EFS (CSI)</td><td>multiple CSI drivers pre-wired</td><td>WekaFS CSI (live resize) + CephFS · restic</td></tr>
+<tr><td class="k">CLI extras</td><td>az (rg everywhere)</td><td>aws + eksctl</td><td>oc: login, project, route, build, rsh</td><td>odc + kubectl</td></tr>
+<tr><td class="k">Console</td><td>Azure portal</td><td>AWS console + EKS</td><td>Developer <b>and</b> Admin web consoles</td><td>Grafana · Kibana · ArgoCD (no web console)</td></tr>
+<tr><td class="k">$-hook</td><td>Free control plane, pay nodes</td><td>$0.10/h control plane + NAT + nodes</td><td>Sandbox free · self-managed is heavy</td><td>owned hardware — GPU capacity is the currency</td></tr>
+<tr><td class="k">Your lab</td><td><code>labs/aks-lab</code></td><td><code>labs/eks-lab</code></td><td><code>labs/ocp-lab</code></td><td>kbdb runbooks → distilled in Ch9</td></tr>
 </table>
+<div class="hook">🔐 <b>TLS in one line:</b> everyone terminates at the <b>edge</b> by default — the clouds hand you the cert store (ACM / Let's Encrypt), SPACE hands you cert-manager + a wildcard you own. Only OpenShift's Route gives you a <i>choice</i> of 3: <b>edge</b> · <b>reencrypt</b> · <b>passthrough</b>. The deeper the termination, the less the router sees — edge = sees everything, passthrough = sees nothing.</div>
 
 <h2><span class="n">🧠</span>4. Memory hooks — 10-second recall</h2>
 <div class="hook">🟢 <b>AKS = "A-things, az first."</b> AKS·ACR·AppGW·ARO all start with A; every command starts <code>az … -g RG</code>. Cheapest to run, least opinionated — vanilla Kubernetes with Azure plumbing.</div>
