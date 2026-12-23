@@ -59,6 +59,48 @@ footer a{color:var(--acc2)}
   <span style="margin-left:auto;color:var(--acc);font-weight:700">labs/eks-lab →</span></a>
 
 
+<h2><span class="n">🗺️</span>Architecture at a glance — the 3-tier VPC</h2>
+<figure style="margin:14px 0">
+<svg viewBox="0 0 920 500" style="width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Arial" font-size="13">
+<defs><marker id="arE" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa1b8"/></marker></defs>
+<rect x="20" y="14" width="250" height="56" rx="8" fill="none" stroke="#f6a65c" stroke-dasharray="5 4"/>
+<text x="145" y="37" fill="#f6a65c" text-anchor="middle" font-weight="bold">Terraform (aws provider)</text>
+<text x="145" y="56" fill="#9aa1b8" text-anchor="middle" font-size="11">c1 provider · c2 vpc · c3 subnets · c4 routes · c5 sg</text>
+<line x1="145" y1="70" x2="360" y2="112" stroke="#9aa1b8" stroke-dasharray="4 4" marker-end="url(#arE)"/>
+<text x="230" y="97" fill="#9aa1b8" font-size="11" font-style="italic">one apply = network + cluster</text>
+<rect x="20" y="128" width="112" height="46" rx="8" fill="#1b1f30" stroke="#252a3d"/>
+<text x="76" y="147" fill="#eceef6" text-anchor="middle">🌐 Internet</text>
+<text x="76" y="164" fill="#9aa1b8" text-anchor="middle" font-size="11">users · 0.0.0.0/0</text>
+<line x1="132" y1="151" x2="172" y2="151" stroke="#9aa1b8" marker-end="url(#arE)"/>
+<rect x="176" y="128" width="84" height="46" rx="8" fill="#1b1f30" stroke="#252a3d"/>
+<text x="218" y="156" fill="#eceef6" text-anchor="middle">IGW</text>
+<line x1="260" y1="151" x2="304" y2="151" stroke="#9aa1b8" marker-end="url(#arE)"/>
+<rect x="308" y="120" width="190" height="62" rx="8" fill="#1b1f30" stroke="#f6a65c"/>
+<text x="403" y="143" fill="#eceef6" text-anchor="middle">ALB (public)</text>
+<text x="403" y="161" fill="#9aa1b8" text-anchor="middle" font-size="11">in public subnets</text>
+<rect x="540" y="120" width="180" height="62" rx="8" fill="#1b1f30" stroke="#252a3d"/>
+<text x="630" y="143" fill="#eceef6" text-anchor="middle">Bastion host</text>
+<text x="630" y="161" fill="#9aa1b8" text-anchor="middle" font-size="11">SSH jump, key only</text>
+<rect x="20" y="214" width="880" height="266" rx="10" fill="none" stroke="#8b9bff" stroke-dasharray="6 4"/>
+<text x="460" y="236" fill="#8b9bff" text-anchor="middle" font-weight="bold">VPC 10.0.0.0/16 — aws_vpc (c2)</text>
+<rect x="40" y="250" width="840" height="66" rx="8" fill="none" stroke="#f6a65c"/>
+<text x="460" y="270" fill="#f6a65c" text-anchor="middle" font-weight="bold">PUBLIC SUBNETS 10.0.1.0/24 (AL-A) · 10.0.2.0/24 (AL-B) — c3</text>
+<rect x="60" y="278" width="130" height="28" rx="6" fill="#1b1f30" stroke="#252a3d"/><text x="125" y="297" fill="#9aa1b8" text-anchor="middle" font-size="11">ALB nodes</text>
+<rect x="205" y="278" width="130" height="28" rx="6" fill="#1b1f30" stroke="#252a3d"/><text x="270" y="297" fill="#9aa1b8" text-anchor="middle" font-size="11">NAT Gateway 💰</text>
+<rect x="350" y="278" width="130" height="28" rx="6" fill="#1b1f30" stroke="#252a3d"/><text x="415" y="297" fill="#9aa1b8" text-anchor="middle" font-size="11">0.0.0.0/0 → IGW</text>
+<rect x="40" y="334" width="840" height="130" rx="8" fill="none" stroke="#34d399"/>
+<text x="460" y="354" fill="#34d399" text-anchor="middle" font-weight="bold">PRIVATE SUBNETS 10.0.11.0/24 (AL-A) · 10.0.12.0/24 (AL-B) — EKS nodes live here</text>
+<rect x="60" y="366" width="180" height="80" rx="6" fill="#1b1f30" stroke="#252a3d"/><text x="150" y="388" fill="#eceef6" text-anchor="middle" font-size="12">EKS worker node A</text><text x="150" y="406" fill="#9aa1b8" text-anchor="middle" font-size="11">pods · kubelet</text><text x="150" y="423" fill="#9aa1b8" text-anchor="middle" font-size="11">SG: only from ALB SG</text>
+<rect x="255" y="366" width="180" height="80" rx="6" fill="#1b1f30" stroke="#252a3d"/><text x="345" y="388" fill="#eceef6" text-anchor="middle" font-size="12">EKS worker node B</text><text x="345" y="406" fill="#9aa1b8" text-anchor="middle" font-size="11">pods · kubelet</text><text x="345" y="423" fill="#9aa1b8" text-anchor="middle" font-size="11">SG: only from ALB SG</text>
+<rect x="450" y="366" width="200" height="80" rx="6" fill="#1b1f30" stroke="#252a3d"/><text x="550" y="388" fill="#eceef6" text-anchor="middle" font-size="12">Control plane (AWS-managed)</text><text x="550" y="406" fill="#9aa1b8" text-anchor="middle" font-size="11">EKS API — not in your VPC</text><text x="550" y="423" fill="#9aa1b8" text-anchor="middle" font-size="11">IAM role via c7-iam</text>
+<rect x="665" y="366" width="195" height="80" rx="6" fill="#1b1f30" stroke="#252a3d"/><text x="762" y="388" fill="#eceef6" text-anchor="middle" font-size="12">DB / data tier</text><text x="762" y="406" fill="#9aa1b8" text-anchor="middle" font-size="11">no internet route</text><text x="762" y="423" fill="#9aa1b8" text-anchor="middle" font-size="11">reachable only from nodes</text>
+<line x1="270" y1="306" x2="150" y2="364" stroke="#9aa1b8" stroke-dasharray="3 3" marker-end="url(#arE)"/>
+<line x1="345" y1="306" x2="345" y2="364" stroke="#9aa1b8" stroke-dasharray="3 3" marker-end="url(#arE)"/>
+<line x1="403" y1="182" x2="403" y2="212" stroke="#9aa1b8" marker-end="url(#arE)"/>
+<text x="415" y="202" fill="#9aa1b8" font-size="11">traffic → node SG</text>
+</svg>
+</figure>
+
 <h2><span class="n">🧠</span>Part 1 — the network: 3-tier VPC</h2>
 <p class="desc">Your notes, pages 1–8: two AZs × (public, private) tiers with a bastion.</p>
 <table>
