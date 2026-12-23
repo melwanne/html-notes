@@ -18,6 +18,9 @@ Last updated: 23 Dec 2026
   Lab links on the home page point to the GitHub repo (tree/main/labs...).
 - **PDF sources**: `~/Desktop/PDF-CLOUDOS/` on the other laptop (AKS, EKS, OS, LABS subfolders).
   `OpenShift_AWS_EKS_Visual_Compare.pdf` is DRM-wrapped (NASCA) — unreadable, skipped.
+- **Hand-added slides**: `decks/azure-aks.html` has a manual **p0 "OSI Layer blueprint"** SVG slide
+  (L1–L7 mapped to AKS components). Decks are generated — if you regenerate from PDFs, re-add it
+  (commit d2211c2 has the exact SVG to copy back).
 
 ## Continuing work on a new laptop
 
