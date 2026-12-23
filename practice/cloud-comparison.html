@@ -134,6 +134,23 @@ footer a{color:var(--acc2)}
 <text x="1080" y="562" fill="#9aa1b8" text-anchor="middle" font-size="10">billing: owned, not rented — GPU is the currency</text>
 </svg>
 </figure>
+<h3 style="margin:22px 0 6px;font-size:1.05rem;color:#a78bfa">🚪 Zoom-in: two L7 doors — Ambassador vs Kong</h3>
+<p class="desc">Both are <b>L7 (Application layer)</b> gateways — the difference is <b>where in the traffic path they sit and what job they do</b>. Same layer, different boundary.</p>
+<table>
+<tr><th></th><th>Emissary / Ambassador</th><th>Kong</th></tr>
+<tr><td class="k">Job</td><td>Gets you <b>into the cluster</b> — edge ingress</td><td>Serves you <b>once you're in</b> — API gateway / dispatcher</td></tr>
+<tr><td class="k">Direction</td><td>North–south: internet → cluster boundary</td><td>East–west: inside the platform, service-to-service</td></tr>
+<tr><td class="k">Decides</td><td><i>Which cluster service?</i> — hostname <code>*.sr-cloud.com</code>, path, TLS termination</td><td><i>Who, how fast, which API version?</i> — routing to ACM/CIM/WLM, OAuth2/JWT, rate limits, caching</td></tr>
+<tr><td class="k">Configured by</td><td>K8s-native: <b>annotations on Service objects</b> + CRDs (the CORS <code>max_age</code> fix lived here)</td><td>Own config store + Admin API, Lua plugins — hence <b>Kong config in the restic backup</b> and the scale-down during DB repairs</td></tr>
+<tr><td class="k">Under the hood</td><td>Envoy proxy</td><td>Nginx / OpenResty</td></tr>
+<tr><td class="k">Mental model</td><td>Building's <b>front door</b> — checks your ID, points you to the right wing</td><td><b>Reception desk</b> inside — checks you in, says who you can visit, how often</td></tr>
+</table>
+<p class="desc">So the L7 row of the OSI blueprint for SPACE stacks <b>two boxes</b>:</p>
+<pre style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px 18px;font-size:.86rem;overflow-x:auto"><code>L7:  Internet → [ Emissary/Ambassador ] ──→ [ Kong ] ──→ ACM · CIM · WLM · Model Hub
+        (edge: which service? TLS)            (API policy: who? how fast? which version?)
+L4:  MetalLB — the VIP that accepts the connection (clouds give you this for free)
+</code></pre>
+<div class="hook">🧩 <b>Why not merge them?</b> Kong could route external traffic directly — but then API concerns (consumers, keys, plugins) leak into the edge, and edge concerns (TLS, hostnames) tangle with API policy. Splitting them = separation of concerns: Cloud Foundation owns Ambassador without knowing MLP exists; MLP owns Kong without touching cluster ingress. <b>L7 twice — at two different boundaries.</b></div>
 <h2><span class="n">⌨️</span>2. Commands — same task, three shells</h2>
 <p class="desc">Pick the row of the task you're doing. Green = Azure, orange = AWS, red = OpenShift. Plain <code>kubectl</code> works everywhere once you're logged in.</p>
 <table>
@@ -195,23 +212,6 @@ footer a{color:var(--acc2)}
 </table>
 <a class="doc" href="onprem-ai-cloud.html">🏢 <span><b>On-Prem AI Cloud (Chapter 9)</b> — two doors: Ambassador front door · Kong reception desk, full infra diagram + ops rituals</span></a>
 
-<h2><span class="n">🚪</span>7. Two L7 doors — Ambassador vs Kong</h2>
-<p class="desc">Both are <b>L7 (Application layer)</b> gateways — the difference is <b>where in the traffic path they sit and what job they do</b>. Same layer, different boundary.</p>
-<table>
-<tr><th></th><th>Emissary / Ambassador</th><th>Kong</th></tr>
-<tr><td class="k">Job</td><td>Gets you <b>into the cluster</b> — edge ingress</td><td>Serves you <b>once you're in</b> — API gateway / dispatcher</td></tr>
-<tr><td class="k">Direction</td><td>North–south: internet → cluster boundary</td><td>East–west: inside the platform, service-to-service</td></tr>
-<tr><td class="k">Decides</td><td><i>Which cluster service?</i> — hostname <code>*.sr-cloud.com</code>, path, TLS termination</td><td><i>Who, how fast, which API version?</i> — routing to ACM/CIM/WLM, OAuth2/JWT, rate limits, caching</td></tr>
-<tr><td class="k">Configured by</td><td>K8s-native: <b>annotations on Service objects</b> + CRDs (the CORS <code>max_age</code> fix lived here)</td><td>Own config store + Admin API, Lua plugins — hence <b>Kong config in the restic backup</b> and the scale-down during DB repairs</td></tr>
-<tr><td class="k">Under the hood</td><td>Envoy proxy</td><td>Nginx / OpenResty</td></tr>
-<tr><td class="k">Mental model</td><td>Building's <b>front door</b> — checks your ID, points you to the right wing</td><td><b>Reception desk</b> inside — checks you in, says who you can visit, how often</td></tr>
-</table>
-<p class="desc">So the L7 row of the OSI blueprint for SPACE stacks <b>two boxes</b>:</p>
-<pre style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px 18px;font-size:.86rem;overflow-x:auto"><code>L7:  Internet → [ Emissary/Ambassador ] ──→ [ Kong ] ──→ ACM · CIM · WLM · Model Hub
-        (edge: which service? TLS)            (API policy: who? how fast? which version?)
-L4:  MetalLB — the VIP that accepts the connection (clouds give you this for free)
-</code></pre>
-<div class="hook">🧩 <b>Why not merge them?</b> Kong could route external traffic directly — but then API concerns (consumers, keys, plugins) leak into the edge, and edge concerns (TLS, hostnames) tangle with API policy. Splitting them = separation of concerns: Cloud Foundation owns Ambassador without knowing MLP exists; MLP owns Kong without touching cluster ingress. <b>L7 twice — at two different boundaries.</b></div>
 </main>
 <footer>Links to every detail live in each cloud chapter · <a href="../index.html">study book</a> · <a href="../library.html">library</a></footer>
 </body>
