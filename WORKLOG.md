@@ -21,6 +21,9 @@ Last updated: 23 Dec 2026
 - **Hand-added slides**: `decks/azure-aks.html` has a manual **p0 "OSI Layer blueprint"** SVG slide
   (L1–L7 mapped to AKS components). Decks are generated — if you regenerate from PDFs, re-add it
   (commit d2211c2 has the exact SVG to copy back).
+- **Cloud Comparison**: `practice/cloud-comparison.html` — AKS·EKS·OpenShift on one page
+  (side-by-side infra SVG, command sheet, features table, memory hooks). Book is now **11 chapters**:
+  Ch8 = the comparison, Monitoring→9, Automation→10, Reference→11.
 
 ## Continuing work on a new laptop
 

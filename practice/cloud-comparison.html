@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud Comparison — AKS · EKS · OpenShift — HTML Notes</title>
+<style>
+:root{--bg:#0e1016;--surface:#151824;--surface2:#1b1f30;--border:#252a3d;--tx:#eceef6;
+  --mut:#9aa1b8;--acc:#2dd4bf;--az:#34d399;--aws:#f6a65c;--oc:#ef4444;--acc2:#8b9bff}
+*{box-sizing:border-box}
+body{margin:0;font-family:ui-sans-serif,system-ui,'Segoe UI',sans-serif;background:var(--bg);color:var(--tx);line-height:1.6}
+header{text-align:center;padding:52px 20px 30px;border-bottom:1px solid var(--border);
+  background:radial-gradient(560px 260px at 15% -10%,rgba(45,212,191,.12),transparent 60%),
+             radial-gradient(520px 240px at 85% 0%,rgba(139,155,255,.12),transparent 60%),var(--bg)}
+h1{margin:0;font-size:clamp(1.5rem,3.5vw,2.1rem);font-weight:800}
+h1 span{background:linear-gradient(92deg,#34d399,#f6a65c 50%,#ef4444);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{max-width:760px;margin:12px auto 0;color:var(--mut);font-size:.98rem}
+.back{display:inline-block;margin:14px auto 0;color:var(--acc2);text-decoration:none;font-size:.9rem}
+main{max-width:960px;margin:0 auto;padding:24px 20px 80px}
+h2{margin:52px 0 4px;font-size:1.3rem}
+h2 .n{color:var(--acc);margin-right:8px}
+p.desc{margin:4px 0 14px;color:var(--mut);font-size:.95rem}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.86rem}
+th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--surface2);color:var(--acc2)}
+td{background:var(--surface)}
+td.k{color:var(--mut);font-weight:600;width:20%}
+code{font-family:ui-monospace,Menlo,monospace;background:var(--surface2);border:1px solid var(--border);
+  border-radius:6px;padding:1px 6px;font-size:.86em;color:#c9b6ff}
+.chip{display:inline-block;padding:1px 8px;border-radius:8px;font-size:.78rem;font-weight:700}
+.az{color:var(--az);border:1px solid var(--az)}.aws{color:var(--aws);border:1px solid var(--aws)}.oc{color:var(--oc);border:1px solid var(--oc)}
+.hook{background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.35);border-radius:12px;padding:12px 16px;margin:14px 0;font-size:.92rem}
+.hook b{color:var(--acc)}
+.doc{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:12px 18px;margin:0 0 8px;text-decoration:none;color:var(--tx);font-size:.92rem}
+.doc:hover{border-color:var(--acc)}
+.doc b{color:var(--acc)}
+footer{text-align:center;color:#525a75;font-size:.82rem;padding:30px 20px;border-top:1px solid var(--border)}
+footer a{color:var(--acc2)}
+</style>
+</head>
+<body>
+<header>
+  <h1>⚖️ AKS · EKS · OpenShift — <span>One Cloud Comparison</span></h1>
+  <p class="sub">The three chapters side by side: the same Kubernetes, three flavors.
+     One infra diagram, one command sheet, one features table — built to stick in memory.</p>
+  <a class="back" href="../index.html">← Back to the book</a>
+</header>
+<main>
+<h2><span class="n">🗺️</span>1. The infra — same stack, three names</h2>
+<p class="desc">Read the three columns top-down: every row is the <b>same concept</b> with a different product name. If you remember one column, you can guess the other two.</p>
+<figure style="margin:14px 0">
+<svg viewBox="0 0 940 620" style="width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Arial" font-size="12">
+<defs><marker id="arC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa1b8"/></marker></defs>
+<rect x="20" y="16" width="290" height="560" rx="10" fill="none" stroke="#34d399"/>
+<text x="165" y="40" fill="#34d399" text-anchor="middle" font-weight="bold" font-size="14">Azure — AKS</text>
+<text x="165" y="58" fill="#9aa1b8" text-anchor="middle" font-size="11">az CLI · everything "A"</text>
+<rect x="40" y="70" width="250" height="40" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="165" y="88" fill="#eceef6" text-anchor="middle">🌐 Internet</text><text x="165" y="103" fill="#9aa1b8" text-anchor="middle" font-size="10">DNS: Azure DNS</text>
+<line x1="165" y1="110" x2="165" y2="126" stroke="#9aa1b8" marker-end="url(#arC)"/>
+<rect x="40" y="130" width="250" height="38" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="165" y="147" fill="#eceef6" text-anchor="middle">Azure Load Balancer (public IP)</text><text x="165" y="161" fill="#9aa1b8" text-anchor="middle" font-size="10">L4</text>
+<line x1="165" y1="168" x2="165" y2="184" stroke="#9aa1b8" marker-end="url(#arC)"/>
+<rect x="40" y="188" width="250" height="38" rx="7" fill="#1b1f30" stroke="#34d399"/><text x="165" y="205" fill="#eceef6" text-anchor="middle">Ingress — nginx / App Gateway</text><text x="165" y="219" fill="#9aa1b8" text-anchor="middle" font-size="10">L7 · TLS ends here</text>
+<line x1="165" y1="226" x2="165" y2="242" stroke="#9aa1b8" marker-end="url(#arC)"/>
+<rect x="40" y="246" width="250" height="120" rx="7" fill="none" stroke="#34d399"/>
+<text x="165" y="264" fill="#34d399" text-anchor="middle" font-weight="bold">VNet 10.0.0.0/16 · NSGs 🛡️</text>
+<rect x="55" y="274" width="105" height="76" rx="6" fill="#151824" stroke="#252a3d"/><text x="107" y="292" fill="#eceef6" text-anchor="middle" font-size="10">System pool</text><text x="107" y="306" fill="#9aa1b8" text-anchor="middle" font-size="10">coredns</text><text x="107" y="320" fill="#9aa1b8" text-anchor="middle" font-size="10">VM scale set</text>
+<rect x="170" y="274" width="105" height="76" rx="6" fill="#151824" stroke="#252a3d"/><text x="222" y="292" fill="#eceef6" text-anchor="middle" font-size="10">User pool(s)</text><text x="222" y="306" fill="#9aa1b8" text-anchor="middle" font-size="10">workloads</text><text x="222" y="320" fill="#9aa1b8" text-anchor="middle" font-size="10">autoscale 2→5</text>
+<text x="165" y="358" fill="#9aa1b8" text-anchor="middle" font-size="10">control plane: Azure-managed, free</text>
+<rect x="40" y="376" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="165" y="396" fill="#eceef6" text-anchor="middle" font-size="11">📦 Registry: ACR (separate)</text>
+<rect x="40" y="412" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="165" y="432" fill="#eceef6" text-anchor="middle" font-size="11">🔑 Identity: Entra ID · azure-rbac</text>
+<rect x="40" y="448" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="165" y="468" fill="#eceef6" text-anchor="middle" font-size="11">💻 kubectl + az · creds: get-credentials</text>
+<rect x="40" y="484" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="165" y="504" fill="#eceef6" text-anchor="middle" font-size="11">💾 CSI: Azure Disk / Files (c6)</text>
+<text x="165" y="545" fill="#9aa1b8" text-anchor="middle" font-size="10">lab: labs/aks-lab · deck: azure-aks (46p)</text>
+<text x="165" y="562" fill="#9aa1b8" text-anchor="middle" font-size="10">billing: pay nodes only</text>
+<rect x="325" y="16" width="290" height="560" rx="10" fill="none" stroke="#f6a65c"/>
+<text x="470" y="40" fill="#f6a65c" text-anchor="middle" font-weight="bold" font-size="14">AWS — EKS</text>
+<text x="470" y="58" fill="#9aa1b8" text-anchor="middle" font-size="11">aws CLI / eksctl · everything "E"</text>
+<rect x="345" y="70" width="250" height="40" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="470" y="88" fill="#eceef6" text-anchor="middle">🌐 Internet</text><text x="470" y="103" fill="#9aa1b8" text-anchor="middle" font-size="10">DNS: Route 53</text>
+<line x1="470" y1="110" x2="470" y2="126" stroke="#9aa1b8" marker-end="url(#arC)"/>
+<rect x="345" y="130" width="250" height="38" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="470" y="147" fill="#eceef6" text-anchor="middle">IGW → ALB in public subnets</text><text x="470" y="161" fill="#9aa1b8" text-anchor="middle" font-size="10">ALB controller = Ingress</text>
+<line x1="470" y1="168" x2="470" y2="184" stroke="#9aa1b8" marker-end="url(#arC)"/>
+<rect x="345" y="188" width="250" height="38" rx="7" fill="#1b1f30" stroke="#f6a65c"/><text x="470" y="205" fill="#eceef6" text-anchor="middle">NAT GW → private subnets</text><text x="470" y="219" fill="#9aa1b8" text-anchor="middle" font-size="10">💰 NAT + $0.10/h control plane</text>
+<line x1="470" y1="226" x2="470" y2="242" stroke="#9aa1b8" marker-end="url(#arC)"/>
+<rect x="345" y="246" width="250" height="120" rx="7" fill="none" stroke="#f6a65c"/>
+<text x="470" y="264" fill="#f6a65c" text-anchor="middle" font-weight="bold">VPC 10.0.0.0/16 · Security Groups</text>
+<rect x="360" y="274" width="105" height="76" rx="6" fill="#151824" stroke="#252a3d"/><text x="412" y="292" fill="#eceef6" text-anchor="middle" font-size="10">Node group A</text><text x="412" y="306" fill="#9aa1b8" text-anchor="middle" font-size="10">pods · kubelet</text><text x="412" y="320" fill="#9aa1b8" text-anchor="middle" font-size="10">SG from ALB only</text>
+<rect x="475" y="274" width="105" height="76" rx="6" fill="#151824" stroke="#252a3d"/><text x="527" y="292" fill="#eceef6" text-anchor="middle" font-size="10">Node group B</text><text x="527" y="306" fill="#9aa1b8" text-anchor="middle" font-size="10">AZ-B twin</text><text x="527" y="320" fill="#9aa1b8" text-anchor="middle" font-size="10">IAM role per node</text>
+<text x="470" y="358" fill="#9aa1b8" text-anchor="middle" font-size="10">control plane: AWS-managed, not in your VPC</text>
+<rect x="345" y="376" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="470" y="396" fill="#eceef6" text-anchor="middle" font-size="11">📦 Registry: ECR (separate)</text>
+<rect x="345" y="412" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="470" y="432" fill="#eceef6" text-anchor="middle" font-size="11">🔑 Identity: IAM + aws-auth ConfigMap</text>
+<rect x="345" y="448" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="470" y="468" fill="#eceef6" text-anchor="middle" font-size="11">💻 kubectl + aws/eksctl · update-kubeconfig</text>
+<rect x="345" y="484" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="470" y="504" fill="#eceef6" text-anchor="middle" font-size="11">💾 CSI: EBS / EFS</text>
+<text x="470" y="545" fill="#9aa1b8" text-anchor="middle" font-size="10">lab: labs/eks-lab · deck: aws-eks-vpc (69p)</text>
+<text x="470" y="562" fill="#9aa1b8" text-anchor="middle" font-size="10">billing: control plane + NAT + nodes</text>
+<rect x="630" y="16" width="290" height="560" rx="10" fill="none" stroke="#ef4444"/>
+<text x="775" y="40" fill="#ef4444" text-anchor="middle" font-weight="bold" font-size="14">OpenShift</text>
+<text x="775" y="58" fill="#9aa1b8" text-anchor="middle" font-size="11">oc CLI · everything built-in</text>
+<rect x="650" y="70" width="250" height="40" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="775" y="88" fill="#eceef6" text-anchor="middle">🌐 Internet</text><text x="775" y="103" fill="#9aa1b8" text-anchor="middle" font-size="10">*.apps.cluster wildcard DNS</text>
+<line x1="775" y1="110" x2="775" y2="126" stroke="#9aa1b8" marker-end="url(#arC)"/>
+<rect x="650" y="130" width="250" height="38" rx="7" fill="#1b1f30" stroke="#ef4444"/><text x="775" y="147" fill="#eceef6" text-anchor="middle">Route — built-in HAProxy router</text><text x="775" y="161" fill="#9aa1b8" text-anchor="middle" font-size="10">no controller to install · TLS included</text>
+<line x1="775" y1="168" x2="775" y2="184" stroke="#9aa1b8" marker-end="url(#arC)"/>
+<rect x="650" y="188" width="250" height="38" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="775" y="205" fill="#eceef6" text-anchor="middle">Service → pods</text><text x="775" y="219" fill="#9aa1b8" text-anchor="middle" font-size="10">expose svc = front door, no LB needed</text>
+<line x1="775" y1="226" x2="775" y2="242" stroke="#9aa1b8" marker-end="url(#arC)"/>
+<rect x="650" y="246" width="250" height="120" rx="7" fill="none" stroke="#ef4444"/>
+<text x="775" y="264" fill="#ef4444" text-anchor="middle" font-weight="bold">Project · SDN · NetPol</text>
+<rect x="665" y="274" width="105" height="76" rx="6" fill="#151824" stroke="#252a3d"/><text x="717" y="292" fill="#eceef6" text-anchor="middle" font-size="10">BUILD lane</text><text x="717" y="306" fill="#9aa1b8" text-anchor="middle" font-size="10">BuildConfig</text><text x="717" y="320" fill="#9aa1b8" text-anchor="middle" font-size="10">ImageStream</text>
+<rect x="780" y="274" width="105" height="76" rx="6" fill="#151824" stroke="#252a3d"/><text x="832" y="292" fill="#eceef6" text-anchor="middle" font-size="10">DEPLOY lane</text><text x="832" y="306" fill="#9aa1b8" text-anchor="middle" font-size="10">pods, random UID</text><text x="832" y="320" fill="#9aa1b8" text-anchor="middle" font-size="10">SCC restricted</text>
+<text x="775" y="358" fill="#9aa1b8" text-anchor="middle" font-size="10">web console: Developer + Admin views</text>
+<rect x="650" y="376" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="775" y="396" fill="#eceef6" text-anchor="middle" font-size="11">📦 Registry: internal + ImageStreams</text>
+<rect x="650" y="412" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="775" y="432" fill="#eceef6" text-anchor="middle" font-size="11">🔑 Identity: RBAC · OAuth · HTPasswd</text>
+<rect x="650" y="448" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="775" y="468" fill="#eceef6" text-anchor="middle" font-size="11">💻 oc = kubectl + login/project/route/build</text>
+<rect x="650" y="484" width="250" height="30" rx="7" fill="#1b1f30" stroke="#252a3d"/><text x="775" y="504" fill="#eceef6" text-anchor="middle" font-size="11">💾 CSI: multiple drivers pre-wired</text>
+<text x="775" y="545" fill="#9aa1b8" text-anchor="middle" font-size="10">lab: labs/ocp-lab · notes: openshift_notes.html</text>
+<text x="775" y="562" fill="#9aa1b8" text-anchor="middle" font-size="10">billing: Sandbox $0 · self-managed $$</text>
+</svg>
+</figure>
+<h2><span class="n">⌨️</span>2. Commands — same task, three shells</h2>
+<p class="desc">Pick the row of the task you're doing. Green = Azure, orange = AWS, red = OpenShift. Plain <code>kubectl</code> works everywhere once you're logged in.</p>
+<table>
+<tr><th>Task</th><th>Azure — AKS</th><th>AWS — EKS</th><th>OpenShift</th></tr>
+<tr><td class="k">Log in</td><td><code>az login</code></td><td><code>aws configure</code> (keys or SSO)</td><td><code>oc login https://api… --token=…</code> or <code>-u -p</code></td></tr>
+<tr><td class="k">Get cluster creds</td><td><code>az aks get-credentials -g RG -n aks</code></td><td><code>aws eks update-kubeconfig --name eks</code></td><td><code>oc login</code> writes kubeconfig itself</td></tr>
+<tr><td class="k">Create cluster</td><td><code>az aks create -g RG -n aks --node-count 2</code></td><td><code>eksctl create cluster -f cluster.yaml</code></td><td>Hosted: ROSA / ARO / <code>openshift-install</code></td></tr>
+<tr><td class="k">List clusters</td><td><code>az aks list -o table</code></td><td><code>aws eks list-clusters</code></td><td><code>oc whoami --show-console</code></td></tr>
+<tr><td class="k">Nodes</td><td><code>az aks nodepool list -g RG --cluster-name aks -o table</code></td><td><code>aws eks list-nodegroups --cluster-name eks</code></td><td><code>oc get nodes</code></td></tr>
+<tr><td class="k">Deploy an app</td><td colspan="3" style="text-align:center"><code>kubectl create deployment web --image=nginx</code> — everywhere</td></tr>
+<tr><td class="k">Expose to the world</td><td>Service + <b>Ingress</b> (nginx/AppGW) · <code>kubectl get ing</code></td><td>Ingress → <b>ALB</b> via AWS LB Controller</td><td><code>oc expose svc web</code> → <b>Route</b> · <code>oc get route</code></td></tr>
+<tr><td class="k">Push an image</td><td><code>az acr build -r REG -t web:v1 .</code></td><td><code>aws ecr get-login-password | docker login …</code></td><td><code>oc new-build</code> — cluster builds it for you</td></tr>
+<tr><td class="k">Logs / shell</td><td colspan="3" style="text-align:center"><code>kubectl logs</code> / <code>kubectl exec -it … -- sh</code> — OCP shortcut: <code>oc rsh POD</code>, <code>oc logs -f</code></td></tr>
+<tr><td class="k">Scale</td><td colspan="3" style="text-align:center"><code>kubectl scale deploy web --replicas=3</code> / autoscaler: <code>--enable-cluster-autoscaler</code> (AKS) · nodegroups (EKS) · MachineAutoscaler (OCP)</td></tr>
+<tr><td class="k">Upgrade</td><td><code>az aks upgrade -k VERSION</code></td><td><code>eksctl upgrade cluster</code> (nodegroups after)</td><td><code>oc adm upgrade</code> — minor versions auto</td></tr>
+<tr><td class="k">Teardown</td><td><code>az aks delete -g RG -n aks</code></td><td><code>eksctl delete cluster -f cluster.yaml</code></td><td>delete project / destroy infra</td></tr>
+</table>
+<div class="hook">💡 <b>Remember by shape:</b> Azure commands are <code>az &lt;service&gt; &lt;verb&gt; -g RG -n NAME</code> (resource group first, always). AWS commands are <code>aws &lt;service&gt; &lt;verb&gt; --cluster-name</code> (flags, no positionals) or hand the whole problem to <code>eksctl</code>. OpenShift barely needs the cloud CLI — <code>oc</code> <i>is</i> the tool.</div>
+<h2><span class="n">🧩</span>3. Features &amp; defaults — who gives you what for free</h2>
+<table>
+<tr><th>Capability</th><th>AKS</th><th>EKS</th><th>OpenShift</th></tr>
+<tr><td class="k">Kubernetes name</td><td>AKS</td><td>EKS</td><td>OKD/OCP (the distribution)</td></tr>
+<tr><td class="k">Namespace unit</td><td>Namespace</td><td>Namespace</td><td><b>Project</b> = namespace + RBAC template</td></tr>
+<tr><td class="k">Exposure default</td><td>Ingress (install controller) + AppGW option</td><td>Ingress via AWS LB Controller → ALB</td><td><b>Route built-in</b> (HAProxy router)</td></tr>
+<tr><td class="k">Registry</td><td>ACR — separate service</td><td>ECR — separate service</td><td><b>Internal registry</b> + ImageStreams</td></tr>
+<tr><td class="k">Image build in-cluster</td><td>❌ — push from outside</td><td>❌ — push from outside (CodeBuild aside)</td><td>✅ BuildConfig / <code>oc new-build</code></td></tr>
+<tr><td class="k">Security model</td><td>Pod Security Admission</td><td>Pod Security Admission (+ PSP legacy)</td><td><b>SCC</b> restricted: no root, random UID, read-only-ish</td></tr>
+<tr><td class="k">Identity/IAM</td><td>Entra ID + azure-rbac</td><td>IAM + aws-auth ConfigMap</td><td>OAuth + HTPasswd + RBAC</td></tr>
+<tr><td class="k">Network</td><td>VNet, subnets, NSG (L3/L4 rules)</td><td>VPC, subnets, SG (stateful)</td><td>SDN/NetPol per project</td></tr>
+<tr><td class="k">Storage</td><td>Azure Disk / Files (CSI)</td><td>EBS / EFS (CSI)</td><td>multiple CSI drivers pre-wired</td></tr>
+<tr><td class="k">CLI extras</td><td>az (rg everywhere)</td><td>aws + eksctl</td><td>oc: login, project, route, build, rsh</td></tr>
+<tr><td class="k">Console</td><td>Azure portal</td><td>AWS console + EKS</td><td>Developer <b>and</b> Admin web consoles</td></tr>
+<tr><td class="k">$-hook</td><td>Free control plane, pay nodes</td><td>$0.10/h control plane + NAT + nodes</td><td>Sandbox free · self-managed is heavy</td></tr>
+<tr><td class="k">Your lab</td><td><code>labs/aks-lab</code></td><td><code>labs/eks-lab</code></td><td><code>labs/ocp-lab</code></td></tr>
+</table>
+
+<h2><span class="n">🧠</span>4. Memory hooks — 10-second recall</h2>
+<div class="hook">🟢 <b>AKS = "A-things, az first."</b> AKS·ACR·AppGW·ARO all start with A; every command starts <code>az … -g RG</code>. Cheapest to run, least opinionated — vanilla Kubernetes with Azure plumbing.</div>
+<div class="hook">🟠 <b>EKS = "VPC homework."</b> The cluster is easy; the <b>network is the exam</b> — IGW/NATGW, public vs private subnets, SG→SG rules. Remember: ALB in public subnets, nodes in private, NAT costs money even when idle.</div>
+<div class="hook">🔴 <b>OpenShift = "built-in everything + guards."</b> Route/registry/builds/console ship in the box; in exchange it <b>protects you from yourself</b> — SCC blocks root and fixed UIDs, which is why nginx:latest fails there but runs on AKS/EKS.</div>
+<div class="hook">⚖️ <b>Same exam answer, three phrasings:</b> "Expose my app" → AKS: Ingress · EKS: Ingress→ALB · OCP: Route. "Store my image" → ACR · ECR · internal registry. "Who am I?" → Entra ID · IAM · HTPasswd/OAuth.</div>
+
+<h2><span class="n">📚</span>5. Related documents in this repo</h2>
+<a class="doc" href="aks-study-pack.html">🟢 <span><b>Azure AKS Study Pack</b> — Terraform, VNet+NSG, node pools, Ingress/DNS/TLS, $0 kind lab, quiz</span></a>
+<a class="doc" href="eks-vpc-study-pack.html">🟠 <span><b>AWS VPC → EKS Study Pack</b> — 3-tier VPC, IGW/NAT, ALB, EKS wiring, quiz</span></a>
+<a class="doc" href="../labs/ocp-lab/openshift_notes.html">🔴 <span><b>OpenShift notes</b> — BUILD/DEPLOY/EXPOSE diagram + K8s↔OpenShift quick reference tables</span></a>
+<a class="doc" href="../decks/azure-aks.html">📗 <span><b>Deck: Azure AKS</b> (46 slides, starts with the OSI blueprint)</span></a>
+<a class="doc" href="../decks/aws-eks-vpc.html">📘 <span><b>Deck: AWS VPC → EKS</b> (69 slides)</span></a>
+<a class="doc" href="../decks/openshift.html">📕 <span><b>Deck: OpenShift</b></span></a>
+<a class="doc" href="../labs/">🔬 <span><b>Labs</b> — aks-lab · eks-lab · ocp-lab, solutions included</span></a>
+</main>
+<footer>Links to every detail live in each cloud chapter · <a href="../index.html">study book</a> · <a href="../library.html">library</a></footer>
+</body>
+</html>
