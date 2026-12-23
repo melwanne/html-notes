@@ -22,8 +22,12 @@ Last updated: 23 Dec 2026
   (L1–L7 mapped to AKS components). Decks are generated — if you regenerate from PDFs, re-add it
   (commit d2211c2 has the exact SVG to copy back).
 - **Cloud Comparison**: `practice/cloud-comparison.html` — AKS·EKS·OpenShift on one page
-  (side-by-side infra SVG, command sheet, features table, memory hooks). Book is now **11 chapters**:
-  Ch8 = the comparison, Monitoring→9, Automation→10, Reference→11.
+  (side-by-side infra SVG, command sheet, features table, memory hooks). Book is now **12 chapters**:
+  Ch8 = comparison, **Ch9 = On-Prem AI Cloud (SPACE/SEL)** `practice/onprem-ai-cloud.html`
+  (two doors: Ambassador front door · Kong dispatcher; PF modules, WekaFS, EFK, CORS-503 war story),
+  Monitoring→10, Automation→11, Reference→12. Source KB: `~/Desktop/files/samsung/kbdb/`
+  (`MLP/ai-cloud-architecture.md`, `infra/space-n10-platform-architecture.md`,
+  `MLP/ambassador-cors-max-age-503.md`, `MLP/efk-k8s-operations.md` + DB docs).
 
 ## Continuing work on a new laptop
 

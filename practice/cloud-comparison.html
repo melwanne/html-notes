@@ -164,6 +164,16 @@ footer a{color:var(--acc2)}
 <a class="doc" href="../decks/aws-eks-vpc.html">📘 <span><b>Deck: AWS VPC → EKS</b> (69 slides)</span></a>
 <a class="doc" href="../decks/openshift.html">📕 <span><b>Deck: OpenShift</b></span></a>
 <a class="doc" href="../labs/">🔬 <span><b>Labs</b> — aks-lab · eks-lab · ocp-lab, solutions included</span></a>
+
+<h2><span class="n">🏢</span>6. Bonus — the on-prem fourth door</h2>
+<p class="desc">The book's Chapter 9 covers the on-prem platform (SPACE/SEL). Its "front door" answer completes the table above:</p>
+<table>
+<tr><th></th><th>AKS</th><th>EKS</th><th>OpenShift</th><th>SPACE on-prem</th></tr>
+<tr><td class="k">Expose my app</td><td>Ingress (nginx/AppGW)</td><td>Ingress → ALB</td><td>Route (built-in)</td><td><b>MetalLB VIP → Emissary/Ambassador</b> (annotation-routed) → Kong dispatcher for MLP APIs</td></tr>
+<tr><td class="k">Store my image</td><td>ACR</td><td>ECR</td><td>Internal registry</td><td><b>Harbor + Nexus</b></td></tr>
+<tr><td class="k">DNS</td><td>Azure DNS ↓</td><td>Route 53 ↓</td><td>wildcard apps domain ↓</td><td>External-DNS pushes <b>↑</b> to Route53</td></tr>
+</table>
+<a class="doc" href="onprem-ai-cloud.html">🏢 <span><b>On-Prem AI Cloud (Chapter 9)</b> — two doors: Ambassador front door · Kong reception desk, full infra diagram + ops rituals</span></a>
 </main>
 <footer>Links to every detail live in each cloud chapter · <a href="../index.html">study book</a> · <a href="../library.html">library</a></footer>
 </body>
