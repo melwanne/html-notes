@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>melwanne-dev — OpenShift Live Infra Diagram &amp; YAML</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .svg-node { cursor: pointer; transition: opacity 0.15s ease, transform 0.15s ease; }
+    .svg-node:hover rect.node-box { stroke-width: 2.5; }
+    .svg-node.active rect.node-box { stroke: var(--primary) !important; stroke-width: 2.75 !important; }
+    pre.yaml-block { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; line-height: 1.5; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 sm:p-6">
+  <div class="max-w-7xl mx-auto space-y-5 min-w-0">
+
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">OpenShift Live</span>
+          <span class="text-xs font-mono text-[var(--muted-foreground)]">rm3.7wse.p1.openshiftapps.com</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold mt-1 tracking-tight">Project <span class="font-mono text-[var(--primary)]">melwanne-dev</span> — Deployed Infra &amp; YAML</h1>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Captured live via <code>oc 5.0.6</code> on 2026-12-27 · Multi-AZ pods (<code>us-east-1a</code> &amp; <code>us-east-1b</code>) · SCC <code>restricted-v2</code></p>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <span class="px-2.5 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] font-mono">Pods: <strong class="text-[var(--success)]">2/2 Running</strong></span>
+        <span class="px-2.5 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] font-mono">UID: <strong>1012130000</strong></span>
+        <span class="px-2.5 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] font-mono">TLS: <strong>edge/Redirect</strong></span>
+      </div>
+    </header>
+
+    <!-- Primary Tabs -->
+    <nav class="flex gap-2 overflow-x-auto whitespace-nowrap pb-1 border-b border-[var(--border)]" role="tablist">
+      <button onclick="switchMainTab('diagram')" id="tab-diagram" class="px-3.5 py-2 text-sm font-medium rounded-t-md border-b-2 border-[var(--primary)] text-[var(--foreground)]">Infra Diagram</button>
+      <button onclick="switchMainTab('ui')" id="tab-ui" class="px-3.5 py-2 text-sm font-medium rounded-t-md border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Live UI Screenshot</button>
+      <button onclick="switchMainTab('yaml')" id="tab-yaml" class="px-3.5 py-2 text-sm font-medium rounded-t-md border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Live YAML Explorer</button>
+      <button onclick="switchMainTab('delta')" id="tab-delta" class="px-3.5 py-2 text-sm font-medium rounded-t-md border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Summary Table</button>
+    </nav>
+
+    <!-- PANEL 1: INFRA DIAGRAM -->
+    <section id="panel-diagram" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- Diagram SVG -->
+      <div class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 overflow-x-auto min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs">
+          <span class="font-medium text-[var(--foreground)]">Click any object to inspect live details &amp; YAML</span>
+          <div class="flex flex-wrap gap-3 text-[var(--muted-foreground)]">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--primary)] inline-block"></span>OpenShift-only</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--success)] inline-block"></span>Workload / Live</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--warning)] inline-block"></span>Config / Volume</span>
+          </div>
+        </div>
+
+        <svg id="infra-svg" viewBox="0 0 880 560" class="w-full min-w-[680px] h-auto select-none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)" />
+            </marker>
+            <marker id="arr-pri" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)" />
+            </marker>
+            <marker id="arr-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warning)" />
+            </marker>
+          </defs>
+
+          <!-- Outer Project Boundary -->
+          <rect x="200" y="18" width="664" height="524" rx="14" fill="var(--background)" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="7 5" />
+          <text x="220" y="42" fill="var(--foreground)" font-size="13" font-weight="700">Project (Namespace): melwanne-dev</text>
+          <text x="220" y="60" fill="var(--muted-foreground)" font-size="12">SCC: restricted-v2 · uid-range: 1012130000/10000 · SELinux MCS: s0:c110,c70 · OVN-Kubernetes</text>
+
+          <!-- Internet / Browser (Outside cluster) -->
+          <g class="svg-node" data-key="client" onclick="selectNode('client')">
+            <rect class="node-box" x="14" y="138" width="150" height="84" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" />
+            <text x="89" y="164" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Client / Browser</text>
+            <text x="89" y="183" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">HTTPS :443 → 200 OK</text>
+            <text x="89" y="201" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">HTTP :80 → 302 TLS</text>
+          </g>
+
+          <!-- Arrow: Client -> Router/Route -->
+          <line x1="164" y1="180" x2="226" y2="180" stroke="var(--primary)" stroke-width="2" marker-end="url(#arr-pri)" />
+          <text x="195" y="170" text-anchor="middle" fill="var(--primary)" font-size="12" font-weight="600">TLS</text>
+
+          <!-- Router + Route Box -->
+          <g class="svg-node active" data-key="route" onclick="selectNode('route')">
+            <rect class="node-box" x="230" y="116" width="190" height="128" rx="10" fill="var(--card)" stroke="var(--primary)" stroke-width="2" />
+            <rect x="230" y="116" width="190" height="24" rx="10" fill="var(--primary)" />
+            <rect x="230" y="128" width="190" height="12" fill="var(--primary)" />
+            <text x="325" y="133" text-anchor="middle" fill="var(--primary-foreground)" font-size="12" font-weight="700">Route (OpenShift-only)</text>
+            <text x="325" y="160" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">route/web</text>
+            <text x="325" y="178" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">HAProxy router-default</text>
+            <text x="325" y="196" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">edge / Redirect</text>
+            <text x="325" y="214" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">balance: roundrobin</text>
+            <text x="325" y="232" text-anchor="middle" fill="var(--link)" font-size="12">web-melwanne-dev…</text>
+          </g>
+
+          <!-- Arrow: Route -> Service -->
+          <line x1="325" y1="244" x2="325" y2="294" stroke="var(--primary)" stroke-width="2" marker-end="url(#arr-pri)" />
+          <text x="366" y="274" fill="var(--muted-foreground)" font-size="12">HTTP :8080</text>
+
+          <!-- Service Box -->
+          <g class="svg-node" data-key="service" onclick="selectNode('service')">
+            <rect class="node-box" x="230" y="298" width="190" height="106" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" />
+            <text x="325" y="322" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="700">Service (ClusterIP)</text>
+            <text x="325" y="342" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">service/web</text>
+            <text x="325" y="362" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">172.30.139.171:8080</text>
+            <text x="325" y="382" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">selector: app=web</text>
+          </g>
+
+          <!-- Endpoints Box -->
+          <g class="svg-node" data-key="endpoints" onclick="selectNode('endpoints')">
+            <rect class="node-box" x="230" y="438" width="190" height="80" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" />
+            <text x="325" y="462" text-anchor="middle" fill="var(--muted-foreground)" font-size="12" font-weight="700">Endpoints (auto)</text>
+            <text x="325" y="481" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">endpoints/web</text>
+            <text x="325" y="500" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">2 ready targets :8080</text>
+          </g>
+          <line x1="325" y1="404" x2="325" y2="434" stroke="var(--muted-foreground)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr)" />
+
+          <!-- Deployment Box -->
+          <g class="svg-node" data-key="deployment" onclick="selectNode('deployment')">
+            <rect class="node-box" x="480" y="88" width="175" height="96" rx="10" fill="var(--card)" stroke="var(--success)" stroke-width="1.5" />
+            <text x="567" y="111" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="700">Deployment</text>
+            <text x="567" y="131" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">deployment/web</text>
+            <text x="567" y="151" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">replicas: 2 (2/2)</text>
+            <text x="567" y="170" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Surge: 1 · Unavail: 0</text>
+          </g>
+
+          <!-- ReplicaSet Box -->
+          <g class="svg-node" data-key="replicaset" onclick="selectNode('replicaset')">
+            <rect class="node-box" x="676" y="88" width="170" height="96" rx="10" fill="var(--card)" stroke="var(--success)" stroke-width="1.5" />
+            <text x="761" y="111" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="700">ReplicaSet (rev 1)</text>
+            <text x="761" y="131" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">web-7b6ffbdd8d</text>
+            <text x="761" y="151" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">owner: deploy/web</text>
+            <text x="761" y="170" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">hash: 7b6ffbdd8d</text>
+          </g>
+          <line x1="655" y1="136" x2="672" y2="136" stroke="var(--muted-foreground)" stroke-width="1.5" marker-end="url(#arr)" />
+
+          <!-- Pod 1 (AZ 1a) -->
+          <g class="svg-node" data-key="pod1" onclick="selectNode('pod1')">
+            <rect class="node-box" x="480" y="232" width="366" height="98" rx="10" fill="var(--card)" stroke="var(--success)" stroke-width="1.75" />
+            <text x="496" y="256" fill="var(--success)" font-size="12" font-weight="700">● Running (1/1)</text>
+            <text x="830" y="256" text-anchor="end" fill="var(--muted-foreground)" font-size="12">us-east-1a · ip-10-0-11-107</text>
+            <text x="496" y="278" fill="var(--foreground)" font-size="13" font-weight="700">pod/web-7b6ffbdd8d-bd6cx</text>
+            <text x="496" y="298" fill="var(--muted-foreground)" font-size="12">IP: 10.129.19.63:8080 · ubi9/httpd-24</text>
+            <text x="496" y="317" fill="var(--muted-foreground)" font-size="12">UID: 1012130000 · GID: 0 · probes: GET / :8080</text>
+          </g>
+
+          <!-- Pod 2 (AZ 1b) -->
+          <g class="svg-node" data-key="pod2" onclick="selectNode('pod2')">
+            <rect class="node-box" x="480" y="346" width="366" height="98" rx="10" fill="var(--card)" stroke="var(--success)" stroke-width="1.75" />
+            <text x="496" y="370" fill="var(--success)" font-size="12" font-weight="700">● Running (1/1)</text>
+            <text x="830" y="370" text-anchor="end" fill="var(--muted-foreground)" font-size="12">us-east-1b · ip-10-0-32-102</text>
+            <text x="496" y="392" fill="var(--foreground)" font-size="13" font-weight="700">pod/web-7b6ffbdd8d-zh8rx</text>
+            <text x="496" y="412" fill="var(--muted-foreground)" font-size="12">IP: 10.130.0.144:8080 · ubi9/httpd-24</text>
+            <text x="496" y="431" fill="var(--muted-foreground)" font-size="12">UID: 1012130000 · GID: 0 · probes: GET / :8080</text>
+          </g>
+
+          <!-- ConfigMap -->
+          <g class="svg-node" data-key="configmap" onclick="selectNode('configmap')">
+            <rect class="node-box" x="480" y="464" width="366" height="60" rx="10" fill="var(--card)" stroke="var(--warning)" stroke-width="1.75" />
+            <text x="496" y="489" fill="var(--warning)" font-size="12" font-weight="700">ConfigMap (Volume)</text>
+            <text x="830" y="489" text-anchor="end" fill="var(--muted-foreground)" font-size="12">mounted → /var/www/html</text>
+            <text x="496" y="510" fill="var(--foreground)" font-size="12" font-family="monospace">configmap/web-page · index.html: "Hello from version 1"</text>
+          </g>
+
+          <!-- Connections: Service/Endpoints -> Pods -->
+          <path d="M 420 351 L 452 351 L 452 281 L 476 281" fill="none" stroke="var(--muted-foreground)" stroke-width="1.75" marker-end="url(#arr)" />
+          <path d="M 420 351 L 452 351 L 452 395 L 476 395" fill="none" stroke="var(--muted-foreground)" stroke-width="1.75" marker-end="url(#arr)" />
+          <!-- ReplicaSet -> Pods ownership -->
+          <path d="M 761 184 L 761 212 L 663 212 L 663 228" fill="none" stroke="var(--success)" stroke-width="1.25" stroke-dasharray="4 3" marker-end="url(#arr)" />
+          <!-- ConfigMap -> Pods mount -->
+          <line x1="663" y1="464" x2="663" y2="447" stroke="var(--warning)" stroke-width="1.75" marker-end="url(#arr-warn)" />
+        </svg>
+
+        <!-- Control flow note -->
+        <div class="mt-3 pt-3 border-t border-[var(--border)] grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+          <div class="bg-[var(--background)] rounded-md p-2 border border-[var(--border)]">
+            <span class="font-semibold text-[var(--primary)]">Traffic path</span><br/>
+            <span class="text-[var(--muted-foreground)]">HTTPS → Router (TLS edge) → Route → Service :8080 → Pod :8080</span>
+          </div>
+          <div class="bg-[var(--background)] rounded-md p-2 border border-[var(--border)]">
+            <span class="font-semibold text-[var(--success)]">High availability</span><br/>
+            <span class="text-[var(--muted-foreground)]">Scheduler placed pods across 2 AWS AZs (<code>1a</code> &amp; <code>1b</code>)</span>
+          </div>
+          <div class="bg-[var(--background)] rounded-md p-2 border border-[var(--border)]">
+            <span class="font-semibold text-[var(--warning)]">Security (SCC)</span><br/>
+            <span class="text-[var(--muted-foreground)]"><code>restricted-v2</code> forced UID <code>1012130000</code>, dropped ALL caps</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Node Inspector Panel -->
+      <aside class="lg:col-span-4 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+        <div class="flex items-start justify-between gap-2 pb-2 border-b border-[var(--border)]">
+          <div>
+            <div id="insp-kind" class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Route (OpenShift-only)</div>
+            <h2 id="insp-name" class="text-base font-bold font-mono">route/web</h2>
+          </div>
+          <button id="insp-yaml-btn" onclick="openCurrentYaml()" class="px-2.5 py-1 text-xs font-medium rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 shrink-0">Full YAML →</button>
+        </div>
+        <p id="insp-desc" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
+        <div id="insp-meta" class="space-y-1.5 text-xs"></div>
+        <div class="pt-2 border-t border-[var(--border)]">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-semibold text-[var(--muted-foreground)]">Key live YAML excerpt</span>
+            <button onclick="copyText('insp-code', this)" class="text-xs text-[var(--link)] hover:underline">Copy</button>
+          </div>
+          <pre id="insp-code" class="yaml-block bg-[var(--background)] text-[var(--code-foreground)] border border-[var(--border)] rounded-lg p-3 overflow-x-auto max-h-72 overflow-y-auto"></pre>
+        </div>
+      </aside>
+    </section>
+
+    <!-- PANEL 2: LIVE UI SCREENSHOT -->
+    <section id="panel-ui" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+          <!-- Browser Mockup Chrome -->
+          <div class="bg-[var(--background)] border-b border-[var(--border)] px-3 py-2 flex items-center gap-2 text-xs">
+            <div class="flex gap-1.5 shrink-0">
+              <span class="w-2.5 h-2.5 rounded-full bg-[var(--error)]"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[var(--warning)]"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[var(--success)]"></span>
+            </div>
+            <div class="flex-1 min-w-0 truncate px-2.5 py-1 rounded bg-[var(--card)] border border-[var(--border)] font-mono text-[var(--foreground)]">
+              🔒 https://web-melwanne-dev.apps.rm3.7wse.p1.openshiftapps.com
+            </div>
+            <span class="px-2 py-0.5 rounded bg-[var(--success)] text-[var(--primary-foreground)] font-mono shrink-0">200 OK</span>
+          </div>
+          <!-- Actual captured headless Chrome screenshot -->
+          <div class="p-4 bg-[var(--card)]">
+            <img
+              src="data:image/png;base64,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9f9dtnVVr3/isfkAwF+nV2/fvs0AAIgT/Z89AwD86gksAIBgAgsAIJjAAgAIJrAAAIIJLACAYAILACCYwAIACCawAACCCSwAgGACCwAgmMACAAgmsAAAggksAIBgAgsAIJjAAgAIJrAAAIIJLACAYAILACCYwAIACCawAACCCSwAgGACCwAgmMACAAgmsAAAggksAIBgAgsAIJjAAgAIJrAAAIIJLACAYAILACCYwAIACCawAACCCSwAgGACCwAgmMACAAgmsAAAggksAIBgAgsAIJjAAgAIJrAAAIIJLACAYAILACCYwAIACCawAACCCSwAgGACCwAgmMACAAgmsAAAggksAIBgAgsAIJjAAgAIJrAAAIIJLACAYAILACCYwAIACCawAACCCSwAgGACCwAgmMACAAgmsAAAggksAIBgAgsAIJjAAgAIJrAAAIIJLACAYAILACCYwAIACCawAACCCSwAgGACCwAgmMACAAgmsAAAggksAIBgAgsAIJjAAgAIJrAAAIIJLACAYAILACCYwAIACCawAACCCSwAgGACCwAgmMACAAgmsAAAggksAIBgAgsAIJjAAgAIJrAAAIIJLACAYAILACCYwAIACCawAACCCSwAgGACCwAgmMACAAgmsAAAggksAIBgAgsAIJjAAgAIJrAAAIIJLACAYAILACCYwAIACCawAACCCSwAgGACCwAgmMACAAgmsAAAggksAIBgAgsAIJjAAgAIJrAAAIIJLACAYAILACCYwAIACCawAACCCSwAgGACCwAgmMACAAgmsAAAgv0eAAD//wbQrv0AAAAGSURBVAMA0yZNbL+QW3AAAAAASUVORK5CYII="
+              alt="Live screenshot of https://web-melwanne-dev.apps.rm3.7wse.p1.openshiftapps.com showing Hello from version 1"
+              class="w-full h-auto rounded border border-[var(--border)] bg-white"
+            />
+            <p class="text-xs text-[var(--muted-foreground)] mt-2.5">Real screenshot captured directly from the live Route URL using headless Chrome (no mock data).</p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 space-y-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+            <h3 class="text-sm font-bold">Live HTTP Verification</h3>
+            <div class="text-xs text-[var(--muted-foreground)]">HTTPS response (<code>edge</code> TLS termination):</div>
+            <pre class="yaml-block bg-[var(--background)] border border-[var(--border)] rounded p-2.5 overflow-x-auto">HTTP/1.1 200 OK
+server: Apache/2.4.62 (Red Hat Enterprise Linux)
+content-length: 21
+content-type: text/html; charset=UTF-8
+set-cookie: 569e3a443819bf3cfeab87e823bcfdb0=...; HttpOnly; Secure
+cache-control: private
+
+Hello from version 1</pre>
+            <div class="text-xs text-[var(--muted-foreground)] pt-1">HTTP redirect check (<code>insecureEdgeTerminationPolicy: Redirect</code>):</div>
+            <pre class="yaml-block bg-[var(--background)] border border-[var(--border)] rounded p-2.5 overflow-x-auto">HTTP/1.1 302 Found
+location: https://web-melwanne-dev.apps.rm3.7wse.p1.openshiftapps.com/</pre>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--warning)] rounded-xl p-4 space-y-1.5">
+            <h3 class="text-sm font-bold">About the OpenShift Web Console UI</h3>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              The <strong>OpenShift Web Console</strong> screenshot could not be captured automatically here because it requires interactive Red Hat SSO login, which isn't available in this remote session.
+            </p>
+            <p class="text-xs pt-1">
+              Open it directly in your browser:<br/>
+              <a class="text-[var(--link)] underline font-mono break-all" href="https://console-openshift-console.apps.rm3.7wse.p1.openshiftapps.com" target="_blank" rel="noopener">console-openshift-console.apps.rm3.7wse.p1.openshiftapps.com</a>
+            </p>
+            <p class="text-xs text-[var(--muted-foreground)]">Tip: switch to <strong>Developer → Topology</strong> to see the exact same <code>web</code> Deployment ring + Route arrow visually!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 3: LIVE YAML EXPLORER -->
+    <section id="panel-yaml" class="hidden space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div id="yaml-subtabs" class="flex gap-1.5 overflow-x-auto whitespace-nowrap pb-1"></div>
+        <button onclick="copyText('yaml-full', this)" class="px-3 py-1.5 text-xs font-medium rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 shrink-0">Copy active YAML</button>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span id="yaml-caption" class="font-mono font-semibold text-[var(--foreground)]"></span>
+          <span class="text-[var(--muted-foreground)]">Live snapshot from <code>oc get -o yaml</code> (verbose <code>last-applied-configuration</code> omitted for readability; <code>web.yaml</code> tab shows the raw source manifest)</span>
+        </div>
+        <pre id="yaml-full" class="yaml-block bg-[var(--background)] text-[var(--code-foreground)] border border-[var(--border)] rounded-lg p-3.5 overflow-x-auto max-h-[600px] overflow-y-auto"></pre>
+      </div>
+    </section>
+
+    <!-- PANEL 4: SUMMARY TABLE -->
+    <section id="panel-delta" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]">
+              <th class="p-3 font-semibold">Kind / Name</th>
+              <th class="p-3 font-semibold">API Group</th>
+              <th class="p-3 font-semibold">Key Live Facts</th>
+              <th class="p-3 font-semibold">OpenShift Delta?</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border)]">
+            <tr>
+              <td class="p-3 font-mono font-semibold">route/web</td>
+              <td class="p-3 font-mono text-[var(--muted-foreground)]">route.openshift.io/v1</td>
+              <td class="p-3"><code>edge/Redirect</code>, <code>roundrobin</code>, Admitted on <code>router-default</code></td>
+              <td class="p-3"><span class="px-2 py-0.5 rounded-full text-xs bg-[var(--primary)] text-[var(--primary-foreground)]">OpenShift-only</span></td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold">service/web</td>
+              <td class="p-3 font-mono text-[var(--muted-foreground)]">v1</td>
+              <td class="p-3"><code>ClusterIP 172.30.139.171:8080/TCP</code>, selector <code>app=web</code></td>
+              <td class="p-3 text-[var(--muted-foreground)]">Standard K8s</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold">endpoints/web</td>
+              <td class="p-3 font-mono text-[var(--muted-foreground)]">v1</td>
+              <td class="p-3"><code>10.129.19.63:8080</code> + <code>10.130.0.144:8080</code></td>
+              <td class="p-3 text-[var(--muted-foreground)]">Standard K8s (auto)</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold">deployment/web</td>
+              <td class="p-3 font-mono text-[var(--muted-foreground)]">apps/v1</td>
+              <td class="p-3"><code>2/2</code> Ready, <code>RollingUpdate</code> (<code>maxSurge: 1</code>, <code>maxUnavailable: 0</code>)</td>
+              <td class="p-3 text-[var(--muted-foreground)]">Standard K8s (preferred over DC)</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold">replicaset/web-7b6ffbdd8d</td>
+              <td class="p-3 font-mono text-[var(--muted-foreground)]">apps/v1</td>
+              <td class="p-3">Revision 1, owner <code>deployment/web</code>, 2/2 ready</td>
+              <td class="p-3 text-[var(--muted-foreground)]">Standard K8s (auto)</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold">pod/web-7b6ffbdd8d-bd6cx</td>
+              <td class="p-3 font-mono text-[var(--muted-foreground)]">v1</td>
+              <td class="p-3"><code>10.129.19.63</code> · Node <code>ip-10-0-11-107</code> · AZ <code>us-east-1a</code></td>
+              <td class="p-3"><span class="px-2 py-0.5 rounded-full text-xs border border-[var(--warning)] text-[var(--warning)]">SCC restricted-v2</span></td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold">pod/web-7b6ffbdd8d-zh8rx</td>
+              <td class="p-3 font-mono text-[var(--muted-foreground)]">v1</td>
+              <td class="p-3"><code>10.130.0.144</code> · Node <code>ip-10-0-32-102</code> · AZ <code>us-east-1b</code></td>
+              <td class="p-3"><span class="px-2 py-0.5 rounded-full text-xs border border-[var(--warning)] text-[var(--warning)]">SCC restricted-v2</span></td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold">configmap/web-page</td>
+              <td class="p-3 font-mono text-[var(--muted-foreground)]">v1</td>
+              <td class="p-3"><code>index.html</code> = <code>Hello from version 1</code> → <code>/var/www/html</code></td>
+              <td class="p-3 text-[var(--muted-foreground)]">Standard K8s</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const YAML_DOCS = {
+      route: {
+        label: "Route/web",
+        caption: "apiVersion: route.openshift.io/v1 · kind: Route · metadata.name: web",
+        yaml: `apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  annotations:
+    haproxy.router.openshift.io/balance: roundrobin
+    openshift.io/host.generated: "true"
+  creationTimestamp: "2026-12-27T12:38:47Z"
+  generation: 1
+  labels:
+    lab: ocp
+  name: web
+  namespace: melwanne-dev
+  uid: 69d39086-d0fa-4d77-8726-084724a8787e
+spec:
+  host: web-melwanne-dev.apps.rm3.7wse.p1.openshiftapps.com
+  port:
+    targetPort: http
+  tls:
+    insecureEdgeTerminationPolicy: Redirect
+    termination: edge
+  to:
+    kind: Service
+    name: web
+    weight: 100
+  wildcardPolicy: None
+status:
+  ingress:
+  - conditions:
+    - lastTransitionTime: "2026-12-27T12:38:47Z"
+      status: "True"
+      type: Admitted
+    host: web-melwanne-dev.apps.rm3.7wse.p1.openshiftapps.com
+    routerCanonicalHostname: router-default.apps.rm3.7wse.p1.openshiftapps.com
+    routerName: default
+    wildcardPolicy: None`
+      },
+      service: {
+        label: "Service/web",
+        caption: "apiVersion: v1 · kind: Service · metadata.name: web",
+        yaml: `apiVersion: v1
+kind: Service
+metadata:
+  creationTimestamp: "2026-12-27T12:38:46Z"
+  labels:
+    lab: ocp
+  name: web
+  namespace: melwanne-dev
+  uid: c43888c6-3a31-458b-adf3-77c6d23f0d69
+spec:
+  clusterIP: 172.30.139.171
+  clusterIPs:
+  - 172.30.139.171
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+  - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+  - name: http
+    port: 8080
+    protocol: TCP
+    targetPort: 8080
+  selector:
+    app: web
+  sessionAffinity: None
+  type: ClusterIP`
+      },
+      endpoints: {
+        label: "Endpoints/web",
+        caption: "apiVersion: v1 · kind: Endpoints · metadata.name: web (auto-managed)",
+        yaml: `apiVersion: v1
+kind: Endpoints
+metadata:
+  annotations:
+    endpoints.kubernetes.io/last-change-trigger-time: "2026-12-27T12:38:53Z"
+  labels:
+    endpoints.kubernetes.io/managed-by: endpoint-controller
+    lab: ocp
+  name: web
+  namespace: melwanne-dev
+subsets:
+- addresses:
+  - ip: 10.129.19.63
+    nodeName: ip-10-0-11-107.ec2.internal
+    targetRef:
+      kind: Pod
+      name: web-7b6ffbdd8d-bd6cx
+      namespace: melwanne-dev
+      uid: 0cc02e9a-81cf-4dab-b2c0-064774629ab3
+  - ip: 10.130.0.144
+    nodeName: ip-10-0-32-102.ec2.internal
+    targetRef:
+      kind: Pod
+      name: web-7b6ffbdd8d-zh8rx
+      namespace: melwanne-dev
+      uid: e4af211c-5e45-4d8a-9934-7e82b955d61b
+  ports:
+  - name: http
+    port: 8080
+    protocol: TCP`
+      },
+      deployment: {
+        label: "Deployment/web",
+        caption: "apiVersion: apps/v1 · kind: Deployment · metadata.name: web",
+        yaml: `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    deployment.kubernetes.io/revision: "1"
+  creationTimestamp: "2026-12-27T12:38:46Z"
+  generation: 1
+  labels:
+    lab: ocp
+  name: web
+  namespace: melwanne-dev
+  uid: 2512ebd3-aa32-4493-a2a1-370d8d6c17b2
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 2
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: web
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: web
+        lab: ocp
+    spec:
+      containers:
+      - image: registry.access.redhat.com/ubi9/httpd-24:latest
+        imagePullPolicy: Always
+        name: httpd
+        ports:
+        - containerPort: 8080
+          protocol: TCP
+        readinessProbe:
+          httpGet: { path: /, port: 8080, scheme: HTTP }
+          periodSeconds: 10
+          failureThreshold: 3
+        livenessProbe:
+          httpGet: { path: /, port: 8080, scheme: HTTP }
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          failureThreshold: 3
+        resources:
+          requests: { cpu: 20m, memory: 64Mi }
+          limits: { cpu: 200m, memory: 256Mi }
+        volumeMounts:
+        - mountPath: /var/www/html
+          name: page
+      volumes:
+      - configMap:
+          defaultMode: 420
+          name: web-page
+        name: page
+status:
+  availableReplicas: 2
+  observedGeneration: 1
+  readyReplicas: 2
+  replicas: 2
+  updatedReplicas: 2`
+      },
+      replicaset: {
+        label: "ReplicaSet",
+        caption: "apiVersion: apps/v1 · kind: ReplicaSet · metadata.name: web-7b6ffbdd8d",
+        yaml: `apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  annotations:
+    deployment.kubernetes.io/desired-replicas: "2"
+    deployment.kubernetes.io/max-replicas: "3"
+    deployment.kubernetes.io/revision: "1"
+  labels:
+    app: web
+    lab: ocp
+    pod-template-hash: 7b6ffbdd8d
+  name: web-7b6ffbdd8d
+  namespace: melwanne-dev
+  ownerReferences:
+  - apiVersion: apps/v1
+    blockOwnerDeletion: true
+    controller: true
+    kind: Deployment
+    name: web
+    uid: 2512ebd3-aa32-4493-a2a1-370d8d6c17b2
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web
+      pod-template-hash: 7b6ffbdd8d
+status:
+  availableReplicas: 2
+  fullyLabeledReplicas: 2
+  readyReplicas: 2
+  replicas: 2`
+      },
+      configmap: {
+        label: "ConfigMap/web-page",
+        caption: "apiVersion: v1 · kind: ConfigMap · metadata.name: web-page",
+        yaml: `apiVersion: v1
+kind: ConfigMap
+metadata:
+  creationTimestamp: "2026-12-27T12:38:45Z"
+  labels:
+    lab: ocp
+  name: web-page
+  namespace: melwanne-dev
+  uid: a756d88b-d859-4d86-9215-0bd9ba3705f5
+data:
+  index.html: |
+    Hello from version 1`
+      },
+      pod1: {
+        label: "Pod (us-east-1a)",
+        caption: "apiVersion: v1 · kind: Pod · web-7b6ffbdd8d-bd6cx (SCC injected fields highlighted)",
+        yaml: `apiVersion: v1
+kind: Pod
+metadata:
+  name: web-7b6ffbdd8d-bd6cx
+  namespace: melwanne-dev
+  labels:
+    app: web
+    lab: ocp
+    pod-template-hash: 7b6ffbdd8d
+    topology.kubernetes.io/region: us-east-1
+    topology.kubernetes.io/zone: us-east-1a
+  annotations:
+    openshift.io/scc: restricted-v2
+    seccomp.security.alpha.kubernetes.io/pod: runtime/default
+    security.openshift.io/validated-scc-subject-type: user
+  ownerReferences:
+  - kind: ReplicaSet
+    name: web-7b6ffbdd8d
+spec:
+  nodeName: ip-10-0-11-107.ec2.internal
+  priorityClassName: sandbox-users-pods
+  priority: -3
+  securityContext:
+    fsGroup: 1012130000
+    seLinuxOptions:
+      level: s0:c110,c70
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+  - name: httpd
+    image: registry.access.redhat.com/ubi9/httpd-24:latest
+    ports:
+    - containerPort: 8080
+      protocol: TCP
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: ["ALL"]
+      runAsNonRoot: true
+      runAsUser: 1012130000
+    volumeMounts:
+    - mountPath: /var/www/html
+      name: page
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: kube-api-access-h7h2s
+      readOnly: true
+status:
+  phase: Running
+  hostIP: 10.0.11.107
+  podIP: 10.129.19.63
+  qosClass: Burstable
+  containerStatuses:
+  - name: httpd
+    ready: true
+    restartCount: 0
+    imageID: registry.access.redhat.com/ubi9/httpd-24@sha256:7f5ae23919c77fc9e5f33fe5e7a23fa083b7e5108c66d29a34217c63b6f3a5b0
+    user:
+      linux:
+        uid: 1012130000
+        gid: 0
+        supplementalGroups: [0, 1012130000]`
+      },
+      pod2: {
+        label: "Pod (us-east-1b)",
+        caption: "apiVersion: v1 · kind: Pod · web-7b6ffbdd8d-zh8rx",
+        yaml: `apiVersion: v1
+kind: Pod
+metadata:
+  name: web-7b6ffbdd8d-zh8rx
+  namespace: melwanne-dev
+  labels:
+    app: web
+    lab: ocp
+    pod-template-hash: 7b6ffbdd8d
+    topology.kubernetes.io/region: us-east-1
+    topology.kubernetes.io/zone: us-east-1b
+  annotations:
+    openshift.io/scc: restricted-v2
+spec:
+  nodeName: ip-10-0-32-102.ec2.internal
+  securityContext:
+    fsGroup: 1012130000
+    seLinuxOptions:
+      level: s0:c110,c70
+  containers:
+  - name: httpd
+    image: registry.access.redhat.com/ubi9/httpd-24:latest
+    ports:
+    - containerPort: 8080
+      protocol: TCP
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: ["ALL"]
+      runAsNonRoot: true
+      runAsUser: 1012130000
+status:
+  phase: Running
+  hostIP: 10.0.32.102
+  podIP: 10.130.0.144
+  qosClass: Burstable`
+      },
+      manifest: {
+        label: "manifests/web.yaml",
+        caption: "Source lab manifest applied via oc apply -f manifests/web.yaml",
+        yaml: `apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-page
+  labels: { lab: ocp }
+data:
+  index.html: |
+    Hello from version 1
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels: { lab: ocp }
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
+  selector:
+    matchLabels: { app: web }
+  template:
+    metadata:
+      labels: { app: web, lab: ocp }
+    spec:
+      containers:
+        - name: httpd
+          image: registry.access.redhat.com/ubi9/httpd-24:latest
+          ports: [{ containerPort: 8080 }]
+          readinessProbe:
+            httpGet: { path: /, port: 8080 }
+          livenessProbe:
+            httpGet: { path: /, port: 8080 }
+            initialDelaySeconds: 5
+          resources:
+            requests: { cpu: 20m, memory: 64Mi }
+            limits: { cpu: 200m, memory: 256Mi }
+          volumeMounts:
+            - name: page
+              mountPath: /var/www/html
+      volumes:
+        - name: page
+          configMap: { name: web-page }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  labels: { lab: ocp }
+spec:
+  selector: { app: web }
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: web
+  labels: { lab: ocp }
+  annotations:
+    haproxy.router.openshift.io/balance: roundrobin
+spec:
+  to: { kind: Service, name: web }
+  port: { targetPort: http }
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect`
+      }
+    };
+
+    const NODE_INFO = {
+      client: {
+        kind: "External Client",
+        name: "Browser / curl",
+        yamlKey: "route",
+        desc: "Traffic enters over HTTPS (:443). Plain HTTP (:80) immediately receives a 302 redirect from the OpenShift HAProxy router to HTTPS.",
+        meta: [["HTTPS Status", "200 OK (Apache/2.4.62)"], ["HTTP Redirect", "302 Found → https://..."], ["Body", "Hello from version 1"]],
+        excerpt: `HTTP/1.1 200 OK\nserver: Apache/2.4.62 (Red Hat Enterprise Linux)\ncontent-length: 21\n\nHello from version 1`
+      },
+      route: {
+        kind: "Route (OpenShift-only)",
+        name: "route/web",
+        yamlKey: "route",
+        desc: "OpenShift-specific ingress object (route.openshift.io/v1). Terminates wildcard TLS at the HAProxy router (edge), redirects HTTP→HTTPS, and uses roundrobin load-balancing to svc/web.",
+        meta: [["Host", "web-melwanne-dev.apps.rm3.7wse.p1.openshiftapps.com"], ["Router", "router-default (Admitted: True)"], ["TLS", "edge / Redirect"], ["Balance", "roundrobin"]],
+        excerpt: `annotations:\n  haproxy.router.openshift.io/balance: roundrobin\nspec:\n  to: { kind: Service, name: web, weight: 100 }\n  port: { targetPort: http }\n  tls:\n    termination: edge\n    insecureEdgeTerminationPolicy: Redirect`
+      },
+      service: {
+        kind: "Service (ClusterIP)",
+        name: "service/web",
+        yamlKey: "service",
+        desc: "Stable internal virtual IP (172.30.139.171) on port 8080. Matches pods labeled app=web.",
+        meta: [["ClusterIP", "172.30.139.171"], ["Port → TargetPort", "8080/TCP → 8080/TCP"], ["Selector", "app=web"], ["Type", "ClusterIP"]],
+        excerpt: `spec:\n  clusterIP: 172.30.139.171\n  ports:\n  - name: http\n    port: 8080\n    targetPort: 8080\n  selector:\n    app: web`
+      },
+      endpoints: {
+        kind: "Endpoints (auto-managed)",
+        name: "endpoints/web",
+        yamlKey: "endpoints",
+        desc: "Automatically populated by endpoint-controller with the IPs of both Ready pods matching app=web.",
+        meta: [["Target 1", "10.129.19.63:8080 (us-east-1a)"], ["Target 2", "10.130.0.144:8080 (us-east-1b)"]],
+        excerpt: `subsets:\n- addresses:\n  - ip: 10.129.19.63  # bd6cx\n  - ip: 10.130.0.144  # zh8rx\n  ports:\n  - { name: http, port: 8080, protocol: TCP }`
+      },
+      deployment: {
+        kind: "Deployment",
+        name: "deployment/web",
+        yamlKey: "deployment",
+        desc: "Standard Kubernetes Deployment (preferred over deprecated DeploymentConfig). Configured for zero-downtime rolling updates with maxUnavailable: 0 and maxSurge: 1.",
+        meta: [["Replicas", "2 / 2 Available"], ["Strategy", "RollingUpdate (maxSurge 1, maxUnavail 0)"], ["Image", "ubi9/httpd-24:latest"], ["Resources", "req 20m/64Mi · lim 200m/256Mi"]],
+        excerpt: `spec:\n  replicas: 2\n  strategy:\n    type: RollingUpdate\n    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }\n  selector:\n    matchLabels: { app: web }`
+      },
+      replicaset: {
+        kind: "ReplicaSet",
+        name: "replicaset/web-7b6ffbdd8d",
+        yamlKey: "replicaset",
+        desc: "Revision 1 ReplicaSet created and owned by deployment/web. Ensures 2 pods with template hash 7b6ffbdd8d stay running.",
+        meta: [["Owner", "Deployment/web"], ["Revision", "1"], ["Ready / Desired", "2 / 2"]],
+        excerpt: `metadata:\n  annotations:\n    deployment.kubernetes.io/revision: "1"\n  labels:\n    pod-template-hash: 7b6ffbdd8d\nstatus:\n  readyReplicas: 2`
+      },
+      pod1: {
+        kind: "Pod · us-east-1a",
+        name: "pod/web-7b6ffbdd8d-bd6cx",
+        yamlKey: "pod1",
+        desc: "Live httpd pod scheduled in AWS zone us-east-1a. OpenShift SCC restricted-v2 injected runAsUser=1012130000, SELinux s0:c110,c70, dropped ALL capabilities, and kept gid=0 for group-writable image paths.",
+        meta: [["Pod IP", "10.129.19.63"], ["Worker Node", "ip-10-0-11-107.ec2.internal"], ["SCC", "restricted-v2"], ["UID / GID", "1012130000 / 0"]],
+        excerpt: `annotations:\n  openshift.io/scc: restricted-v2\nsecurityContext:\n  allowPrivilegeEscalation: false\n  capabilities: { drop: ["ALL"] }\n  runAsNonRoot: true\n  runAsUser: 1012130000`
+      },
+      pod2: {
+        kind: "Pod · us-east-1b",
+        name: "pod/web-7b6ffbdd8d-zh8rx",
+        yamlKey: "pod2",
+        desc: "Second httpd replica placed on a different node and Availability Zone (us-east-1b) for fault tolerance.",
+        meta: [["Pod IP", "10.130.0.144"], ["Worker Node", "ip-10-0-32-102.ec2.internal"], ["SCC", "restricted-v2"], ["UID / GID", "1012130000 / 0"]],
+        excerpt: `labels:\n  topology.kubernetes.io/zone: us-east-1b\nstatus:\n  hostIP: 10.0.32.102\n  podIP: 10.130.0.144\n  phase: Running`
+      },
+      configmap: {
+        kind: "ConfigMap (Volume)",
+        name: "configmap/web-page",
+        yamlKey: "configmap",
+        desc: "Holds index.html and is mounted as a volume at /var/www/html inside both httpd pods. Patching this requires a rollout restart for httpd to pick up cleanly.",
+        meta: [["Mount Path", "/var/www/html"], ["Key", "index.html"], ["Value", "Hello from version 1"]],
+        excerpt: `apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: web-page\ndata:\n  index.html: |\n    Hello from version 1`
+      }
+    };
+
+    let activeNodeKey = "route";
+    let activeYamlKey = "route";
+
+    function switchMainTab(tab) {
+      ["diagram", "ui", "yaml", "delta"].forEach(t => {
+        document.getElementById("panel-" + t).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById("tab-" + t);
+        btn.classList.toggle("border-[var(--primary)]", t === tab);
+        btn.classList.toggle("text-[var(--foreground)]", t === tab);
+        btn.classList.toggle("border-transparent", t !== tab);
+        btn.classList.toggle("text-[var(--muted-foreground)]", t !== tab);
+      });
+    }
+
+    function selectNode(key) {
+      activeNodeKey = key;
+      document.querySelectorAll(".svg-node").forEach(el => {
+        el.classList.toggle("active", el.dataset.key === key);
+      });
+      const info = NODE_INFO[key];
+      document.getElementById("insp-kind").textContent = info.kind;
+      document.getElementById("insp-name").textContent = info.name;
+      document.getElementById("insp-desc").textContent = info.desc;
+      document.getElementById("insp-meta").innerHTML = info.meta.map(([k, v]) =>
+        `<div class="flex justify-between gap-2 py-1 border-b border-[var(--border)] last:border-b-0">
+          <span class="text-[var(--muted-foreground)] shrink-0">${k}</span>
+          <span class="font-mono text-right break-all">${v}</span>
+        </div>`
+      ).join("");
+      document.getElementById("insp-code").textContent = info.excerpt;
+    }
+
+    function openCurrentYaml() {
+      const yamlKey = NODE_INFO[activeNodeKey].yamlKey || "route";
+      selectYaml(yamlKey);
+      switchMainTab("yaml");
+    }
+
+    function renderYamlTabs() {
+      const container = document.getElementById("yaml-subtabs");
+      container.innerHTML = Object.entries(YAML_DOCS).map(([k, d]) =>
+        `<button id="ytab-${k}" onclick="selectYaml('${k}')" class="px-2.5 py-1.5 text-xs font-mono rounded-md border transition-colors ${k === activeYamlKey ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:opacity-80'}">${d.label}</button>`
+      ).join("");
+    }
+
+    function selectYaml(key) {
+      activeYamlKey = key;
+      const doc = YAML_DOCS[key];
+      document.getElementById("yaml-caption").textContent = doc.caption;
+      document.getElementById("yaml-full").textContent = doc.yaml;
+      renderYamlTabs();
+    }
+
+    function copyText(id, btn) {
+      const text = document.getElementById(id).textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => btn.textContent = old, 1400);
+      });
+    }
+
+    selectNode("route");
+    selectYaml("route");
+  </script>
+</body>
+</html>

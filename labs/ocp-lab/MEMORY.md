@@ -92,39 +92,40 @@ What `install-oc.sh` does:
 4. Adds `~/.local/bin` to PATH in `~/.bashrc` if missing
 5. Prints the client version to confirm success
 
-**Status: [ ] not done**
+**Status: [x] done (oc 5.0.5 in WSL; oc 5.0.6 + kubectl v1.36.5 on cloud Linux VM)**
 
-### Step 2 — Get Sandbox credentials and log in
+### Step 2 — Get Sandbox credentials and log in  **[DONE ✅ session 3]**
 1. Go to https://developers.redhat.com/developer-sandbox → start free OpenShift Sandbox
 2. Web console → username (top-right) → **Copy login command** → **Display Token**
-3. Copy the one-line `oc login --token=... --server=...` and run it in WSL
+3. Copy the one-line `oc login --token=... --server=...` and run it
 ```bash
 oc login --token=<TOKEN> --server=<API_URL>
-oc whoami            # should print your Red Hat account
-oc project           # shows your assigned namespace/project
+oc whoami            # → melwanne
+oc project           # → melwanne-dev
 ```
-Note: Sandbox tokens expire (~24h); Sandbox gives you one namespace.
+Note: Sandbox tokens expire (~24h); old token in `creds.txt` returned `invalid or expired`. Never store live tokens in git.
+Also discovered on login: `deployment/web` (2 pods) and Route `https://web-melwanne-dev.apps.rm3.7wse.p1.openshiftapps.com` were already deployed (~22m earlier).
 
-**Status: [ ] not done — needs user-provided token**
+**Status: [x] done — logged in as `melwanne` in `melwanne-dev` (session 3)**
 
-### Step 3 — Deploy application version 1
+### Step 3 — Deploy application version 1  **[DONE ✅ session 3 — verified live]**
 ```bash
 oc apply -f manifests/web.yaml
 oc status
 oc get pods -l app=web -w          # wait for 2/2 Running, Ctrl+C to exit
 oc get route web -o jsonpath='{.spec.host}'; echo
 ```
-Creates 4 objects in one command:
-- ConfigMap `web-page` (the HTML)
-- Deployment `web` (2 replicas of httpd)
-- Service `web` (8080→8080)
-- Route `web` (public HTTPS URL, edge TLS, roundrobin)
+Verified live in `melwanne-dev`:
+- `configmap/web-page` (`index.html`: `Hello from version 1`) mounted at `/var/www/html`
+- `deployment/web` (`2/2` Ready, `RollingUpdate` `maxSurge: 1`, `maxUnavailable: 0`) → `replicaset/web-7b6ffbdd8d`
+- `pod/web-7b6ffbdd8d-bd6cx` (`10.129.19.63`, `ip-10-0-11-107`, `us-east-1a`, SCC `restricted-v2`, UID `1012130000`)
+- `pod/web-7b6ffbdd8d-zh8rx` (`10.130.0.144`, `ip-10-0-32-102`, `us-east-1b`, SCC `restricted-v2`, UID `1012130000`)
+- `service/web` (`ClusterIP 172.30.139.171:8080/TCP`) + `endpoints/web`
+- `route/web` (`edge/Redirect`, `roundrobin`) → `https://web-melwanne-dev.apps.rm3.7wse.p1.openshiftapps.com` (`200 OK` HTTPS, `302 Found` HTTP→HTTPS)
 
-Open the printed route URL in a browser → **"Hello from version 1"**.
+**Status: [x] done — Lesson 5 added to notes (infra diagram + live screenshot + live YAML)**
 
-**Status: [ ] not done**
-
-### Step 4 — Explore / exercise the v1 app
+### Step 4 — Explore / exercise the v1 app  **[DONE ✅ session 3]**
 ```bash
 # zero-downtime scaling
 oc scale deployment/web --replicas=4
@@ -135,30 +136,28 @@ for i in $(seq 1 6); do curl -sk https://$(oc get route web -o jsonpath='{.spec.
 
 # live config change: edit the ConfigMap page and roll it out
 oc patch configmap/web-page --type merge -p '{"data":{"index.html":"Hello after edit!"}}'
-oc rollout restart deployment/web   # httpd caches the docroot content
+oc rollout restart deployment/web   # httpd caches / kubelet syncs asynchronously
 ```
-Concepts: Routes (OpenShift-specific), Services, rolling updates with
-`maxUnavailable: 0`, ConfigMap volume mounts, HTTP→HTTPS redirect.
+Verified live: 4 pods across 4 nodes; HAProxy cookie hashes rotated; immediate curl pre-restart still returned `Hello from version 1`; `oc rollout restart` replaced pods 1-by-1 (`web-7b6ffbdd8d` → `web-7ddf5cb479`, `maxSurge: 1`, `maxUnavailable: 0`); post-restart curl returned `Hello after edit!`.
 
-**Status: [ ] not done**
+**Status: [x] done — Lesson 7 added to notes (session 3)**
 
 
 
 ---
 
 
-### Step 5 — Deploy application version 2 (side-by-side)
+### Step 5 — Deploy application version 2 (side-by-side)  **[DONE ✅ session 3]**
 ```bash
-oc apply -f manifests/web-v2.yaml
+oc apply -f ocp-lab/manifests/web-v2.yaml
 oc get pods -l app=web-v2
 oc get svc web-v2
-# expose it the quick way (OpenShift creates a Route for you):
 oc expose service web-v2
 oc get route web-v2 -o jsonpath='{.spec.host}'; echo
 ```
-Browser → "Hello from version 2". Both v1 and v2 run simultaneously for comparison.
+Verified live: `web-v2` (1/1 Running, `10.128.2.108`), `svc/web-v2` (`172.30.107.77:8080`), `route/web-v2` (`http://web-v2-melwanne-dev.apps.rm3.7wse.p1.openshiftapps.com` → `Hello from version 2`, plain HTTP — no TLS termination unlike `route/web`'s `edge/Redirect`).
 
-**Status: [ ] not done**
+**Status: [x] done — Step 5 added to notes (session 3)**
 
 ### Step 6 — Build an image with a BuildConfig
 ```bash
@@ -226,4 +225,14 @@ All with `--ignore-not-found`, so it is safe to re-run.
 |---|---|
 | Session 1 | Read entire `ocp-lab` project (8 files). Verified WSL Ubuntu 24.04.1 / WSL2 reachable from Windows. Created MEMORY.md documenting environment, inventory, and the full action plan. Created notes pipeline (openshift_notes.html → Edge headless → PDF; PDF auto-encrypted by corporate NASCA DRM agent) and creds.txt template. |
 | Session 2 | Step 0 done (lab copied to ~/ocp-lab). Lessons 1–2 taught (mental model, SCC/8080, install-oc.sh dissection). Corporate TLS-MITM blocked curl → BITS → stalled → 6-way parallel ranged download → off-by-one byte fix → **oc 5.0.5 installed**. Student created Red Hat account; reCAPTCHA defeated via incognito; Sandbox provisioned (**namespace melwanne-dev**, cluster rm3.7wse.p1.openshiftapps.com); token saved to creds.txt. `oc login` blocked by corporate firewall on port 6443 → **decision: move training to student's MacBook**. Created HANDOFF.md continuation package. |
-| Session 3 | → on MacBook. Next AI: read HANDOFF.md §6 and resume as teacher. |
+| Session 3 | Cloud Linux VM (`oc 5.0.6` + `kubectl v1.36.5` installed, port 6443 reachable). Step 2 done (`melwanne` in `melwanne-dev`). Step 3 verified live (`web` 2/2 Running, SCC `restricted-v2`, Route `200 OK` / `302`). Created interactive infra diagram + YAML explorer (`melwanne_dev_infra.html` & embedded in notes). Computed Sandbox `ResourceQuota` (max 120 `web` pods, 119 with `maxSurge: 1`). Added Lesson 6 (visual infographic + line-by-line Route & SCC deep dive). Step 4 done (scaled to 4 pods, verified round-robin cookies, patched `web-page` ConfigMap, zero-downtime `oc rollout restart` → `Hello after edit!`). Added Lesson 7, Lesson 8 (Web Console UI book-style guide with 4 annotated screens), and Lesson 9 (OpenShift RBAC + Deployment + UI/CLI guide with visual diagram); regenerated `openshift_notes.pdf`. |
+
+## Note Format Preference (user-requested)
+For all future notes in `openshift_notes.html` (and regenerated `openshift_notes.pdf`), follow this exact visual-first format:
+1. **Simple Analogy First** — Introduce the topic with a 1-sentence real-world analogy and core formula (e.g., `WHO + WHAT + WHERE = RoleBinding`).
+2. **Embedded Visual Diagram** — Include a crisp, minimalist infographic generated via `generate_image` and embedded inline as a `data:image/jpeg;base64,...` URI (self-contained HTML).
+3. **At-a-Glance Table** — Break down each piece (`Piece | Question it answers | Example in melwanne-dev`).
+4. **Live Lab Connection** — Explain directly how it relates to our running objects (e.g., `deployment/web`, `melwanne-dev`, `melwanne`).
+5. **OpenShift Extra (vs. Vanilla Kubernetes)** — Highlight CLI shortcuts, differences, and gotchas.
+6. **Memory Hook** — End with a bold `.hook` callout box summarizing the concept in 1–2 punchy lines.
+7. **Always regenerate PDF** — Run headless Chrome to keep `openshift_notes.pdf` in sync with `openshift_notes.html`.
