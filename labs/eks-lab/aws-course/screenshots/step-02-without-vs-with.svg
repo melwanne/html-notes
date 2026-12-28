@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 860" font-family="ui-sans-serif,'Segoe UI',system-ui,Arial,sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2f3844"/></marker>
+    <marker id="arG" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2d8a3e"/></marker>
+    <marker id="arB" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+    <marker id="arR" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c0392b"/></marker>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#232f3d"/><stop offset="1" stop-color="#37475a"/></linearGradient>
+  </defs>
+  <rect width="1240" height="860" fill="#f7f9fb"/>
+  <rect width="1240" height="64" fill="url(#hdr)"/>
+  <rect y="64" width="1240" height="3" fill="#ff9900"/>
+  <text x="28" y="30" fill="#ff9900" font-size="19" font-weight="700">📘 Traffic flow: WITHOUT route tables → WITH route tables</text>
+  <text x="28" y="50" fill="#d9dee5" font-size="11.5">route table = the signpost that says where packets may go · no signpost = packet dies in the room</text>
+  <text x="1212" y="38" fill="#ff9900" font-size="12.5" font-weight="700" text-anchor="end">us-east-1</text>
+
+  <!-- ══════════ BEFORE ══════════ -->
+  <rect x="24" y="84" width="1192" height="330" rx="12" fill="#f6f7f8" stroke="#9aa5b1" stroke-width="2" stroke-dasharray="8 5"/>
+  <rect x="24" y="84" width="1192" height="34" rx="12" fill="#9aa5b1"/>
+  <rect x="24" y="104" width="1192" height="14" fill="#9aa5b1"/>
+  <text x="620" y="107" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">❌ BEFORE — Lesson 1 today · one implicit table · ZERO routes out · every journey dies in the room</text>
+
+  <rect x="60" y="150" width="150" height="70" rx="35" fill="#fff" stroke="#2f3844" stroke-width="2"/>
+  <text x="135" y="182" text-anchor="middle" font-size="12.5" font-weight="700" fill="#232f3d">🌐 INTERNET</text>
+  <text x="135" y="200" text-anchor="middle" font-size="10" fill="#2f3844">wants in / replies out</text>
+
+  <rect x="380" y="120" width="760" height="268" rx="12" fill="#fdf8f1" stroke="#e47911" stroke-width="2"/>
+  <text x="402" y="144" font-size="11.5" font-weight="700" fill="#b45f06">🏠 VPC · main route table attached to ALL 6 subnets · routes: [ local only ]</text>
+
+  <rect x="420" y="160" width="220" height="60" rx="9" fill="#f2faf4" stroke="#2d8a3e" stroke-width="1.8"/>
+  <text x="530" y="185" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e7e34">🟢 public-1</text>
+  <text x="530" y="204" text-anchor="middle" font-size="9.5" fill="#2f3844">packet: "how do I leave?" → no rule</text>
+  <rect x="420" y="232" width="220" height="60" rx="9" fill="#eef4fc" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="530" y="257" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">🔵 private-1 ★</text>
+  <text x="530" y="276" text-anchor="middle" font-size="9.5" fill="#2f3844">packet: "how do I leave?" → no rule</text>
+  <rect x="420" y="304" width="220" height="60" rx="9" fill="#fdf1f1" stroke="#c0392b" stroke-width="1.8"/>
+  <text x="530" y="329" text-anchor="middle" font-size="11.5" font-weight="700" fill="#922b21">🔴 db-1</text>
+  <text x="530" y="348" text-anchor="middle" font-size="9.5" fill="#2f3844">packet: "how do I leave?" → no rule</text>
+
+  <!-- dead arrows -->
+  <line x1="214" y1="185" x2="404" y2="190" stroke="#c0392b" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#arR)"/>
+  <text x="300" y="176" text-anchor="middle" font-size="10.5" fill="#c0392b" font-weight="700">no door in ✗</text>
+  <line x1="655" y1="190" x2="705" y2="185" stroke="#c0392b" stroke-width="2.2" marker-end="url(#arR)"/>
+  <text x="740" y="192" font-size="12.5" fill="#c0392b" font-weight="800">✗ DROPPED</text>
+  <line x1="655" y1="262" x2="705" y2="262" stroke="#c0392b" stroke-width="2.2" marker-end="url(#arR)"/>
+  <text x="740" y="264" font-size="12.5" fill="#c0392b" font-weight="800">✗ DROPPED</text>
+  <line x1="655" y1="334" x2="705" y2="334" stroke="#c0392b" stroke-width="2.2" marker-end="url(#arR)"/>
+  <text x="740" y="336" font-size="12.5" fill="#c0392b" font-weight="800">✗ DROPPED</text>
+
+  <rect x="900" y="150" width="220" height="214" rx="9" fill="#fff" stroke="#9aa5b1" stroke-width="1.5"/>
+  <text x="1010" y="174" text-anchor="middle" font-size="11" font-weight="700" fill="#3d4a5a">the table (the ONLY one)</text>
+  <rect x="916" y="186" width="188" height="30" rx="6" fill="#f0f1f3" stroke="#c9cfd6"/>
+  <text x="1010" y="206" text-anchor="middle" font-size="10.5" fill="#232f3d" font-family="ui-monospace,Consolas,monospace">local → 10.0.0.0/16</text>
+  <text x="1010" y="240" text-anchor="middle" font-size="10" fill="#2f3844">no "0.0.0.0/0" line =</text>
+  <text x="1010" y="256" text-anchor="middle" font-size="10" fill="#2f3844">no rule for "outside" =</text>
+  <text x="1010" y="276" text-anchor="middle" font-size="11" fill="#c0392b" font-weight="700">any packet leaving the VPC</text>
+  <text x="1010" y="293" text-anchor="middle" font-size="11" fill="#c0392b" font-weight="700">has nowhere to go → dropped</text>
+  <text x="1010" y="330" text-anchor="middle" font-size="9.5" fill="#3d4a5a" font-style="italic">even the 🟢 "public" subnets</text>
+  <text x="1010" y="345" text-anchor="middle" font-size="9.5" fill="#3d4a5a" font-style="italic">aren't actually public yet!</text>
+
+  <rect x="24" y="434" width="1192" height="392" rx="12" fill="#fff" stroke="#e47911" stroke-width="2.2"/>
+  <rect x="24" y="434" width="1192" height="34" rx="12" fill="#2d8a3e"/>
+  <rect x="24" y="454" width="1192" height="14" fill="#2d8a3e"/>
+  <text x="620" y="457" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">✅ AFTER — Lesson 2 · each tier gets its signpost · flows finally complete</text>
+  <rect x="52" y="560" width="130" height="60" rx="30" fill="#fff" stroke="#2f3844" stroke-width="2"/>
+  <text x="117" y="586" text-anchor="middle" font-size="12" font-weight="700" fill="#232f3d">🌐 INTERNET</text>
+  <text x="117" y="603" text-anchor="middle" font-size="9.5" fill="#2f3844">visitors &amp; replies</text>
+  <rect x="230" y="560" width="110" height="60" rx="12" fill="#fff" stroke="#232f3d" stroke-width="2.2"/>
+  <text x="285" y="586" text-anchor="middle" font-size="11.5" font-weight="700" fill="#232f3d">🚪 IGW</text>
+  <text x="285" y="603" text-anchor="middle" font-size="9.5" fill="#2f3844">front door (LIVE)</text>
+  <rect x="230" y="700" width="110" height="52" rx="12" fill="#fdf1f1" stroke="#c0392b" stroke-width="1.8" stroke-dasharray="4 3"/>
+  <text x="285" y="722" text-anchor="middle" font-size="10.5" font-weight="700" fill="#922b21">⚠️ NAT</text>
+  <text x="285" y="738" text-anchor="middle" font-size="9.5" fill="#7a1f16">one-way window</text>
+  <rect x="480" y="480" width="330" height="100" rx="10" fill="#f2faf4" stroke="#2d8a3e" stroke-width="2"/>
+  <text x="645" y="502" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e7e34">🟢 public-1 — signpost: public-rt</text>
+  <rect x="496" y="510" width="298" height="26" rx="6" fill="#fff" stroke="#bcd9c3"/>
+  <text x="645" y="528" text-anchor="middle" font-size="10" fill="#232f3d" font-family="ui-monospace,Consolas,monospace">local · 0.0.0.0/0 → IGW ✓</text>
+  <text x="645" y="562" text-anchor="middle" font-size="10" fill="#2f3844">flow A: internet ① IGW ② route ③ delivered ✓✓</text>
+  <rect x="480" y="596" width="330" height="100" rx="10" fill="#eef4fc" stroke="#2563eb" stroke-width="2"/>
+  <text x="645" y="618" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">🔵 private-1 ★ — signpost: private-rt</text>
+  <rect x="496" y="626" width="298" height="26" rx="6" fill="#fff" stroke="#b9cdf0"/>
+  <text x="645" y="644" text-anchor="middle" font-size="10" fill="#232f3d" font-family="ui-monospace,Consolas,monospace">local · 0.0.0.0/0 → NAT (demo)</text>
+  <text x="645" y="678" text-anchor="middle" font-size="10" fill="#2f3844">flow B: pod ① route ② NAT ③ IGW → out ✓ (in: ✗)</text>
+  <rect x="480" y="712" width="330" height="94" rx="10" fill="#fdf1f1" stroke="#c0392b" stroke-width="2"/>
+  <text x="645" y="734" text-anchor="middle" font-size="11.5" font-weight="700" fill="#922b21">🔴 db-1 — signpost: main-rt (kept!)</text>
+  <rect x="496" y="742" width="298" height="26" rx="6" fill="#fff" stroke="#e6b8b3"/>
+  <text x="645" y="760" text-anchor="middle" font-size="10" fill="#232f3d" font-family="ui-monospace,Consolas,monospace">local · (no 0.0.0.0/0 — on purpose)</text>
+  <text x="645" y="792" text-anchor="middle" font-size="10" fill="#922b21" font-weight="600">flow C: still ✗ — absence is the lock</text>
+
+  <line x1="186" y1="590" x2="226" y2="590" stroke="#2d8a3e" stroke-width="2.2" marker-end="url(#arG)"/>
+  <text x="206" y="582" text-anchor="middle" font-size="10" fill="#1e7e34" font-weight="700">①</text>
+  <line x1="344" y1="590" x2="476" y2="530" stroke="#2d8a3e" stroke-width="2.2" marker-end="url(#arG)"/>
+  <text x="404" y="546" text-anchor="middle" font-size="10" fill="#1e7e34" font-weight="700">② via public-rt's IGW line</text>
+  <line x1="476" y1="570" x2="344" y2="576" stroke="#2d8a3e" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#arG)"/>
+  <text x="410" y="566" text-anchor="middle" font-size="9.5" fill="#1e7e34">replies return ✓</text>
+  <line x1="480" y1="655" x2="344" y2="715" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arB)"/>
+  <text x="400" y="678" text-anchor="middle" font-size="10" fill="#1d4ed8" font-weight="700">① pod asks out</text>
+  <line x1="285" y1="696" x2="285" y2="624" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#arB)"/>
+  <text x="308" y="662" text-anchor="middle" font-size="10" fill="#1d4ed8" font-weight="700">② NAT → IGW → internet ✓</text>
+  <line x1="230" y1="726" x2="150" y2="628" stroke="#c0392b" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arR)"/>
+  <text x="150" y="690" text-anchor="middle" font-size="9.5" fill="#c0392b" font-weight="600">inbound: ✗ no rule</text>
+  <rect x="880" y="480" width="316" height="326" rx="10" fill="#fff8ef" stroke="#e47911" stroke-width="1.8"/>
+  <text x="1038" y="506" text-anchor="middle" font-size="12" font-weight="700" fill="#b45f06">📋 ONE-GLANCE VERDICT</text>
+  <text x="900" y="534" font-size="10.5" fill="#232f3d">🟢 WITH IGW route → public: in ✓ out ✓</text>
+  <text x="900" y="560" font-size="10.5" fill="#232f3d">🔵 WITH NAT route → out ✓, in ✗ (pull only)</text>
+  <text x="900" y="586" font-size="10.5" fill="#232f3d">🔴 WITHOUT route → out ✗, in ✗ (vault)</text>
+  <line x1="900" y1="600" x2="1176" y2="600" stroke="#e47911" stroke-width="1"/>
+  <text x="1038" y="626" text-anchor="middle" font-size="10.5" font-weight="700" fill="#232f3d">The room was never the difference.</text>
+  <text x="1038" y="644" text-anchor="middle" font-size="10.5" font-weight="700" fill="#232f3d">The signpost is.</text>
+  <text x="1038" y="672" text-anchor="middle" font-size="10" fill="#3d4a5a">route table = WHERE doors are</text>
+  <text x="1038" y="690" text-anchor="middle" font-size="10" fill="#3d4a5a">security group (L3) = WHO may pass</text>
+  <text x="1038" y="722" text-anchor="middle" font-size="10" fill="#3d4a5a" font-style="italic">same rooms, same wires —</text>
+  <text x="1038" y="738" text-anchor="middle" font-size="10" fill="#3d4a5a" font-style="italic">only the signposts changed.</text>
+  <text x="1038" y="772" text-anchor="middle" font-size="10.5" fill="#1e7e34" font-weight="700">🧠 Has the line = public.</text>
+  <text x="1038" y="790" text-anchor="middle" font-size="10.5" fill="#1d4ed8" font-weight="700">No line = private. That's it.</text>
+</svg>

@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1010" font-family="ui-sans-serif,'Segoe UI',system-ui,Arial,sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2f3844"/></marker>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#232f3d"/><stop offset="1" stop-color="#37475a"/></linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.5" flood-color="#232f3d" flood-opacity="0.16"/></filter>
+  </defs>
+  <rect width="1240" height="1010" fill="#f7f9fb"/>
+  <rect width="1240" height="64" fill="url(#hdr)"/>
+  <rect y="64" width="1240" height="3" fill="#ff9900"/>
+  <text x="28" y="30" fill="#ff9900" font-size="19" font-weight="700">📘 LESSON 2 — Routing blueprint · door keys for each tier</text>
+  <text x="28" y="50" fill="#d9dee5" font-size="11.5">solid = LIVE from Lesson 1 · dashed = built TODAY · ghost red = NAT demo (destroyed same session)</text>
+  <text x="1212" y="38" fill="#ff9900" font-size="12.5" font-weight="700" text-anchor="end">us-east-1</text>
+  <text x="1212" y="54" fill="#3d4a5a" font-size="10.5" text-anchor="end">N. Virginia</text>
+  <circle cx="620" cy="112" r="24" fill="#f0f6ff" stroke="#2f3844" stroke-width="2"/>
+  <ellipse cx="620" cy="112" rx="10.5" ry="24" fill="none" stroke="#2f3844" stroke-width="1.1"/>
+  <line x1="596" y1="112" x2="644" y2="112" stroke="#2f3844" stroke-width="1.1"/>
+  <line x1="601" y1="97" x2="639" y2="97" stroke="#2f3844" stroke-width="1"/>
+  <line x1="601" y1="127" x2="639" y2="127" stroke="#2f3844" stroke-width="1"/>
+  <text x="620" y="154" text-anchor="middle" font-size="10.5" fill="#2f3844" font-weight="700">INTERNET</text>
+  <rect x="24" y="170" width="1192" height="608" rx="12" fill="#fdf8f1" stroke="#e47911" stroke-width="2.2"/>
+  <rect x="44" y="156" width="300" height="28" rx="8" fill="#e47911" filter="url(#sh)"/>
+  <text x="58" y="175" font-size="13" font-weight="700" fill="#fff">🏠 VPC · aws-course-vpc (LIVE)</text>
+  <rect x="470" y="180" width="300" height="46" rx="23" fill="#fff" stroke="#232f3d" stroke-width="2.2" filter="url(#sh)"/>
+  <text x="620" y="200" text-anchor="middle" font-size="12.5" font-weight="700" fill="#232f3d">🚪 Internet Gateway · igw-06f6… (LIVE)</text>
+  <text x="620" y="217" text-anchor="middle" font-size="10" fill="#2f3844">built Lesson 1 · still unwired — no route points at it yet</text>
+  <line x1="620" y1="156" x2="620" y2="180" stroke="#2f3844" stroke-width="1.8" marker-end="url(#ar)"/>
+  <text x="46" y="258" font-size="11.5" font-weight="700" fill="#3d4a5a">ROUTE TABLES (1 → 3 after today)</text>
+
+  <rect x="46" y="270" width="360" height="140" rx="10" fill="#f2faf4" stroke="#2d8a3e" stroke-width="2" stroke-dasharray="7 4" filter="url(#sh)"/>
+  <text x="226" y="292" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e7e34">aws_course_public_rt · TODAY</text>
+  <rect x="62" y="302" width="328" height="30" rx="6" fill="#fff" stroke="#bcd9c3" stroke-width="1.3"/>
+  <text x="226" y="322" text-anchor="middle" font-size="11.5" fill="#232f3d" font-family="ui-monospace,Consolas,monospace">0.0.0.0/0  →  igw-06f6…</text>
+  <text x="226" y="348" text-anchor="middle" font-size="10" fill="#2f3844">★ THE route that makes a subnet "public"</text>
+  <text x="226" y="366" text-anchor="middle" font-size="10" fill="#2f3844">(local route 10.0.0.0/16 is always implicit)</text>
+  <text x="226" y="392" text-anchor="middle" font-size="10.5" fill="#1e7e34" font-weight="600">governs: public-1 · public-2</text>
+  <rect x="46" y="426" width="360" height="140" rx="10" fill="#eef4fc" stroke="#2563eb" stroke-width="2" stroke-dasharray="7 4" filter="url(#sh)"/>
+  <text x="226" y="448" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4ed8">aws_course_private_rt · TODAY</text>
+  <rect x="62" y="458" width="328" height="30" rx="6" fill="#fff" stroke="#b9cdf0" stroke-width="1.3"/>
+  <text x="226" y="478" text-anchor="middle" font-size="11.5" fill="#232f3d" font-family="ui-monospace,Consolas,monospace">0.0.0.0/0  →  nat-gw (DEMO)</text>
+  <text x="226" y="504" text-anchor="middle" font-size="10" fill="#2f3844">outbound-only: pods can PATCH, internet can't reach IN</text>
+  <text x="226" y="522" text-anchor="middle" font-size="10" fill="#2f3844">≈ $0.045/hr · EIP attached · built → verified → DESTROYED</text>
+  <text x="226" y="548" text-anchor="middle" font-size="10.5" fill="#1d4ed8" font-weight="600">governs: private-1 ★ · private-2 ★ (EKS nodes, L6)</text>
+  <rect x="46" y="582" width="360" height="120" rx="10" fill="#f6f7f8" stroke="#7a8593" stroke-width="1.8"/>
+  <text x="226" y="604" text-anchor="middle" font-size="12.5" font-weight="700" fill="#3d4a5a">main route table (implicit) · LIVE</text>
+  <text x="226" y="628" text-anchor="middle" font-size="10.5" fill="#2f3844">only "local" · no routes out · rtb-0313…</text>
+  <text x="226" y="648" text-anchor="middle" font-size="10.5" fill="#2f3844">the ONE table your screenshot showed</text>
+  <text x="226" y="676" text-anchor="middle" font-size="10.5" fill="#3d4a5a" font-weight="600">still governs 🔴 db-1 · db-2 (isolation = L3)</text>
+
+  <rect x="470" y="300" width="300" height="120" rx="10" fill="#fdf1f1" stroke="#c0392b" stroke-width="2" stroke-dasharray="5 4"/>
+  <rect x="470" y="300" width="300" height="28" rx="10" fill="#c0392b"/>
+  <text x="620" y="319" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">⚠️ NAT GATEWAY · DEMO ONLY</text>
+  <text x="620" y="345" text-anchor="middle" font-size="10.5" fill="#7a1f16">nat-gw + Elastic IP · ≈$0.045/hr</text>
+  <text x="620" y="363" text-anchor="middle" font-size="10.5" fill="#7a1f16">BUILT → SHOWN → DESTROYED same session</text>
+  <text x="620" y="382" text-anchor="middle" font-size="9.5" fill="#7a1f16" font-style="italic">≈ private tier's "delivery door": parcels OUT, no visitors IN</text>
+  <text x="620" y="404" text-anchor="middle" font-size="10" fill="#c0392b" font-weight="700">NEVER SPENDS A NIGHT</text>
+  <line x1="552" y1="360" x2="410" y2="392" stroke="#c0392b" stroke-width="1.7" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+  <line x1="712" y1="340" x2="790" y2="278" stroke="#c0392b" stroke-width="1.7" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+  <text x="806" y="316" font-size="10" fill="#c0392b" transform="rotate(-64 806 316)">outbound only</text>
+  <text x="840" y="258" font-size="11.5" font-weight="700" fill="#3d4a5a">SUBNETS — LIVE from Lesson 1</text>
+
+  <rect x="840" y="270" width="356" height="140" rx="10" fill="#f2faf4" stroke="#2d8a3e" stroke-width="2"/>
+  <text x="1018" y="292" text-anchor="middle" font-size="12" font-weight="700" fill="#1e7e34">🟢 PUBLIC tier</text>
+  <rect x="858" y="302" width="320" height="46" rx="8" fill="#fff" stroke="#bcd9c3" stroke-width="1.4"/>
+  <text x="1018" y="322" text-anchor="middle" font-size="11" font-weight="700" fill="#232f3d">public-1 · 10.0.101.0/24 · 1a</text>
+  <text x="1018" y="340" text-anchor="middle" font-size="9.5" fill="#2f3844">subnet-002cffb4… (LIVE)</text>
+  <rect x="858" y="354" width="320" height="46" rx="8" fill="#fff" stroke="#bcd9c3" stroke-width="1.4"/>
+  <text x="1018" y="374" text-anchor="middle" font-size="11" font-weight="700" fill="#232f3d">public-2 · 10.0.102.0/24 · 1b</text>
+  <text x="1018" y="392" text-anchor="middle" font-size="9.5" fill="#2f3844">subnet-0168195d… (LIVE)</text>
+  <rect x="840" y="426" width="356" height="140" rx="10" fill="#eef4fc" stroke="#2563eb" stroke-width="2"/>
+  <text x="1018" y="448" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">🔵 PRIVATE tier ★ EKS lands here (L6)</text>
+  <rect x="858" y="458" width="320" height="46" rx="8" fill="#fff" stroke="#b9cdf0" stroke-width="1.4"/>
+  <text x="1018" y="478" text-anchor="middle" font-size="11" font-weight="700" fill="#232f3d">private-1 · 10.0.1.0/24 · 1a</text>
+  <text x="1018" y="496" text-anchor="middle" font-size="9.5" fill="#2f3844">subnet-06d290ce… (LIVE)</text>
+  <rect x="858" y="510" width="320" height="46" rx="8" fill="#fff" stroke="#b9cdf0" stroke-width="1.4"/>
+  <text x="1018" y="530" text-anchor="middle" font-size="11" font-weight="700" fill="#232f3d">private-2 · 10.0.2.0/24 · 1b</text>
+  <text x="1018" y="548" text-anchor="middle" font-size="9.5" fill="#2f3844">subnet-08c41bc0… (LIVE)</text>
+  <rect x="840" y="582" width="356" height="120" rx="10" fill="#fdf1f1" stroke="#c0392b" stroke-width="2"/>
+  <text x="1018" y="604" text-anchor="middle" font-size="12" font-weight="700" fill="#922b21">🔴 DATABASE tier</text>
+  <rect x="858" y="614" width="320" height="36" rx="8" fill="#fff" stroke="#e6b8b3" stroke-width="1.4"/>
+  <text x="1018" y="638" text-anchor="middle" font-size="10.5" font-weight="700" fill="#232f3d">db-1 · 10.0.151.0/24 · 1a (LIVE)</text>
+  <rect x="858" y="656" width="320" height="36" rx="8" fill="#fff" stroke="#e6b8b3" stroke-width="1.4"/>
+  <text x="1018" y="680" text-anchor="middle" font-size="10.5" font-weight="700" fill="#232f3d">db-2 · 10.0.152.0/24 · 1b (LIVE)</text>
+  <line x1="406" y1="340" x2="836" y2="340" stroke="#2d8a3e" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+  <text x="620" y="333" text-anchor="middle" font-size="10" fill="#1e7e34" font-weight="600">route_table_association × 2 · TODAY</text>
+  <line x1="406" y1="496" x2="836" y2="496" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+  <text x="620" y="489" text-anchor="middle" font-size="10" fill="#1d4ed8" font-weight="600">route_table_association × 2 · TODAY</text>
+  <line x1="406" y1="642" x2="836" y2="642" stroke="#7a8593" stroke-width="1.4"/>
+  <text x="620" y="635" text-anchor="middle" font-size="10" fill="#3d4a5a">implicit main-table association (unchanged)</text>
+
+  <rect x="24" y="800" width="1192" height="182" rx="12" fill="#ffffff" stroke="#d9dee5" stroke-width="1.6"/>
+  <text x="46" y="822" font-size="12.5" font-weight="700" fill="#232f3d">🚦 HOW A PACKET TRAVELS — the three journeys (follow the numbers)</text>
+  <text x="46" y="846" font-size="10.5" font-weight="700" fill="#1e7e34">A · INBOUND to 🟢 public — ALLOWED, a door exists</text>
+  <rect x="46" y="854" width="150" height="26" rx="13" fill="#fff" stroke="#2f3844" stroke-width="1.5"/><text x="121" y="871" text-anchor="middle" font-size="10" fill="#232f3d">visitor on internet</text>
+  <line x1="196" y1="867" x2="248" y2="867" stroke="#2d8a3e" stroke-width="1.8" marker-end="url(#ar)"/><text x="222" y="860" text-anchor="middle" font-size="10" fill="#1e7e34" font-weight="700">①</text>
+  <rect x="252" y="854" width="120" height="26" rx="6" fill="#fff" stroke="#232f3d" stroke-width="1.5"/><text x="312" y="871" text-anchor="middle" font-size="10" fill="#232f3d">🚪 IGW</text>
+  <line x1="372" y1="867" x2="424" y2="867" stroke="#2d8a3e" stroke-width="1.8" marker-end="url(#ar)"/><text x="398" y="860" text-anchor="middle" font-size="10" fill="#1e7e34" font-weight="700">②</text>
+  <rect x="428" y="854" width="240" height="26" rx="6" fill="#f2faf4" stroke="#2d8a3e" stroke-width="1.5"/><text x="548" y="871" text-anchor="middle" font-size="10" fill="#232f3d" font-family="ui-monospace,Consolas,monospace">public-rt: 0.0.0.0/0 → igw ✓</text>
+  <line x1="668" y1="867" x2="720" y2="867" stroke="#2d8a3e" stroke-width="1.8" marker-end="url(#ar)"/><text x="694" y="860" text-anchor="middle" font-size="10" fill="#1e7e34" font-weight="700">③</text>
+  <rect x="724" y="854" width="210" height="26" rx="6" fill="#fff" stroke="#2d8a3e" stroke-width="1.5"/><text x="829" y="871" text-anchor="middle" font-size="10" fill="#232f3d">🟢 public-1 · delivered ✓</text>
+  <text x="952" y="871" font-size="9.5" fill="#2f3844" font-style="italic">why: public-1's table HAS a door back to the internet</text>
+
+  <text x="46" y="906" font-size="10.5" font-weight="700" fill="#1d4ed8">B · OUTBOUND from 🔵 private — pod pulls, internet can't push (NAT demo)</text>
+  <rect x="46" y="914" width="170" height="26" rx="13" fill="#eef4fc" stroke="#2563eb" stroke-width="1.5"/><text x="131" y="931" text-anchor="middle" font-size="10" fill="#232f3d">🔵 pod in private-1</text>
+  <line x1="216" y1="927" x2="268" y2="927" stroke="#2563eb" stroke-width="1.8" marker-end="url(#ar)"/><text x="242" y="920" text-anchor="middle" font-size="10" fill="#1d4ed8" font-weight="700">①</text>
+  <rect x="272" y="914" width="200" height="26" rx="6" fill="#fff" stroke="#2563eb" stroke-width="1.5"/><text x="372" y="931" text-anchor="middle" font-size="10" fill="#232f3d" font-family="ui-monospace,Consolas,monospace">private-rt: 0.0.0.0/0 → nat ②</text>
+  <line x1="472" y1="927" x2="524" y2="927" stroke="#2563eb" stroke-width="1.8" marker-end="url(#ar)"/><text x="498" y="920" text-anchor="middle" font-size="10" fill="#1d4ed8" font-weight="700">③</text>
+  <rect x="528" y="914" width="150" height="26" rx="6" fill="#fdf1f1" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="4 3"/><text x="603" y="931" text-anchor="middle" font-size="10" fill="#7a1f16">⚠️ NAT (rewrites src)</text>
+  <line x1="678" y1="927" x2="730" y2="927" stroke="#2563eb" stroke-width="1.8" marker-end="url(#ar)"/><text x="704" y="920" text-anchor="middle" font-size="10" fill="#1d4ed8" font-weight="700">④</text>
+  <rect x="734" y="914" width="90" height="26" rx="6" fill="#fff" stroke="#232f3d" stroke-width="1.5"/><text x="779" y="931" text-anchor="middle" font-size="10" fill="#232f3d">🚪 IGW</text>
+  <line x1="824" y1="927" x2="876" y2="927" stroke="#2563eb" stroke-width="1.8" marker-end="url(#ar)"/><text x="850" y="920" text-anchor="middle" font-size="10" fill="#1d4ed8" font-weight="700">⑤</text>
+  <rect x="880" y="914" width="130" height="26" rx="13" fill="#fff" stroke="#2f3844" stroke-width="1.5"/><text x="945" y="931" text-anchor="middle" font-size="10" fill="#232f3d">internet · image pulled</text>
+  <text x="1022" y="931" font-size="9.5" fill="#2f3844" font-style="italic">replies return to the NAT's EIP,</text>
+  <text x="1022" y="944" font-size="9.5" fill="#2f3844" font-style="italic">which forwards — nobody dials IN</text>
+
+  <text x="46" y="962" font-size="10.5" font-weight="700" fill="#922b21">C · INBOUND to 🔴 database — DROPPED, no door exists</text>
+  <rect x="46" y="948" width="150" height="26" rx="13" fill="#fff" stroke="#2f3844" stroke-width="1.5"/><text x="121" y="965" text-anchor="middle" font-size="10" fill="#232f3d">stray packet</text>
+  <line x1="196" y1="961" x2="248" y2="961" stroke="#922b21" stroke-width="1.8" marker-end="url(#ar)"/><text x="222" y="954" text-anchor="middle" font-size="10" fill="#922b21" font-weight="700">①</text>
+  <rect x="252" y="948" width="220" height="26" rx="6" fill="#fff" stroke="#7a8593" stroke-width="1.5"/><text x="362" y="965" text-anchor="middle" font-size="10" fill="#232f3d" font-family="ui-monospace,Consolas,monospace">main-rt: no 0.0.0.0/0 match</text>
+  <line x1="472" y1="961" x2="524" y2="961" stroke="#922b21" stroke-width="1.8" marker-end="url(#ar)"/><text x="498" y="954" text-anchor="middle" font-size="10" fill="#922b21" font-weight="700">②</text>
+  <text x="560" y="967" font-size="12" fill="#922b21" font-weight="700">✗ DROPPED</text>
+  <text x="660" y="967" font-size="9.5" fill="#2f3844" font-style="italic">no route = no door — isolation by absence, not by firewall</text>
+  <text x="660" y="980" font-size="9.5" fill="#3d4a5a" font-style="italic">(same table governs db-1/db-2 via implicit association — L3 adds 🔒 security groups on top)</text>
+  <text x="620" y="1004" text-anchor="middle" font-size="10" fill="#3d4a5a">🧠 route table = the list of doors a room's occupants may use · association = which rooms use which list</text>
+</svg>

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 312" font-family="system-ui,sans-serif">
+<rect x="0" y="0" width="980" height="312" fill="#f8fafc"/>
+<rect x="0" y="0" width="980" height="34" fill="#232f3e"/>
+<text x="14" y="23" fill="#fff" font-size="15" font-weight="bold">LESSON 5 · EKS CLUSTER — the brain you rent 💰</text>
+<text x="760" y="23" fill="#f59e0b" font-size="12" font-weight="bold" font-family="monospace">$0.10/hr ≈ $73/mo</text>
+<rect x="20" y="48" width="216" height="66" rx="6" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="32" y="68" font-size="11.5" font-weight="bold" fill="#312e81">🎩 aws_course_eks_cluster_role</text>
+<text x="32" y="84" font-size="10" font-family="monospace" fill="#475569">trust: eks.amazonaws.com</text>
+<text x="32" y="100" font-size="10" font-family="monospace" fill="#475569">AmazonEKSClusterPolicy</text>
+<text x="28" y="132" font-size="11" font-weight="bold" fill="#334155">1. the hat waits on the rack…</text>
+<line x1="236" y1="81" x2="298" y2="81" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="240" y="74" font-size="10" fill="#7c3aed" font-weight="bold">wears it</text>
+<rect x="304" y="42" width="652" height="122" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="318" y="62" font-size="12.5" font-weight="bold" fill="#1e3a8a">2. EKS control plane — AWS-run, in AWS's account</text>
+<text x="318" y="78" font-size="10" font-family="monospace" fill="#334155">resource "aws_eks_cluster" — name: aws-course-eks</text>
+<rect x="320" y="88" width="126" height="38" rx="4" fill="#fff" stroke="#1d4ed8"/>
+<text x="330" y="104" font-size="10.5" font-weight="bold" fill="#1e3a8a">API server :443</text>
+<text x="330" y="118" font-size="9.5" fill="#475569">public endpoint</text>
+<rect x="456" y="88" width="126" height="38" rx="4" fill="#fff" stroke="#1d4ed8"/>
+<text x="466" y="104" font-size="10.5" font-weight="bold" fill="#1e3a8a">etcd</text>
+<text x="466" y="118" font-size="9.5" fill="#475569">cluster state DB</text>
+<rect x="592" y="88" width="126" height="38" rx="4" fill="#fff" stroke="#1d4ed8"/>
+<text x="602" y="104" font-size="10.5" font-weight="bold" fill="#1e3a8a">scheduler</text>
+<text x="602" y="118" font-size="9.5" fill="#475569">+ controllers</text>
+<text x="730" y="98" font-size="9.5" fill="#475569">we never SSH it,</text>
+<text x="730" y="112" font-size="9.5" fill="#475569">never patch it,</text>
+<text x="730" y="126" font-size="9.5" fill="#475569">AWS does — that's</text>
+<text x="730" y="140" font-size="9.5" fill="#475569">the $0.10/hr</text>
+<text x="318" y="152" font-size="10" font-weight="bold" fill="#b45309">⏳ create = 10–15 min · cluster must sit on ≥2 subnets in ≥2 AZs</text>
+<defs><marker id="a" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#7c3aed"/></marker><marker id="b" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#0f766e"/></marker></defs>
+<rect x="20" y="176" width="936" height="100" rx="8" fill="#fff" stroke="#64748b" stroke-width="1.5"/>
+<text x="32" y="194" font-size="11" font-weight="bold" fill="#334155">our VPC 10.0.0.0/16 — the control plane's ENIs anchor into the PRIVATE subnets (one per AZ)</text>
+<rect x="36" y="202" width="200" height="52" rx="4" fill="#fef9c3" stroke="#a16207"/>
+<text x="46" y="220" font-size="10" font-family="monospace" font-weight="bold" fill="#713f12">private-a 10.0.1.0/24</text>
+<text x="46" y="236" font-size="9.5" fill="#713f12">+1 control-plane ENI</text>
+<rect x="246" y="202" width="200" height="52" rx="4" fill="#fef9c3" stroke="#a16207"/>
+<text x="256" y="220" font-size="10" font-family="monospace" font-weight="bold" fill="#713f12">private-b 10.0.2.0/24</text>
+<text x="256" y="236" font-size="9.5" fill="#713f12">+1 control-plane ENI</text>
+<rect x="456" y="202" width="130" height="52" rx="4" fill="#dcfce7" stroke="#15803d"/>
+<text x="464" y="220" font-size="10" font-family="monospace" fill="#14532d">public-a/b</text>
+<text x="464" y="236" font-size="9.5" fill="#14532d">nodes live here (L6)</text>
+<rect x="596" y="202" width="120" height="52" rx="4" fill="#fee2e2" stroke="#b91c1c"/>
+<text x="604" y="220" font-size="10" font-family="monospace" fill="#7f1d1d">db-a/b</text>
+<text x="604" y="236" font-size="9.5" fill="#7f1d1d">postgres (later)</text>
+<text x="728" y="212" font-size="9.5" fill="#334155">🛑 NAT gateway: OFF</text>
+<text x="728" y="226" font-size="9.5" fill="#334155">(cost switch=false —</text>
+<text x="728" y="240" font-size="9.5" fill="#334155">L6 must solve egress)</text>
+<rect x="24" y="206" width="0" height="0"/>
+<line x1="60" y1="290" x2="316" y2="120" stroke="#0f766e" stroke-width="1.5" marker-end="url(#b)"/>
+<rect x="24" y="284" width="150" height="24" rx="4" fill="#ccfbf1" stroke="#0f766e"/>
+<text x="34" y="300" font-size="10.5" font-weight="bold" fill="#134e4a">💻 your laptop · kubectl</text>
+<line x1="560" y1="164" x2="560" y2="176" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2"/>
+<rect x="20" y="262" width="452" height="20" fill="none"/>
+<text x="330" y="270" font-size="10" fill="#0f766e" font-family="monospace">https://…eks.us-east-1.amazonaws.com :443 — public endpoint, auth = IAM (the hat!)</text>
+<rect x="600" y="286" width="356" height="22" rx="4" fill="#fef3c7" stroke="#b45309"/>
+<text x="612" y="301" font-size="10.5" font-weight="bold" fill="#92400e">⚠️ nodes NOT included — a brain with no hands. L6.</text>
+<text x="24" y="308" font-size="10" font-weight="bold" fill="#b91c1c">📍 YOU ARE HERE — 1 resource to add · plan: "1 to add, 0 to destroy"</text>
+</svg>

@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 840" font-family="ui-sans-serif,'Segoe UI',system-ui,Arial,sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2f3844"/></marker>
+    <marker id="arB" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+    <marker id="arG" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2d8a3e"/></marker>
+    <marker id="arO" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e47911"/></marker>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#232f3d"/><stop offset="1" stop-color="#37475a"/></linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.5" flood-color="#232f3d" flood-opacity="0.16"/></filter>
+  </defs>
+  <rect width="1240" height="840" fill="#f7f9fb"/>
+  <rect width="1240" height="64" fill="url(#hdr)"/>
+  <rect y="64" width="1240" height="3" fill="#ff9900"/>
+  <text x="28" y="30" fill="#ff9900" font-size="19" font-weight="700">📘 LESSON 2 — The network map · routes, IPs, IN/OUT — one glance</text>
+  <text x="28" y="50" fill="#d9dee5" font-size="11.5">solid = LIVE now (real IDs from terraform state) · dashed orange = NAT demo (OFF · rebuildable via enable_nat)</text>
+  <text x="1212" y="38" fill="#ff9900" font-size="12.5" font-weight="700" text-anchor="end">us-east-1</text>
+  <text x="1212" y="54" fill="#3d4a5a" font-size="10.5" text-anchor="end">N. Virginia</text>
+
+  <!-- INTERNET -->
+  <circle cx="620" cy="98" r="22" fill="#f0f6ff" stroke="#2f3844" stroke-width="2"/>
+  <ellipse cx="620" cy="98" rx="9.5" ry="22" fill="none" stroke="#2f3844" stroke-width="1"/>
+  <line x1="598" y1="98" x2="642" y2="98" stroke="#2f3844" stroke-width="1"/>
+  <line x1="602" y1="84" x2="638" y2="84" stroke="#2f3844" stroke-width="0.9"/>
+  <line x1="602" y1="112" x2="638" y2="112" stroke="#2f3844" stroke-width="0.9"/>
+  <text x="660" y="94" font-size="12" font-weight="700" fill="#232f3d">🌐 INTERNET · 0.0.0.0/0</text>
+  <text x="660" y="110" font-size="10" fill="#5a6675">"everything not in this VPC"</text>
+
+  <!-- IGW -->
+  <rect x="470" y="146" width="300" height="46" rx="23" fill="#fff" stroke="#232f3d" stroke-width="2.2" filter="url(#sh)"/>
+  <text x="620" y="166" text-anchor="middle" font-size="12.5" font-weight="700" fill="#232f3d">🚪 Internet Gateway · igw-06f6fc0e…</text>
+  <text x="620" y="183" text-anchor="middle" font-size="10" fill="#2f3844">the VPC's ONE door · free · built L1 · wired by public-rt TODAY</text>
+  <line x1="620" y1="122" x2="620" y2="144" stroke="#2f3844" stroke-width="1.8" marker-end="url(#ar)"/>
+
+  <!-- VPC -->
+  <rect x="24" y="214" width="1192" height="430" rx="12" fill="#fdf8f1" stroke="#e47911" stroke-width="2.2"/>
+  <rect x="44" y="200" width="430" height="28" rx="8" fill="#e47911" filter="url(#sh)"/>
+  <text x="58" y="219" font-size="13" font-weight="700" fill="#fff">🏠 VPC 10.0.0.0/16 · vpc-0e5ad9d3f150d70c8 · LIVE</text>
+
+  <!-- ① ingress arrow -->
+  <line x1="620" y1="194" x2="620" y2="244" stroke="#2563eb" stroke-width="2.6" marker-end="url(#arB)"/>
+  <text x="630" y="238" font-size="11" font-weight="700" fill="#2563eb">① ingress ↓</text>
+
+  <!-- ROUTE TABLES column -->
+  <text x="46" y="244" font-size="11.5" font-weight="700" fill="#3d4a5a">ROUTE TABLES — the signposts (subnet BORROWS one)</text>
+
+  <rect x="46" y="252" width="370" height="130" rx="10" fill="#f2faf4" stroke="#2d8a3e" stroke-width="2" filter="url(#sh)"/>
+  <text x="62" y="272" font-size="12" font-weight="700" fill="#1e7e34">aws_course_public_rt · rtb-0cc6642d… · LIVE</text>
+  <rect x="62" y="280" width="338" height="26" rx="6" fill="#fff" stroke="#bcd9c3" stroke-width="1.2"/>
+  <text x="231" y="297" text-anchor="middle" font-size="11" fill="#5a6675" font-family="ui-monospace,Consolas,monospace">10.0.0.0/16  →  local</text>
+  <rect x="62" y="312" width="338" height="26" rx="6" fill="#fff" stroke="#2d8a3e" stroke-width="1.8"/>
+  <text x="231" y="329" text-anchor="middle" font-size="11" font-weight="700" fill="#1e7e34" font-family="ui-monospace,Consolas,monospace">0.0.0.0/0  →  igw-06f6fc0e…</text>
+  <text x="62" y="356" font-size="10" fill="#2f3844">★ THE line that makes a subnet "public"</text>
+  <text x="62" y="372" font-size="10.5" font-weight="600" fill="#1e7e34">governs: public-1 · public-2</text>
+
+  <rect x="46" y="396" width="370" height="130" rx="10" fill="#eef4fc" stroke="#2563eb" stroke-width="2" filter="url(#sh)"/>
+  <text x="62" y="416" font-size="12" font-weight="700" fill="#1d4ed8">aws_course_private_rt · rtb-01b5f5a6… · LIVE</text>
+  <rect x="62" y="424" width="338" height="26" rx="6" fill="#fff" stroke="#b9cdf0" stroke-width="1.2"/>
+  <text x="231" y="441" text-anchor="middle" font-size="11" fill="#5a6675" font-family="ui-monospace,Consolas,monospace">10.0.0.0/16  →  local</text>
+  <rect x="62" y="456" width="338" height="26" rx="6" fill="#fff" stroke="#b9cdf0" stroke-width="1.2" stroke-dasharray="5 3"/>
+  <text x="231" y="473" text-anchor="middle" font-size="11" fill="#8a94a3" font-family="ui-monospace,Consolas,monospace">0.0.0.0/0  →  nat-025c7501… (demo · OFF)</text>
+  <text x="62" y="500" font-size="10" fill="#2f3844">no internet door by default — private stays private</text>
+  <text x="62" y="516" font-size="10.5" font-weight="600" fill="#1d4ed8">governs: private-1 · private-2</text>
+
+  <rect x="46" y="540" width="370" height="94" rx="10" fill="#f3f4f6" stroke="#9aa1b8" stroke-width="1.6" filter="url(#sh)"/>
+  <text x="62" y="560" font-size="12" font-weight="700" fill="#3d4a5a">main (default) · rtb-0313305407… · UNTOUCHED</text>
+  <rect x="62" y="568" width="338" height="26" rx="6" fill="#fff" stroke="#cfd4dc" stroke-width="1.2"/>
+  <text x="231" y="585" text-anchor="middle" font-size="11" fill="#5a6675" font-family="ui-monospace,Consolas,monospace">10.0.0.0/16  →  local</text>
+  <text x="62" y="618" font-size="10.5" font-weight="600" fill="#3d4a5a">governs: db-1 · db-2 (implicit — never edited)</text>
+
+  <!-- SUBNETS -->
+  <text x="440" y="244" font-size="11.5" font-weight="700" fill="#3d4a5a">SUBNETS — 3 tiers × 2 AZs (LIVE)</text>
+  <text x="1190" y="244" font-size="10" fill="#3d4a5a" text-anchor="end">ALB lands here · L7</text>
+
+  <rect x="440" y="252" width="355" height="76" rx="9" fill="#f2faf4" stroke="#2d8a3e" stroke-width="1.8" filter="url(#sh)"/>
+  <text x="454" y="271" font-size="11.5" font-weight="700" fill="#1e7e34">aws-course-public-1 <tspan fill="#5a6675" font-size="10">· AZ 1a</tspan></text>
+  <text x="454" y="289" font-size="11.5" fill="#232f3d" font-family="ui-monospace,Consolas,monospace">10.0.101.0/24</text>
+  <rect x="454" y="296" width="327" height="22" rx="6" fill="#fff" stroke="#e47911" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="617" y="311" text-anchor="middle" font-size="10" fill="#b45309">🛡️ nat-025c750182fe… demo · destroyed · enable_nat ? 1:0</text>
+
+  <rect x="815" y="252" width="355" height="76" rx="9" fill="#f2faf4" stroke="#2d8a3e" stroke-width="1.8" filter="url(#sh)"/>
+  <text x="829" y="271" font-size="11.5" font-weight="700" fill="#1e7e34">aws-course-public-2 <tspan fill="#5a6675" font-size="10">· AZ 1b</tspan></text>
+  <text x="829" y="289" font-size="11.5" fill="#232f3d" font-family="ui-monospace,Consolas,monospace">10.0.102.0/24</text>
+  <text x="829" y="311" font-size="10" fill="#2f3844">AZ twin — survives a district outage</text>
+
+  <rect x="440" y="356" width="355" height="76" rx="9" fill="#eef4fc" stroke="#2563eb" stroke-width="1.8" filter="url(#sh)"/>
+  <text x="454" y="375" font-size="11.5" font-weight="700" fill="#1d4ed8">aws-course-private-1 <tspan fill="#5a6675" font-size="10">· AZ 1a</tspan></text>
+  <text x="454" y="393" font-size="11.5" fill="#232f3d" font-family="ui-monospace,Consolas,monospace">10.0.1.0/24</text>
+  <text x="454" y="415" font-size="10" fill="#2f3844">nodes + pods land here · L6 · patch via NAT (demo)</text>
+
+  <rect x="815" y="356" width="355" height="76" rx="9" fill="#eef4fc" stroke="#2563eb" stroke-width="1.8" filter="url(#sh)"/>
+  <text x="829" y="375" font-size="11.5" font-weight="700" fill="#1d4ed8">aws-course-private-2 <tspan fill="#5a6675" font-size="10">· AZ 1b</tspan></text>
+  <text x="829" y="393" font-size="11.5" fill="#232f3d" font-family="ui-monospace,Consolas,monospace">10.0.2.0/24</text>
+  <text x="829" y="415" font-size="10" fill="#2f3844">no IGW route — that's the whole point</text>
+
+  <rect x="440" y="460" width="355" height="76" rx="9" fill="#fbeaea" stroke="#dc2626" stroke-width="1.8" filter="url(#sh)"/>
+  <text x="454" y="479" font-size="11.5" font-weight="700" fill="#b91c1c">aws-course-db-1 <tspan fill="#5a6675" font-size="10">· AZ 1a</tspan></text>
+  <text x="454" y="497" font-size="11.5" fill="#232f3d" font-family="ui-monospace,Consolas,monospace">10.0.151.0/24</text>
+  <text x="454" y="519" font-size="10" fill="#2f3844">RDS later · rides main implicitly</text>
+
+  <rect x="815" y="460" width="355" height="76" rx="9" fill="#fbeaea" stroke="#dc2626" stroke-width="1.8" filter="url(#sh)"/>
+  <text x="829" y="479" font-size="11.5" font-weight="700" fill="#b91c1c">aws-course-db-2 <tspan fill="#5a6675" font-size="10">· AZ 1b</tspan></text>
+  <text x="829" y="497" font-size="11.5" fill="#232f3d" font-family="ui-monospace,Consolas,monospace">10.0.152.0/24</text>
+  <text x="829" y="519" font-size="10" font-weight="700" fill="#b91c1c">🚫 no egress route — ever</text>
+
+  <!-- local banner -->
+  <rect x="440" y="560" width="730" height="74" rx="9" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+  <text x="456" y="584" font-size="11.5" font-weight="700" fill="#92400e">🧭 10.0.0.0/16 → local — sits in EVERY route table (chip 1 of all three above)</text>
+  <text x="456" y="603" font-size="10.5" fill="#92400e">automatic · free · un-deletable · intra-VPC = family visits: DB ↔ private nodes ↔ public work TODAY</text>
+  <text x="456" y="621" font-size="10.5" fill="#92400e">"no route" only means no 0.0.0.0/0 — ALLOW/DENY is L3's SG job (routing = street, SG = door lock)</text>
+
+  <!-- association arrows RT → rows -->
+  <line x1="416" y1="317" x2="436" y2="296" stroke="#2d8a3e" stroke-width="1.6" marker-end="url(#arG)"/>
+  <line x1="416" y1="461" x2="436" y2="400" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arB)"/>
+  <line x1="416" y1="587" x2="436" y2="504" stroke="#9aa1b8" stroke-width="1.6" marker-end="url(#ar)"/>
+
+  <!-- ② egress public → IGW -->
+  <polyline points="992,250 992,182 776,174" fill="none" stroke="#2d8a3e" stroke-width="2.4" marker-end="url(#arG)"/>
+  <text x="1000" y="214" font-size="11" font-weight="700" fill="#2d8a3e">② egress-A ↑</text>
+  <text x="1000" y="228" font-size="9.5" fill="#2f3844">public IP · 1:1</text>
+
+  <!-- ③ egress private → NAT → IGW -->
+  <line x1="530" y1="354" x2="530" y2="322" stroke="#e47911" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arO)"/>
+  <polyline points="530,294 530,210 556,196" fill="none" stroke="#e47911" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arO)"/>
+  <text x="486" y="344" font-size="11" font-weight="700" fill="#b45309">③ egress-B ↑</text>
+  <text x="486" y="358" font-size="9.5" fill="#2f3844">out-only window</text>
+
+  <!-- ④ db -->
+  <text x="1190" y="556" font-size="11" font-weight="700" fill="#b91c1c" text-anchor="end">④ db: local only — 🚫 internet</text>
+
+  <!-- notation -->
+  <text x="24" y="668" font-size="10.5" fill="#3d4a5a"><tspan font-weight="700">notation:</tspan> 0.0.0.0/0 = everything-not-in-this-VPC · local = intra-VPC · longest-prefix match wins · routes decide PATH, SGs (L3) decide ALLOW</text>
+
+  <!-- journey cards -->
+  <rect x="24" y="678" width="285" height="148" rx="10" fill="#eef4fc" stroke="#2563eb" stroke-width="1.8" filter="url(#sh)"/>
+  <text x="38" y="700" font-size="12" font-weight="700" fill="#1d4ed8">① INGRESS — visitor IN</text>
+  <text x="38" y="724" font-size="10.5" fill="#232f3d" font-family="ui-monospace,Consolas,monospace">🌐 → IGW → ALB(L7) → pod</text>
+  <text x="38" y="744" font-size="10" fill="#2f3844">visitors only ever touch 🟢 public first;</text>
+  <text x="38" y="760" font-size="10" fill="#2f3844">TLS ends at the ALB; never into 🟡/🔴</text>
+  <text x="38" y="780" font-size="10" fill="#2f3844">today: IGW exists but nothing listens yet</text>
+  <text x="38" y="800" font-size="10" font-weight="600" fill="#1d4ed8">needs public-rt's 0.0.0.0/0 ✓</text>
+
+  <rect x="321" y="678" width="285" height="148" rx="10" fill="#f2faf4" stroke="#2d8a3e" stroke-width="1.8" filter="url(#sh)"/>
+  <text x="335" y="700" font-size="12" font-weight="700" fill="#1e7e34">② EGRESS-A — public OUT</text>
+  <text x="335" y="724" font-size="10.5" fill="#232f3d" font-family="ui-monospace,Consolas,monospace">public-1/2 → IGW → 🌐</text>
+  <text x="335" y="744" font-size="10" fill="#2f3844">rooms with public IPs — reply traffic</text>
+  <text x="335" y="760" font-size="10" fill="#2f3844">comes back stateful through the IGW</text>
+  <text x="335" y="780" font-size="10" fill="#2f3844">this is how the future ALB answers</text>
+  <text x="335" y="800" font-size="10" font-weight="600" fill="#1e7e34">free · 1:1 · always on</text>
+
+  <rect x="618" y="678" width="285" height="148" rx="10" fill="#fdf3e7" stroke="#e47911" stroke-width="1.8" filter="url(#sh)"/>
+  <text x="632" y="700" font-size="12" font-weight="700" fill="#b45309">③ EGRESS-B — private OUT (demo)</text>
+  <text x="632" y="724" font-size="10.5" fill="#232f3d" font-family="ui-monospace,Consolas,monospace">private-1/2 → NAT(public-1) → IGW → 🌐</text>
+  <text x="632" y="744" font-size="10" fill="#2f3844">the one-way window: pods PATCH out,</text>
+  <text x="632" y="760" font-size="10" fill="#2f3844">internet can't walk IN — replies ride the NAT</text>
+  <text x="632" y="780" font-size="10" fill="#2f3844">💰 $0.005/h — never spends a night</text>
+  <text x="632" y="800" font-size="10" font-weight="600" fill="#b45309">OFF now · enable_nat ? 1 : 0</text>
+
+  <rect x="915" y="678" width="285" height="148" rx="10" fill="#fbeaea" stroke="#dc2626" stroke-width="1.8" filter="url(#sh)"/>
+  <text x="929" y="700" font-size="12" font-weight="700" fill="#b91c1c">④ DATABASE — stays home</text>
+  <text x="929" y="724" font-size="10.5" fill="#232f3d" font-family="ui-monospace,Consolas,monospace">db-1/2 → local only</text>
+  <text x="929" y="744" font-size="10" fill="#2f3844">talks to 🟡 nodes + 🟢 tiers via the</text>
+  <text x="929" y="760" font-size="10" fill="#2f3844">local route — DB→pod works TODAY</text>
+  <text x="929" y="780" font-size="10" fill="#2f3844">no 0.0.0.0/0 = no internet, ever</text>
+  <text x="929" y="800" font-size="10" font-weight="600" fill="#b91c1c">🚫 no IGW · no NAT · by design</text>
+
+  <text x="620" y="838" text-anchor="middle" font-size="9.5" fill="#5a6675">L2 built: public-rt + private-rt + 4 associations (LIVE) · NAT demo shown then destroyed (state 17→14) · paths verified via aws ec2 describe-route-tables</text>
+</svg>

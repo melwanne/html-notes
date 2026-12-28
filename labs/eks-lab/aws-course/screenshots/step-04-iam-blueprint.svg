@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 600" font-family="ui-sans-serif,'Segoe UI',system-ui,Arial,sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2f3844"/></marker>
+    <marker id="arW" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff9900"/></marker>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#232f3d"/><stop offset="1" stop-color="#37475a"/></linearGradient>
+  </defs>
+  <rect width="1240" height="600" fill="#f7f9fb"/>
+  <rect width="1240" height="64" fill="url(#hdr)"/>
+  <rect y="64" width="1240" height="3" fill="#ff9900"/>
+  <text x="28" y="30" fill="#ff9900" font-size="19" font-weight="700">📘 LESSON 4 — IAM · identity: WHO are you, and what may you do?</text>
+  <text x="28" y="50" fill="#d9dee5" font-size="11.5">role = a hat a MACHINE wears · trust policy = who may put it on · attached policies = what the hat allows · 0 users created · $0.00</text>
+  <text x="1212" y="44" fill="#ff9900" font-size="12" font-weight="700" text-anchor="end">us-east-1</text>
+
+  <rect x="24" y="92" width="1192" height="60" rx="9" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+  <text x="40" y="116" font-size="11.5" font-weight="700" fill="#92400e">🧠 the third check on every journey — L2 path (street) · L3 permission (lock) · L4 identity (badge check):</text>
+  <text x="40" y="138" font-size="10.5" fill="#92400e">an IAM ROLE is a hat. The trust policy says WHO may wear it. The attached policies say WHAT the wearer may do. Machines wear hats; humans with passwords are IAM USERS — we create zero.</text>
+  <rect x="24" y="170" width="580" height="300" rx="12" fill="#f2faf4" stroke="#2d8a3e" stroke-width="2"/>
+  <text x="40" y="198" font-size="13.5" font-weight="700" fill="#1e7e34">🎩 hat 1 — aws_course_eks_cluster_role</text>
+  <text x="40" y="220" font-size="10.5" fill="#2f3844">worn by: the EKS CONTROL PLANE (wears it in L5)</text>
+
+  <rect x="40" y="234" width="548" height="72" rx="8" fill="#fff" stroke="#bcd9c3" stroke-width="1.4"/>
+  <text x="52" y="256" font-size="10.5" font-weight="700" fill="#1e7e34">trust policy — WHO may put this hat on:</text>
+  <text x="52" y="274" font-size="10" fill="#2f3844">only the service principal eks.amazonaws.com</text>
+  <text x="52" y="292" font-size="9.5" fill="#5a6675">"if you are not EKS itself, you cannot wear this hat — no human, no node"</text>
+
+  <rect x="40" y="314" width="548" height="72" rx="8" fill="#fff" stroke="#bcd9c3" stroke-width="1.4"/>
+  <text x="52" y="336" font-size="10.5" font-weight="700" fill="#1e7e34">attached policy — WHAT the wearer may do:</text>
+  <text x="52" y="354" font-size="10" fill="#2f3844">AmazonEKSClusterPolicy (AWS-managed)</text>
+  <text x="52" y="372" font-size="9.5" fill="#5a6675">lets the control plane describe networks, manage ENIs, talk to AWS on our behalf</text>
+
+  <text x="40" y="412" font-size="10" fill="#2f3844">wearers: 0 today — the hat waits on a rack until L5 creates the</text>
+  <text x="40" y="430" font-size="10" fill="#2f3844">cluster. A role costs nothing while unworn.</text>
+  <text x="40" y="456" font-size="10.5" font-weight="700" fill="#1e7e34">terraform: 1 role + 1 attachment</text>
+  <rect x="636" y="170" width="580" height="300" rx="12" fill="#eef4fc" stroke="#2563eb" stroke-width="2"/>
+  <text x="652" y="198" font-size="13.5" font-weight="700" fill="#1d4ed8">🎩 hat 2 — aws_course_eks_nodes_role</text>
+  <text x="652" y="220" font-size="10.5" fill="#2f3844">worn by: every WORKER NODE instance (wears it in L6)</text>
+
+  <rect x="652" y="234" width="548" height="72" rx="8" fill="#fff" stroke="#b9cdf0" stroke-width="1.4"/>
+  <text x="664" y="256" font-size="10.5" font-weight="700" fill="#1d4ed8">trust policy — WHO may put this hat on:</text>
+  <text x="664" y="274" font-size="10" fill="#2f3844">only the service principal ec2.amazonaws.com</text>
+  <text x="664" y="292" font-size="9.5" fill="#5a6675">"only an EC2 instance may wear this — that's how nodes get their badge at boot"</text>
+
+  <rect x="652" y="314" width="548" height="106" rx="8" fill="#fff" stroke="#b9cdf0" stroke-width="1.4"/>
+  <text x="664" y="336" font-size="10.5" font-weight="700" fill="#1d4ed8">attached policies — WHAT the wearer may do (3, all AWS-managed):</text>
+  <text x="664" y="356" font-size="10" fill="#2f3844">· AmazonEKSWorkerNodePolicy — join the cluster, report to control plane</text>
+  <text x="664" y="374" font-size="10" fill="#2f3844">· AmazonEKS_CNI_Policy — wire pod IPs onto the node's network card</text>
+  <text x="664" y="392" font-size="10" fill="#2f3844">· AmazonEC2ContainerRegistryReadOnly — pull images from ECR (public + ours)</text>
+  <text x="664" y="410" font-size="9.5" fill="#5a6675">read-only on the registry: a stolen node still can't push poisoned images</text>
+
+  <text x="652" y="442" font-size="10" fill="#2f3844">wearers: every node instance — one hat, MANY heads. Nodes are</text>
+  <text x="652" y="460" font-size="10" fill="#2f3844">replaceable cattle; the hat carries the identity so IPs don't have to.</text>
+  <text x="652" y="478" font-size="10.5" font-weight="700" fill="#1d4ed8">terraform: 1 role + 3 attachments</text>
+  <rect x="24" y="486" width="1192" height="88" rx="9" fill="#fdf3e7" stroke="#e47911" stroke-width="1.5"/>
+  <text x="40" y="512" font-size="11.5" font-weight="700" fill="#b45309">🔗 the k8s translation — you already know this shape:</text>
+  <text x="40" y="534" font-size="10.5" fill="#92400e">role = the ServiceAccount idea · trust policy = who may assume it · attached policies = RBAC rules · L5/L6 wire the hats onto real machines exactly like a pod mounts a ServiceAccount</text>
+  <text x="40" y="556" font-size="10.5" fill="#92400e">terraform: 2 roles + 4 attachments = 6 to add · $0.00 — IAM roles are free · no keys, no passwords, no users exist</text>
+</svg>

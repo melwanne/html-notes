@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 640" font-family="ui-sans-serif,'Segoe UI',system-ui,Arial,sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2f3844"/></marker>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#232f3d"/><stop offset="1" stop-color="#37475a"/></linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.5" flood-color="#232f3d" flood-opacity="0.16"/></filter>
+  </defs>
+  <rect width="1240" height="640" fill="#f7f9fb"/>
+  <rect width="1240" height="64" fill="url(#hdr)"/>
+  <rect y="64" width="1240" height="3" fill="#ff9900"/>
+  <text x="28" y="30" fill="#ff9900" font-size="19" font-weight="700">📘 LESSON 3 — Security groups · the locks on the doors</text>
+  <text x="28" y="50" fill="#d9dee5" font-size="11.5">dashed = the stateful reply (rides FREE on an allowed connection) · SG = allow-list attached to the NIC (ENI), never the subnet · all $0.00</text>
+  <text x="1212" y="38" fill="#ff9900" font-size="12.5" font-weight="700" text-anchor="end">us-east-1</text>
+  <text x="1212" y="54" fill="#3d4a5a" font-size="10.5" text-anchor="end">N. Virginia</text>
+
+  <circle cx="80" cy="130" r="20" fill="#f0f6ff" stroke="#2f3844" stroke-width="2"/>
+  <ellipse cx="80" cy="130" rx="8.5" ry="20" fill="none" stroke="#2f3844" stroke-width="0.9"/>
+  <line x1="60" y1="130" x2="100" y2="130" stroke="#2f3844" stroke-width="0.9"/>
+  <text x="112" y="126" font-size="12" font-weight="700" fill="#232f3d">🌐 the world · 0.0.0.0/0</text>
+  <text x="112" y="142" font-size="10" fill="#5a6675">every visitor on the internet</text>
+  <rect x="24" y="180" width="380" height="230" rx="10" fill="#f2faf4" stroke="#2d8a3e" stroke-width="2" filter="url(#sh)"/>
+  <text x="40" y="206" font-size="13" font-weight="700" fill="#1e7e34">🟢 aws_course_alb_sg — the front-door guard</text>
+  <text x="40" y="228" font-size="10" fill="#2f3844">will sit on the ALB's ENIs (Lesson 7)</text>
+  <rect x="40" y="240" width="348" height="40" rx="6" fill="#fff" stroke="#bcd9c3" stroke-width="1.3"/>
+  <text x="52" y="256" font-size="10.5" font-weight="700" fill="#1e7e34">IN  80, 443  ←  0.0.0.0/0</text>
+  <text x="52" y="272" font-size="9.5" fill="#2f3844">the ONLY doors the world may knock on</text>
+  <rect x="40" y="286" width="348" height="40" rx="6" fill="#fff" stroke="#bcd9c3" stroke-width="1.3"/>
+  <text x="52" y="302" font-size="10.5" font-weight="700" fill="#1e7e34">OUT  any  →  nodes SG (by ID, not CIDR)</text>
+  <text x="52" y="318" font-size="9.5" fill="#2f3844">the ALB forwards to pods — wherever they live</text>
+  <text x="40" y="352" font-size="10" fill="#2f3844">no rule for your home IP? then YOU can't reach it —</text>
+  <text x="40" y="368" font-size="10" fill="#2f3844">absence = deny. Allow-lists only, no deny rules exist.</text>
+  <text x="40" y="394" font-size="10.5" font-weight="700" fill="#1e7e34">attached to: ALB ENIs · stateful</text>
+  <rect x="436" y="180" width="380" height="230" rx="10" fill="#eef4fc" stroke="#2563eb" stroke-width="2" filter="url(#sh)"/>
+  <text x="452" y="206" font-size="13" font-weight="700" fill="#1d4ed8">🟡 aws_course_nodes_sg — the pods' bodyguard</text>
+  <text x="452" y="228" font-size="10" fill="#2f3844">will sit on every worker node ENI (Lesson 6)</text>
+  <rect x="452" y="240" width="348" height="40" rx="6" fill="#fff" stroke="#b9cdf0" stroke-width="1.3"/>
+  <text x="464" y="256" font-size="10.5" font-weight="700" fill="#1d4ed8">IN  80  ←  alb_sg.id   (SG → SG reference)</text>
+  <text x="464" y="272" font-size="9.5" fill="#2f3844">app traffic — follows pods whatever IP they get</text>
+  <rect x="452" y="286" width="348" height="40" rx="6" fill="#fff" stroke="#b9cdf0" stroke-width="1.3"/>
+  <text x="464" y="302" font-size="10.5" font-weight="700" fill="#1d4ed8">IN  443, 10250  ←  10.0.0.0/16</text>
+  <text x="464" y="318" font-size="9.5" fill="#2f3844">EKS control plane + kubelet chatter (L5) — family only</text>
+  <rect x="452" y="332" width="348" height="40" rx="6" fill="#fff" stroke="#b9cdf0" stroke-width="1.3"/>
+  <text x="464" y="348" font-size="10.5" font-weight="700" fill="#1d4ed8">OUT  all  →  0.0.0.0/0</text>
+  <text x="464" y="364" font-size="9.5" fill="#2f3844">image pulls + patches — via the (rebuildable) NAT</text>
+  <text x="452" y="394" font-size="10.5" font-weight="700" fill="#1d4ed8">attached to: node ENIs · stateful</text>
+  <rect x="848" y="180" width="368" height="230" rx="10" fill="#fbeaea" stroke="#dc2626" stroke-width="2" filter="url(#sh)"/>
+  <text x="864" y="206" font-size="13" font-weight="700" fill="#b91c1c">🔴 aws_course_db_sg — the vault</text>
+  <text x="864" y="228" font-size="10" fill="#2f3844">will sit on the future RDS ENI</text>
+  <rect x="864" y="240" width="336" height="40" rx="6" fill="#fff" stroke="#efb7b7" stroke-width="1.3"/>
+  <text x="876" y="256" font-size="10.5" font-weight="700" fill="#b91c1c">IN  5432  ←  nodes_sg.id   ONLY</text>
+  <text x="876" y="272" font-size="9.5" fill="#2f3844">one port, one crowd — the family visit</text>
+  <rect x="864" y="286" width="336" height="40" rx="6" fill="#fff" stroke="#efb7b7" stroke-width="1.3"/>
+  <text x="876" y="302" font-size="10.5" font-weight="700" fill="#b91c1c">OUT  (none — the list is empty)</text>
+  <text x="876" y="318" font-size="9.5" fill="#2f3844">replies ride free; the db starts nothing itself</text>
+  <text x="864" y="352" font-size="10" fill="#2f3844">world → db on 5432: routing would deliver it</text>
+  <text x="864" y="368" font-size="10" fill="#2f3844">(the local route exists) — the SG is the NO.</text>
+  <text x="864" y="394" font-size="10.5" font-weight="700" fill="#b91c1c">attached to: db ENI · stateful · zero internet, ever</text>
+
+  <line x1="392" y1="290" x2="430" y2="290" stroke="#2f3844" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="404" y="278" font-size="10" font-weight="700" fill="#2f3844" text-anchor="middle">80</text>
+  <line x1="804" y1="290" x2="842" y2="290" stroke="#2f3844" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="816" y="278" font-size="10" font-weight="700" fill="#2f3844" text-anchor="middle">5432</text>
+  <line x1="110" y1="152" x2="110" y2="176" stroke="#2f3844" stroke-width="1.8" marker-end="url(#ar)"/>
+  <text x="120" y="170" font-size="9.5" fill="#2f3844">knock 443</text>
+  <rect x="24" y="432" width="1192" height="86" rx="9" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+  <text x="40" y="458" font-size="11.5" font-weight="700" fill="#92400e">🧠 the division of labor — Lesson 2 vs Lesson 3:</text>
+  <text x="40" y="478" font-size="10.5" fill="#92400e">route table = the STREET (does a path exist? — subnet-level) · security group = the LOCK (is this connection ALLOWED? — NIC/ENI-level, per instance)</text>
+  <text x="40" y="498" font-size="10.5" fill="#92400e">SGs are ALLOW-lists only (no deny rules exist) and STATEFUL — if IN allows you, the reply rides free with zero OUT rule. World→db dies at the lock, not the street.</text>
+
+  <rect x="24" y="534" width="1192" height="66" rx="9" fill="#fdf3e7" stroke="#e47911" stroke-width="1.4"/>
+  <text x="40" y="558" font-size="11" font-weight="700" fill="#b45309">🔗 SG-references — the podSelector trick:</text>
+  <text x="40" y="578" font-size="10.5" fill="#92400e">alb_sg.out → nodes_sg.id · db_sg.in ← nodes_sg.id — rules follow INSTANCES whatever IP they get, like "traffic from pods wearing label X"</text>
+  <text x="40" y="594" font-size="9.5" fill="#92400e">3 groups · 6 rules total · $0.00/month forever · k8s translation: SG = ENI-level cousin of a NetworkPolicy (the real thing arrives L7)</text>
+</svg>

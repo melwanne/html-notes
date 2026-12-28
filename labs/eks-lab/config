@@ -1,0 +1,4 @@
+[profile tflab]
+region = us-east-1
+[default]
+region = us-east-1

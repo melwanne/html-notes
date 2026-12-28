@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AWS Notes — VPC → EKS, step by step</title>
+<style>
+  @page { size: A4; margin: 18mm 15mm; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; color: #1a1a2e; font-size: 11pt; line-height: 1.5; }
+  h1 { color: #e47911; border-bottom: 3px solid #e47911; padding-bottom: 6px; font-size: 20pt; }
+  h2 { color: #e47911; margin-top: 26px; border-left: 5px solid #e47911; padding-left: 10px; }
+  h3 { color: #333; margin-top: 18px; }
+  .part { page-break-before: always; background: #232f3d; color: #fff; padding: 10px 14px; border-radius: 8px; font-size: 15pt; margin-top: 30px; }
+  .hook { background: #fff3cd; border: 1px solid #e0a800; border-radius: 6px; padding: 10px 14px; margin: 12px 0; }
+  .hook::before { content: "🧠 MEMORY HOOK — "; font-weight: bold; }
+  .teacher { background: #fdf1e3; border-left: 4px solid #e47911; padding: 10px 14px; margin: 12px 0; }
+  .teacher::before { content: "👨‍🏫 TEACHER'S NOTE — "; font-weight: bold; }
+  .quiz { background: #e6f4ea; border: 1px dashed #188038; padding: 10px 14px; margin: 12px 0; border-radius: 6px; }
+  .quiz::before { content: "🎯 ACTIVE RECALL — answer in chat before the next lesson unlocks"; display: block; font-weight: bold; color: #188038; margin-bottom: 6px; }
+  .danger { background: #fdecea; border: 1px solid #d93025; border-radius: 6px; padding: 10px 14px; margin: 12px 0; }
+  .danger::before { content: "🚨 COST / SAFETY — "; font-weight: bold; color: #d93025; }
+  code { background: #f1f3f4; padding: 1px 5px; border-radius: 3px; font-family: Consolas, monospace; font-size: 9.5pt; }
+  pre { background: #1e1e2e; color: #d0d0e0; padding: 12px 14px; border-radius: 6px; overflow-x: auto; font-size: 9.5pt; }
+  pre code { background: none; color: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+  th { background: #e47911; color: white; text-align: left; padding: 7px 10px; }
+  td { border: 1px solid #ddd; padding: 6px 10px; vertical-align: top; }
+  tr:nth-child(even) { background: #fafafa; }
+  .meta { color: #555; font-size: 9pt; }
+  .status td:first-child { font-weight: 600; }
+  figure { margin: 14px 0; }
+  figure img { width: 100%; height: auto; border: 1px solid #ddd; border-radius: 8px; }
+</style>
+</head>
+<body>
+
+<h1>🎓 AWS Notes — Lesson 1: VPC + subnets</h1>
+<p class="meta">AWS Foundations → EKS course · build status: <b>✅ LESSON 1 BUILT — live in AWS, verified via CLI (cost: $0.00)</b> ·
+Region <code>us-east-1</code> · Lab <code>labs/eks-lab/aws-course/</code> · Notes = one lesson at a time;
+after each lesson's quiz, the next lesson is appended below this one.</p>
+
+<nav id="toc" style="border:2px solid #ff9900; border-radius:10px; padding:12px 18px; margin:14px 0; background:#fff8ef;">
+<b style="font-size:14px">📑 Table of contents</b> <span class="meta">(click to jump)</span>
+<ul style="margin:6px 0 0; padding-left:18px; line-height:1.75; font-size:13.5px">
+<li><a href="#l1"><b>📘 Lesson 1 — the VPC: your private plot of AWS</b></a> <span class="meta">✅ built</span>
+  <ul style="margin:2px 0">
+    <li><a href="#l1-infra">1️⃣ INFRA — the figure</a> · <a href="#l1-means">2️⃣ WHAT IT MEANS</a> · <a href="#l1-how">3️⃣ HOW WE DO THIS</a></li>
+    <li><a href="#l1-count">🎓 How count.index works</a> · <a href="#l1-result">✅ Build result (real IDs)</a> · <a href="#l1-shots">📸 Screenshots</a> · <a href="#l1-quiz">🎯 Quiz</a></li>
+  </ul></li>
+<li><a href="#l2"><b>🟡 Lesson 2 · Routing — what we're about to build</b></a> <span class="meta">PREVIEW, nothing built</span>
+  <ul style="margin:2px 0">
+    <li><a href="#l2-fig">🗺 Blueprint + 🚦 the three packet journeys</a> · <a href="#l2-map">🧭 network map — one glance</a> · <a href="#l2-simple">🌱 route tables, simply</a> · <a href="#l2-dest-target">🧭 destination vs target</a> · <a href="#l2-console">📸 console reality — the 4 RT screens</a> · <a href="#l2-flow">🚦 without → with (one glance)</a> · <a href="#l2-yaml">🎛 YAML + seating map</a> · <a href="#l2-tf">📜 as-built 3-routing.tf</a> · <a href="#l2-result">✅ build result</a> · <a href="#l2-all-yaml">🎛 ALL YAML cards</a></li>
+    <li><a href="#l3">🟢 Lesson 3 — Security groups (BUILT)</a>: <a href="#l3-beginner">🌱 SG for beginners — one glance</a> · <a href="#l3-arrows">➡️ arrow cheat card</a> · <a href="#l3-infra">1️⃣ blueprint figure + guard table</a> · <a href="#l3-means">2️⃣ allow-list · stateful · ENI</a> · <a href="#l3-how">3️⃣ as-built 4-sg.tf (cycle lesson!)</a> · <a href="#l3-yaml">YAML honest answer</a> · <a href="#l3-quiz-gate">🎯 quiz answered</a> · <a href="#l3-result">✅ build result — 3 SGs + 3 badge-lines</a> · <a href="#l3-console">📸 console reality + why "Destination"?</a></li>
+    <li><a href="#l4">🟢 Lesson 4 — IAM (BUILT · quiz overridden, debt recorded)</a>: <a href="#l4-infra">1️⃣ hats blueprint + table</a> · <a href="#l4-means">2️⃣ role vs user · trust policy · managed policies</a> · <a href="#l4-how">3️⃣ as-built 5-iam.tf</a> · <a href="#l4-deep">📖 deep explanation</a> · <a href="#l4-quiz-gate">🎯 quiz recorded (override)</a> · <a href="#l4-result">✅ build result — 2 hats + 4 clips</a> · <a href="#l4-console">📸 console reality — 5 shots</a> · <a href="#l4-console-read">🧾 line-by-line</a> · <a href="#l4-console-trust">🎩 guest list verbatim</a> · <a href="#l4-console-rack">🧺 the whole rack</a></li>
+  </ul></li>
+<li><a href="#l5"><b>📖 Lesson 5 · EKS cluster — the brain you rent</b></a> <span class="meta">THEORY-ONLY · 💰 gate closed</span>
+  <ul style="margin:2px 0">
+    <li><a href="#l5">📖 Lesson 5 — EKS cluster (THEORY-ONLY · 💰 gate closed, no build)</a>: <a href="#l5-infra">1️⃣ brain blueprint + table</a> · <a href="#l5-means">2️⃣ brain vs hands · why it bills</a> · <a href="#l5-how">3️⃣ reference 6-eks.tf (apply when credits exist)</a> · <a href="#l5-cost">💰 the cost math — $73/mo</a> · <a href="#l5-gate">🚦 💰 gate closed without build</a></li>
+    <li><a href="#l6">📖 Lesson 6 — Nodes (THEORY-ONLY · simulated figures)</a>: <a href="#l6-infra">1️⃣ hands blueprint + table</a> · <a href="#l6-means">2️⃣ kubelet boot story · why public subnets</a> · <a href="#l6-how">3️⃣ reference 7-nodes.tf</a> · <a href="#l6-console">🖥 simulated console</a> · <a href="#l6-cost">💰 cost math — +$32/mo if real</a></li>
+  </ul></li>
+<li><a href="#l7"><b>📖 Lesson 7 · Deploy — the pods</b></a> <span class="meta">THEORY-ONLY · free lab</span>
+  <ul style="margin:2px 0">
+    <li><a href="#l7-infra">4 objects table + flow figure</a> · <a href="#l7-means">YAML block-by-block · nodeSelector honesty note</a> · <a href="#l7-how">kubectl commands (killercoda $0)</a> · 🎓 self-check</li>
+  </ul></li>
+<li><a href="#l8"><b>📖 Lesson 8 · Teardown + zero-residue audit</b></a> <span class="meta">THEORY · nothing to destroy today</span>
+  <ul style="margin:2px 0">
+    <li><a href="#l8-order">destroy order</a> · <a href="#l8-audit">audit checklist — 26 resources, $0.00</a> · <a href="#l8-resume">resume path</a> · 🏁 course wrap</li>
+  </ul></li>
+<li><a href="#ref"><b>📎 Reference — concept map & status board</b></a> <span class="meta">not homework</span></li>
+</ul>
+</nav>
+
+<h2 id="l1">📘 LESSON 1 — the VPC: your private plot of AWS</h2>
+
+<h3 id="l1-infra">1️⃣ INFRA — what we are building</h3>
+<figure>
+<img src="aws-course/screenshots/step-01-vpc-blueprint.svg" alt="Lesson 1 VPC blueprint">
+<figcaption class="meta">Lesson 1 build · dashed = created by <code>terraform apply</code> (8 resources, $0) ·
+ghost grey = where EKS lands in Steps 5–7 · source: <code>aws-course/screenshots/step-01-vpc-blueprint.svg</code></figcaption>
+</figure>
+<h3 id="l1-means">2️⃣ WHAT IT MEANS — the simple explanation</h3>
+
+<p>We are building <b>your own private network in AWS</b> — the land your future EKS cluster
+stands on. Today's build is 8 things, all free:</p>
+
+<table>
+<tr><th>What</th><th>Name</th><th>In one sentence</th></tr>
+<tr><td>1 × VPC</td><td><code>aws-course-vpc</code></td><td>Your private plot of the AWS cloud — the IP range <code>10.0.0.0/16</code> belongs to you alone.</td></tr>
+<tr><td>1 × Internet Gateway</td><td><code>aws-course-igw</code></td><td>The front door between your plot and the internet. Free. Routed in Lesson 2.</td></tr>
+<tr><td>2 × Public subnets</td><td><code>…-public-1/2</code></td><td>Rooms that may face the internet (future load balancers) — one per datacenter.</td></tr>
+<tr><td>2 × Private subnets</td><td><code>…-private-1/2</code></td><td><b>★ Your EKS nodes will live here (Step 6)</b> — hidden from the internet.</td></tr>
+<tr><td>2 × Database subnets</td><td><code>…-db-1/2</code></td><td>The vault — future RDS databases, most locked-down tier.</td></tr>
+</table>
+
+<p><b>Why three tiers?</b> Blast-radius walls: if something in "public" is compromised, private
+and database are separate rooms. <b>Why two of each (AZ-a and AZ-b)?</b> They are two physically
+different datacenters — one loses power, you survive.</p>
+
+<div class="hook">🧠 <b>"Public = route to IGW. Private = no route out. Database = no route out, ever."</b>
+Today we build the rooms; Lesson 2 wires the doors.</div>
+
+<div class="teacher">Mental model for the whole course (your kind lab, made real):
+<b>EKS = your nodes in your VPC · AWS's brain in AWS's house · kubeconfig is the phone line between them.</b>
+The ghost boxes in the figure show exactly where the control plane (Step 5), nodes (Step 6) and
+load balancer (Step 7) will land.</div>
+<h3 id="l1-how">3️⃣ HOW WE DO THIS — commands, terraform, YAML</h3>
+
+<h3>Step 0 — Safety rail ✅ (already done)</h3>
+<table>
+<tr><th>Check</th><th>Result</th></tr>
+<tr><td>Toolchain</td><td>Terraform 1.9.8 · AWS CLI 2.40.1 · Docker + kind (standby)</td></tr>
+<tr><td>Identity</td><td><code>aws sts get-caller-identity</code> → user <code>terraform</code>, region <code>us-east-1</code></td></tr>
+<tr><td>Credentials</td><td>read by the CLI from <code>/home/samsung/.aws/credentials</code> — never in chat, notes, or repo</td></tr>
+<tr><td>Cost guard</td><td><code>enable_nat = false</code> · every resource auto-tagged <code>project=aws-course</code></td></tr>
+</table>
+
+<h3>The commands — in order, with WHY</h3>
+<pre><code>cd labs/eks-lab/aws-course/terraform
+terraform init        # download the AWS "driver" (once per project)
+terraform plan        # DRY RUN: AWS answers "what will you create?" — expect: 8 to add
+terraform apply       # BUILD — creates the 8 real resources (~30s)
+terraform state list  # what AWS now remembers (our inventory)
+aws ec2 describe-vpcs ...  # independent proof from the AWS side</code></pre>
+<div class="hook">🧠 <b><code>plan</code> = the movie trailer, <code>apply</code> = the movie.</b>
+Never skip the trailer. The plan we already ran says <b>8 add / 0 change / 0 destroy</b> — nothing
+existing in the account gets touched.</div>
+
+<h3>🗺 The deployment map — every file, one picture</h3>
+<p>Before any code: <b>what gets deployed, and which lesson deploys it.</b> Files already built
+are ✅, files waiting for later lessons are ⏳. Keep this map in your head — it's the whole course
+as a directory tree:</p>
+<pre><code>labs/eks-lab/aws-course/
+├── terraform/                        ← INFRASTRUCTURE (Terraform = the builder)
+│   ├── 0-provider.tf   ✅ L1         engine settings + auto-tag every resource
+│   ├── 1-variables.tf  ✅ L1         the knob panel (region, CIDRs, AZs, enable_nat)
+│   ├── 2-vpc.tf        ✅ L1         VPC + IGW + 6 subnets (LIVE in AWS now)
+│   ├── 9-outputs.tf    ✅ L1         the receipt: vpc_id, igw_id, subnet IDs
+│   ├── 3-routing.tf    ✅ L2         route tables + NAT (💰 demo → destroyed same day)
+│   ├── 4-sg.tf         ⏳ L3         security groups — the podSelectors of AWS
+│   ├── 5-iam.tf        ⏳ L4         IAM roles/trust — who may wear which costume
+│   ├── 6-eks.tf        ⏳ L5         the EKS cluster (💰 approval gate)
+│   ├── 7-nodes.tf      ⏳ L6         node groups — EC2 machines labeled tier=private
+│   ├── terraform.tfstate             AWS's memory of what we built (16 KB)
+│   └── tfplan                        the "trailer" we reviewed before apply
+└── screenshots/                      ← the picture book
+    ├── step-01-vpc-blueprint.svg  ✅  dashed = planned
+    └── step-01-vpc-built.svg      ✅  solid = live, real IDs
+
+labs/eks-lab/k8s/
+└── app.yaml            ⏳ L7         nginx Deployment + ConfigMap + nodeSelector:tier=private
+                                      (the YAML already previewed above — same app as your kind lab)</code></pre>
+<div class="hook">🧠 <b>Two tools, two halves:</b> Terraform builds the <i>stage</i>
+(network, machines, permissions), YAML runs the <i>play</i> (containers). Numbered
+<code>.tf</code> files = lesson order; Terraform doesn't care about filenames — <i>we</i> do.</div>
+
+<h3>The terraform files (4 files = the whole build)</h3>
+
+<p><b>0-provider.tf</b> — engine settings + auto-tagging:</p>
+<pre><code>terraform {
+  required_version = "&gt;= 1.7"
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "&gt;= 5.40"
+    }
+  }
+}
+
+provider "aws" {
+  region = var.aws_region
+  default_tags {                      # COST/SAFETY RAIL: tag everything automatically
+    tags = {
+      project = var.project
+      owner   = "mk-training"
+      course  = "aws-foundations-eks"
+    }
+  }
+}</code></pre>
+<p><b>2-vpc.tf</b> — the build itself (VPC + IGW + the three <code>count</code> blocks):</p>
+<pre><code>locals {
+  name = var.project
+}
+
+resource "aws_vpc" "this" {            # the private plot — DNS on (EKS requires it)
+  cidr_block           = var.vpc_cidr
+  enable_dns_support   = true
+  enable_dns_hostnames = true
+  tags = { Name = "${local.name}-vpc" }
+}
+
+resource "aws_internet_gateway" "this" {   # the front door (free)
+  vpc_id = aws_vpc.this.id
+  tags = { Name = "${local.name}-igw" }
+}
+
+# one block, six twins — subnet[i] pinned to azs[i] (count.index = the zip code)
+resource "aws_subnet" "public" {
+  count             = length(var.public_subnets)
+  vpc_id            = aws_vpc.this.id
+  cidr_block        = var.public_subnets[count.index]
+  availability_zone = var.azs[count.index]
+  tags = { Name = "${local.name}-public-${count.index + 1}", tier = "public" }
+}
+
+resource "aws_subnet" "private" {
+  count             = length(var.private_subnets)
+  vpc_id            = aws_vpc.this.id
+  cidr_block        = var.private_subnets[count.index]
+  availability_zone = var.azs[count.index]
+  tags = { Name = "${local.name}-private-${count.index + 1}", tier = "private" }
+}
+
+resource "aws_subnet" "database" {
+  count             = length(var.database_subnets)
+  vpc_id            = aws_vpc.this.id
+  cidr_block        = var.database_subnets[count.index]
+  availability_zone = var.azs[count.index]
+  tags = { Name = "${local.name}-db-${count.index + 1}", tier = "database" }
+}</code></pre>
+
+<h4 id="l1-count">🎓 How <code>count.index</code> works — the 3-minute tutorial</h4>
+<p><b>The problem it solves:</b> you need 6 subnets. Copy-pasting 6 nearly-identical resource
+blocks is how humans make mistakes. <code>count</code> tells Terraform: <i>"stamp out N copies of
+this block"</i> — and <code>count.index</code> is each copy asking <i>"which number am I?"</i></p>
+<p><b>Rule 1 — copies are numbered from 0.</b> <code>count = length(var.public_subnets)</code> is 2,
+so Terraform creates <code>aws_subnet.public[0]</code> and <code>aws_subnet.public[1]</code>.
+Inside copy <code>[0]</code>, <code>count.index</code> = 0; inside copy <code>[1]</code>, it's 1.</p>
+<p><b>Rule 2 — one index, two lists, one zip code.</b> The magic line is that the <i>same</i>
+index reads from <i>two</i> lists in parallel — the CIDR list and the AZ list — so position i
+always pairs together:</p>
+<table>
+<tr><th>copy</th><th><code>count.index</code></th><th><code>var.public_subnets[count.index]</code> → cidr_block</th><th><code>var.azs[count.index]</code> → availability_zone</th><th><code>count.index + 1</code> → Name tag</th></tr>
+<tr><td><code>public[0]</code></td><td>0</td><td>10.0.101.0/24</td><td>us-east-1a</td><td>"aws-course-public-<b>1</b>"</td></tr>
+<tr><td><code>public[1]</code></td><td>1</td><td>10.0.102.0/24</td><td>us-east-1b</td><td>"aws-course-public-<b>2</b>"</td></tr>
+</table>
+<p>Read any row across: <i>first CIDR ↔ first AZ ↔ human-friendly "1"</i>. That's the whole pin —
+<strong>position in the list is the zip code.</strong> Add a third CIDR and a third AZ to the
+variables, and copy <code>[2]</code> exists automatically. No new code. 🧠 <b>It's a StatefulSet
+ordinal:</b> <code>web-0</code>, <code>web-1</code> — same idea, Terraform edition. (And the
+<code>+ 1</code>? Indexes are for machines, starting at 0. Names are for humans, starting at 1.)</p>
+<div class="teacher"><b>Expert footnote for later:</b> index-listing has one known sharp edge —
+remove the <i>first</i> element of the list and every copy shifts down one, so Terraform
+<i>replaces</i> all of them. The fix is <code>for_each</code> (keyed by name, not position) —
+you'll meet it when we build the EKS node groups. For fixed, ordered lists like AZs,
+<code>count</code> is the right tool.</div>
+
+<p><b>Quick check — "so 2 entries in vars → 2 subnets?" Yes, exactly.</b> The list <i>is</i> the knob:</p>
+<ul>
+<li>2 entries in <code>public_subnets</code> → 2 subnets · 3 entries → 3 (copy <code>[2]</code> appears
+automatically) · 0 entries → 0</li>
+<li>That's why Lesson 1 is <b>8 resources with no repeated code</b>: 1 VPC + 1 IGW + three
+<code>count</code> blocks × 2 entries = 8.</li>
+</ul>
+<p>Two follow-ups to answer in your head (answers upside-down below, peek after thinking):</p>
+<ol>
+<li>If <code>azs</code> had only <b>1</b> entry but <code>public_subnets</code> had <b>2</b> — what happens
+to <code>public[1]</code>?</li>
+<li>What resource name does <b>AWS</b> see for <code>public[1]</code>?</li>
+</ol>
+<details><summary>✅ Check yourself (click after answering)</summary>
+<ol>
+<li>Copy <code>[1]</code> tries to read <code>azs[1]</code> → <b>index out of range → terraform errors at
+plan time</b>. That's the zip-code pin failing: the two lists must stay the same length.</li>
+<li>AWS never sees "<code>public[1]</code>" — that's Terraform's private bookkeeping. AWS knows only
+the tag <code>aws-course-public-2</code> and the real <code>subnet-…</code> ID.</li>
+</ol>
+</details>
+
+<p><b>Follow-up — "why <code>+ 1</code> in the Name tag?"</b> Pure cosmetics for humans.
+Indexes start at 0; names start at 1. Without it you'd tag <code>aws-course-db-0, db-1</code>
+and every human reading the console would squint. With it: <code>db-1, db-2</code> — how
+humans count.</p>
+<ul>
+<li><b>Changes nothing technically.</b> The tag is a label only — Terraform tracks the resource
+as <code>aws_subnet.database[1]</code>, AWS as <code>subnet-0f0699f7…</code>.</li>
+<li><b>Two counters, two floors.</b> <code>count.index</code> (0-based) is for <i>list lookups</i>:
+<code>var.database_subnets[count.index]</code> → <code>10.0.151.0/24</code>. The <code>+1</code> is
+for <i>display only</i>, inside the tag string. ⚠️ Put it in the wrong place —
+<code>var.azs[count.index + 1]</code> — and you'd skip us-east-1a and crash on the last copy.</li>
+</ul>
+<div class="hook">🧠 <b>Index for the machine, +1 for the human.</b> Same reason StatefulSet pods
+are <code>web-0, web-1</code> but servers get named <code>web-1, web-2</code>.</div>
+
+<p><b>1-variables.tf</b> — the knob panel (region, CIDRs, AZs, <code>enable_nat=false</code>) and
+<b>9-outputs.tf</b> — the receipt (<code>vpc_id</code>, <code>igw_id</code>, subnet IDs by tier).
+Full text: <code>labs/eks-lab/aws-course/terraform/</code>.</p>
+
+<h4>🎛 The knob panel as YAML — the exact values this build used</h4>
+<pre><code># Same knobs as 1-variables.tf, drawn as YAML so you can read them at a glance.
+# (Terraform reads HCL, not YAML — this is the "human summary" of those knobs.)
+project:        aws-course
+region:         us-east-1                    # N. Virginia — where everything lives
+vpc_cidr:       10.0.0.0/16                  # the plot: 65,536 addresses
+azs:                                          # the two datacenters we build in
+  - us-east-1a
+  - us-east-1b
+public_subnets:                              # 🟢 front yard — door to the IGW
+  - 10.0.101.0/24
+  - 10.0.102.0/24
+private_subnets:                             # 🔵 house — where EKS nodes will live
+  - 10.0.1.0/24
+  - 10.0.2.0/24
+database_subnets:                            # 🔴 safe — no route out
+  - 10.0.151.0/24
+  - 10.0.152.0/24
+enable_nat:     false                        # 💰 cost guard — NAT stays $0 until Lesson 2</code></pre>
+<p class="meta">🧠 Read it like K8s: a ConfigMap of the network. Change a CIDR here, and the
+<code>count</code> blocks in <code>2-vpc.tf</code> fan it out — same one-knob-many-pods idea.</p>
+
+<h3 id="l1-result">✅ Build result — verified from BOTH sides (terraform + AWS CLI)</h3>
+<table>
+<tr><th>Resource</th><th>Real ID</th><th>CIDR / AZ</th></tr>
+<tr><td>VPC <code>aws-course-vpc</code></td><td><code>vpc-0e5ad9d3f150d70c8</code></td><td>10.0.0.0/16 · DNS on</td></tr>
+<tr><td>Internet Gateway</td><td><code>igw-06f6fc0e6a1b55c7e</code></td><td>attached to the VPC</td></tr>
+<tr><td>public-1</td><td><code>subnet-002cffb46d63715f9</code></td><td>10.0.101.0/24 · us-east-1a</td></tr>
+<tr><td>public-2</td><td><code>subnet-0168195da53afd4e6</code></td><td>10.0.102.0/24 · us-east-1b</td></tr>
+<tr><td><b>private-1 ★</b></td><td><code>subnet-06d290ce4ecee8b2e</code></td><td>10.0.1.0/24 · us-east-1a</td></tr>
+<tr><td><b>private-2 ★</b></td><td><code>subnet-08c41bc070b43eea2</code></td><td>10.0.2.0/24 · us-east-1b</td></tr>
+<tr><td>db-1</td><td><code>subnet-0ddef1b6ccd0c4caa</code></td><td>10.0.151.0/24 · us-east-1a</td></tr>
+<tr><td>db-2</td><td><code>subnet-0f0699f7c22573ab3</code></td><td>10.0.152.0/24 · us-east-1b</td></tr>
+</table>
+<pre><code>$ terraform state list          # what AWS now remembers (8 resources)
+aws_vpc.this · aws_internet_gateway.this
+aws_subnet.public[0..1] · aws_subnet.private[0..1] · aws_subnet.database[0..1]
+
+$ terraform plan                # proof nothing drifts: "no changes are needed"
+$ aws ec2 describe-subnets --filters Name=tag:project,Values=aws-course …
+  → 6 subnets, all "available", one per CIDR/AZ pairing ✅</code></pre>
+<div class="teacher">Fun story from your build: the apply you approved ran while an earlier
+aborted attempt had already finished in the background — so this "apply" was a no-op
+(<i>"no changes are needed"</i>). That's Terraform being <b>idempotent</b>: the second run
+compares reality to code and changes nothing. 🧠 <i>apply twice, break nothing — declarative
+means the code describes the end state, not the steps.</i></div>
+
+<h3>The YAML part — honest answer</h3>
+<div class="teacher"><b>Lesson 1 has no YAML</b> — YAML is Kubernetes, and there is no cluster yet.
+The first YAML you'll deploy lands in <b>Step 7</b> (an nginx app on your EKS). Here it is now so
+you can see where we're heading — the same app you deployed in your kind lab:</div>
+<pre><code># labs/eks-lab/k8s/app.yaml — becomes Step 7's deployment on real EKS
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-page
+  namespace: lab
+data:
+  index.html: |
+    &lt;h1&gt;Hello from the private node group&lt;/h1&gt;
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: lab
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      nodeSelector:
+        tier: private          # ← "run in the PRIVATE subnets" (the 🔵 tier)
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet: { path: /, port: 80 }
+          livenessProbe:
+            httpGet: { path: /, port: 80 }
+            initialDelaySeconds: 5</code></pre>
+<div class="hook">🧠 <b><code>nodeSelector: tier=private</code> is the YAML-to-VPC bridge.</b>
+Same label trick as your kind workers — in Step 6 those labels map to real EC2 nodes inside the
+private subnets we build today.</div>
+<h3 id="l1-shots">📸 Screenshots for this lesson</h3>
+<figure>
+<img src="aws-course/screenshots/step-01-vpc-built.svg" alt="Lesson 1 VPC built with real IDs">
+<figcaption class="meta">The build, verified: solid = LIVE · every subnet shows its real <code>subnet-…</code> ID ·
+source: <code>aws-course/screenshots/step-01-vpc-built.svg</code></figcaption>
+</figure>
+<table>
+<tr><th>#</th><th>Figure</th><th>What it shows</th><th>File</th></tr>
+<tr><td>1</td><td>Lesson 1 blueprint (planned)</td><td>dashed = what <code>apply</code> would create · ghost = EKS steps 5–7</td><td><code>aws-course/screenshots/step-01-vpc-blueprint.svg</code></td></tr>
+<tr><td>2</td><td>Lesson 1 built (real IDs) ✅</td><td>solid = live in AWS · real <code>vpc-…</code>/<code>subnet-…</code> IDs on every card</td><td><code>aws-course/screenshots/step-01-vpc-built.svg</code></td></tr>
+<tr><td>3</td><td>Console: VPC list 📸 <i>student-captured</i></td><td>your real console, N. Virginia · <code>aws-course-vpc</code> green/Available</td><td><code>aws-course/screenshots/step-01-console-vpcs.png</code></td></tr>
+<tr><td>4</td><td>Console: Resource map 📸 <i>student-captured</i></td><td>AWS's own topology view: VPC → 6 subnets (grouped by AZ) → route table</td><td><code>aws-course/screenshots/step-01-console-resource-map.png</code></td></tr>
+<tr><td>5</td><td>Console: Subnets list 📸 <i>student-captured</i></td><td>all 6 subnets with real IDs + AZ, every row green/Available</td><td><code>aws-course/screenshots/step-01-console-subnets.png</code></td></tr>
+</table>
+
+<h4>🔍 Reading screenshot 3 — the VPC list</h4>
+<figure>
+<img src="aws-course/screenshots/step-01-console-vpcs.png" alt="Student console capture: Your VPCs list">
+<figcaption class="meta">📸 student-captured · Your VPCs in N. Virginia · <code>aws-course-vpc</code>
+<code>vpc-0e5ad9d3f150d70c8</code> green/Available next to the older <code>terraform-course</code>
+(<code>vpc-0ff5…</code>) — both <code>10.0.0.0/16</code></figcaption>
+</figure>
+<p>The first thing the console teaches you: <b>you are not the only tenant of yourself.</b>
+Two VPCs live in this account — <code>aws-course-vpc</code> (ours, this course) and
+<code>terraform-course</code> (left over from an earlier lab). Notice they <b>both</b> say
+<code>10.0.0.0/16</code>. Two networks with the same CIDR cannot be attached, peered, or
+routed to each other — AWS will refuse. Overlapping CIDR is the #1 classic VPC mistake,
+and here it is in your own account, harmless because the two never need to talk.</p>
+<div class="hook">🧠 <b>Same CIDR = same street address in two cities.</b> Fine while isolated;
+unmergeable the moment you want a road between them.</div>
+
+<h4>🔍 Reading screenshot 4 — the Resource map</h4>
+<figure>
+<img src="aws-course/screenshots/step-01-console-resource-map.png" alt="Student console capture: VPC Resource map">
+<figcaption class="meta">📸 student-captured · <code>vpc-0e5ad9d3f150d70c8</code> Resource map ·
+VPC → Subnets (6, grouped us-east-1a/1b) → Route tables (1) → Network Connections (0)</figcaption>
+</figure>
+<p>This is AWS drawing <i>your</i> architecture for you — the live version of my generated
+figure. Read it left → right: <b>VPC</b> (the plot) → <b>Subnets (6)</b>, auto-grouped by
+availability zone <code>us-east-1a</code> above <code>us-east-1b</code> — exactly the
+two-AZ resilience we built with one <code>count</code> block — → <b>Route tables</b>,
+the door keys. Click any box in the console and its relationships highlight.</p>
+<p><b>Two details worth pausing on</b> (the console is ground truth — it corrected my own notes):</p>
+<ol>
+<li><b>Route tables (1), not 3.</b> Terraform created none yet, so all 6 subnets implicitly
+share the VPC's one <b>main route table</b> (<code>rtb-0313305407b97b199</code>). That single
+table is exactly why nothing private can reach the internet yet — and it's the void
+Lesson 2 fills: we'll create <code>public-rt</code> (→ IGW) and <code>private-rt</code> (→ NAT),
+then <i>associate</i> subnets to them. Watch this box go <b>1 → 3</b> after Lesson 2.</li>
+<li><b>Network Connections (0).</b> Nothing punching through this VPC's borders — no NAT, no
+peering. Your cost guard, visible in the UI. (The IGW exists but only "counts" once a route
+points at it — again, Lesson 2.)</li>
+</ol>
+<div class="hook">🧠 <b>Resource map = building floor plan.</b> It shows rooms and doors that
+<i>exist</i>. Whether anyone holds a key (routes) is the route table's story — next lesson.</div>
+
+<h4>🔍 Reading screenshot 5 — the Subnets list</h4>
+<figure>
+<img src="aws-course/screenshots/step-01-console-subnets.png" alt="Student console capture: Subnets list">
+<figcaption class="meta">📸 student-captured · Subnets (6) · every ID here matches the
+Build-result table above — cross-check one: <code>subnet-06d290ce4ecee8b2e</code> = private-1,
+us-east-1a ★</figcaption>
+</figure>
+<p>The proof-shot: six rows, six <b>green "Available"</b> states, and the <b>VPC column showing
+<code>vpc-0e5ad9d3f150d70c8</code> on every row</b> — that column is how you know nothing was
+accidentally created in the neighbor VPC. IDs here, in <code>terraform state list</code>, and
+in the notes all tell the same story: <b>one truth, three witnesses.</b></p>
+<div class="hook">🧠 <b>Console = reality, terraform state = memory, notes = story.</b> When
+all three agree, you actually understand your infrastructure.</div>
+
+<h3>⏭ What's next (don't study these yet — one lesson at a time)</h3>
+<table class="status">
+<tr><th>Next</th><th>Then</th><th>Later</th></tr>
+<tr><td><b>Lesson 7 · Deploy</b> — the pods <i>(📖 THEORY-ONLY — k8s/app.yaml exists; free lab = killercoda/kind)</i></td><td>📖 Lesson 8 · Teardown + audit <i>(nothing to destroy at $0 — checklist documented)</i></td><td>🏁 Course wrap — resume path documented for when credits arrive</td></tr>
+</table>
+
+<div class="quiz" id="l1-quiz">
+<ol>
+<li>What makes a subnet "public"? (Hint: nothing about the subnet itself — Lesson 2 answers this.)</li>
+<li>Why are there <i>two</i> subnets per tier?</li>
+<li>Your future EKS nodes will run in which tier — and which YAML line forces pods onto them?</li>
+</ol>
+<details style="margin-top:10px">
+<summary style="cursor:pointer;font-weight:bold;color:#188038">✅ Answer key (click after you've answered in chat)</summary>
+<ol style="margin-top:8px">
+<li><b>The route table.</b> A subnet is "public" only because its route table has <code>0.0.0.0/0 → Internet Gateway</code>. Nothing about the subnet itself makes it public — Lesson 2 wires this. (In the lab: <code>aws_route.public_default</code>.)</li>
+<li><b>One subnet = one AZ = one datacenter.</b> Two subnets per tier (in <code>us-east-1a</code> + <code>us-east-1b</code>) means one datacenter can die and every tier keeps running. Terraform does it with one <code>count</code> block, not copy-paste.</li>
+<li><b>The 🔵 private tier.</b> The YAML line is <code>nodeSelector: tier: private</code> — the same label trick as your kind workers. In Step 6, "tier: private" nodes = EC2 instances inside the private subnets we're building.</li>
+</ol>
+</details>
+</div>
+
+<h2 id="l2">🟢 LESSON 2 · Routing — BUILT ✅ (9 added → NAT demo shown → 3 destroyed, back to 14)</h2>
+<figure id="l2-fig">
+<img src="aws-course/screenshots/step-02-routing-blueprint.svg" alt="Lesson 2 routing blueprint: route tables, NAT demo, subnet associations">
+<figcaption class="meta">Planned vs live: solid = LIVE from Lesson 1 · dashed = built today ·
+ghost red = NAT demo (destroyed same session) · source:
+<code>aws-course/screenshots/step-02-routing-blueprint.svg</code></figcaption>
+</figure>
+<p><b>🔍 The bottom band is the part to internalize — three packet journeys:</b></p>
+<ul>
+<li><b>Journey A · visitor in:</b> internet → IGW → public-rt's <code>0.0.0.0/0 → igw</code> route
+matches → delivered to 🟢 public-1. <i>Allowed, because the table has a door.</i></li>
+<li><b>Journey B · pod out:</b> 🔵 pod → private-rt → NAT (rewrites the source to its EIP) → IGW →
+internet. Replies come back to the NAT, which remembers who asked. <i>Pull works; push is
+impossible — there is no route <b>into</b> private at all.</i></li>
+<li><b>Journey C · dropped:</b> stray packet → main-rt → no matching route → <b>✗ DROPPED</b>.
+Isolation by <i>absence</i>, not by firewall — the 🔴 tier has no door to even try.</li>
+</ul>
+<p><b>Today's problem, visible in your own screenshot:</b> the Resource map shows
+<b>Route tables (1)</b> — one implicit <i>main</i> table shared by all 6 subnets, with no routes
+out. Every subnet is currently an isolated room. Lesson 2 gives each tier its door keys.</p>
+
+<figure id="l2-map">
+<img src="aws-course/screenshots/step-02-network-map.svg" alt="One-glance AWS network map: internet, IGW, three route tables with real routes, six subnets with CIDRs, NAT demo ghost, and the four traffic journeys (ingress, public egress, private egress via NAT, database local-only)">
+<figcaption class="meta">The WHOLE network in one glance — 3 route tables with real IDs, 6 subnets with
+CIDRs, the NAT-demo ghost, and the 4 traffic journeys (① in · ② public out · ③ private out · ④ db home) ·
+source: <code>aws-course/screenshots/step-02-network-map.svg</code></figcaption>
+</figure>
+
+<h4 id="l2-simple">🌱 Route tables, explained simply — "your laptop has one too"</h4>
+<p>A route table is just a list of <b>"if destination…, then send to…"</b>. You already own one —
+your laptop's looks like this:</p>
+<pre><code>if destination is 192.168.1.x  → send to the WiFi (local network)
+if destination is anything else → send to the router   ← the &quot;default route&quot;</code></pre>
+<p>Same list, subnet-sized. Every route table has two kinds of lines:</p>
+<ol>
+<li><b><code>local</code> — always there, free, can't be removed:</b>
+<code>if destination is 10.0.0.0/16 (our VPC) → deliver inside the VPC</code>. This is why
+public-1 can already talk to private-1 — both are &quot;local&quot; to the same plot. Traffic
+<i>inside</i> the VPC needs no doors.</li>
+<li><b>the line we add in Lesson 2:</b> <code>0.0.0.0/0 → IGW</code>.
+<code>0.0.0.0/0</code> sounds scary but just means <b>&quot;everything else&quot;</b> — the catch-all,
+the same &quot;anything else → router&quot; line your laptop has. The IGW is the front door, so this
+line says: <i>&quot;anything not inside the VPC? Carry it out the front door.&quot;</i></li>
+</ol>
+<p><b>So a subnet &quot;is&quot; public or private only because of which signpost it uses:</b>
+public-1's table has the everything-else→IGW line → packets can leave, replies can return →
+<b>public</b>. private-1's table has only <code>local</code> → packets have nowhere to go →
+<b>private</b>. The rooms are identical; the signpost by the door is different.</p>
+<div class="hook">🧠 <b>One sentence:</b> a route table tells each subnet where to send packets
+that don't belong to the VPC. Has a &quot;send to IGW&quot; line = public. Doesn't = private.
+That's the whole lesson. (The NAT demo adds a <i>third</i> signpost: &quot;everything else →
+the NAT lobby guard&quot; — parcels <i>out</i>, no visitors <i>in</i>.)</div>
+<details><summary>🎯 Quick check — answer in your head, then click</summary>
+<p><i>&quot;If you gave the 🔴 db subnets' table the <code>0.0.0.0/0 → IGW</code> line, would they
+become public?&quot;</i></p>
+<p><b>Yes — at the routing level, instantly.</b> &quot;Public&quot; isn't a property a subnet owns;
+it's what you call a subnet whose table has a door. The db rows would start accepting traffic
+from anywhere (Lesson 3's 🔒 security groups then decide who gets <i>through</i> the door —
+route table = where doors ARE, security group = who may pass). That's why db stays
+door-less: absence is the strongest lock.</p>
+</details>
+
+<h4 id="l2-dest-target">🧭 Destination vs Target — a route is a sentence with two parts</h4>
+<p>Look at any route in the AWS console and you'll see two columns that are <b>not the same
+thing</b>: <b>Destination</b> = the IP range a packet is <i>going to</i> (the lookup key — always
+a CIDR) · <b>Target</b> = the doorway it's <i>handed to</i> (the next hop — always a network
+object). Our YAML cards write them as <code>dest:</code> / <code>via:</code>. One is the
+<b>question</b>, the other is the <b>answer</b>:</p>
+<table>
+<tr><th>Our real route (from the CLI dump)</th><th>Destination (question)</th><th>Target (answer)</th><th>Says…</th></tr>
+<tr><td><code>10.0.0.0/16 → local</code></td><td><code>10.0.0.0/16</code> — our estate</td><td><code>local</code> <span class="meta">(the VPC's built-in router)</span></td><td>"going to family? → VPC router handles it"</td></tr>
+<tr><td><code>0.0.0.0/0 → igw-06f6fc0e…</code></td><td><code>0.0.0.0/0</code> — everyone else</td><td><code>igw-06f6fc0e…</code></td><td>"going anywhere else? → out the front door"</td></tr>
+<tr><td><code>0.0.0.0/0 → nat-025c7501…</code> <span class="meta">(demo · OFF)</span></td><td><code>0.0.0.0/0</code> — <b>same destination!</b></td><td><code>nat-025c7501…</code></td><td>"going anywhere else? → via the lobby guard, out-only"</td></tr>
+</table>
+<div class="hook">🧠 <b>Same destination, different target — that IS the public/private
+difference.</b> Rows 2 and 3 ask the identical question ("the whole internet?"); what changes is
+which doorway the subnet's table allows: IGW = two-way front door, NAT = out-only window, no
+line = stays home. The packet's address is never rewritten — the table only picks the door.
+Hotel version: <b>destination = the address on the parcel, target = which door the concierge
+carries it through.</b> And note <code>local</code> is a target too — not a device we built,
+but the VPC router itself. Longest-prefix rule: a packet to <code>10.0.1.37</code> matches
+<code>10.0.0.0/16 → local</code> (most specific) <i>before</i> <code>0.0.0.0/0</code> is even
+considered.</div>
+
+<h3 id="l2-console">📸 Console reality — the Route tables screens (start the discussion HERE)</h3>
+<p>You captured the console right after the apply — four shots that prove everything the diagram
+claimed, and surface <b>one surprise</b>. Read them in order:</p>
+
+<figure>
+<img src="aws-course/screenshots/step-02-console-resource-map.png" alt="AWS VPC console Resource map: aws-course-vpc with 6 subnets in 2 AZs, 3 route tables, and the IGW">
+<figcaption class="meta"><b>Shot 1 — the Resource map drew our deployment map for us.</b>
+<code>vpc-0e5ad9d3f150d70c8</code> → 6 subnets (3 tiers × 2 AZs) → 3 route tables →
+<code>aws-course-igw</code>. Identical structure to <a href="#l2-map">🧭 the network map</a> —
+console = reality, notes = story, terraform state = memory. Source:
+<code>aws-course/screenshots/step-02-console-resource-map.png</code></figcaption>
+</figure>
+
+<figure>
+<img src="aws-course/screenshots/step-02-console-public-rt.png" alt="public-rt routes: 0.0.0.0/0 to igw-06f6fc0e6a1b55c7e and 10.0.0.0/16 to local">
+<figcaption class="meta"><b>Shot 2 — public-rt <code>rtb-0cc6642d1eea0a21f</code>, Routes (2).</b>
+The console's <b>Destination / Target</b> columns are exactly the <a href="#l2-dest-target">dest-vs-target
+section</a>: <code>0.0.0.0/0 → igw-06f6fc0e6a1b55c7e</code> (Status Active) plus the automatic
+<code>10.0.0.0/16 → local</code>. Note the <b>Route Origin</b> column: our 0.0.0.0/0 line says
+<code>Create Route</code> (WE added it — terraform wrote it), while local says
+<code>Create Route Table</code> (born with the table, un-deletable). Source:
+<code>aws-course/screenshots/step-02-console-public-rt.png</code></figcaption>
+</figure>
+
+<figure>
+<img src="aws-course/screenshots/step-02-console-private-rt.png" alt="private-rt routes: only 10.0.0.0/16 to local — the NAT demo route is gone">
+<figcaption class="meta"><b>Shot 3 — private-rt <code>rtb-01b5f5a634536b2c7</code>, Routes (1): ONLY
+local.</b> This is the teardown proof: during the demo this table had a second line
+(<code>0.0.0.0/0 → nat-025c7501…</code>); now it's gone — console confirms the destroy actually
+happened, not just that terraform forgot about it. Source:
+<code>aws-course/screenshots/step-02-console-private-rt.png</code></figcaption>
+</figure>
+
+<figure>
+<img src="aws-course/screenshots/step-02-console-terraform-course-leftover.png" alt="Route tables list showing a fourth table rtb-0da41a4b4949ef6ad belonging to the terraform-course VPC">
+<figcaption class="meta"><b>Shot 4 — the surprise: a FOURTH route table.</b>
+<code>rtb-0da41a4b4949ef6ad</code>, Main = <b>Yes</b>… but look at its VPC column:
+<code>vpc-0ff5c1acedfa8a72c · terraform-course</code> — a <b>different VPC</b>, left over from an
+earlier lab. Source: <code>aws-course/screenshots/step-02-console-terraform-course-leftover.png</code></figcaption>
+</figure>
+
+<div class="teacher"><b>Reading the list like an SRE:</b> the Route tables page shows tables from
+<b>every VPC you own</b> — that's why you see 4 when our VPC has 3. The tell-tale columns:
+<b>Main = Yes</b> marks a VPC's implicit default table (ours is the unnamed
+<code>rtb-0313305407b97b199</code> — no explicit associations, the db tier rides it silently);
+<b>VPC</b> tells you whose table it is; <b>Explicit subnet associ…</b> counts the rooms that
+picked this table on purpose (2 + 2 for ours, none for the mains). A table with a name = a human
+intended it. Unnamed = default or leftover.</div>
+
+<div class="teacher"><b>About that <code>terraform-course</code> VPC:</b> it even has the
+<b>same CIDR, 10.0.0.0/16</b> — and that's fine! Two VPCs are two separate cities: identical
+street addresses, zero interaction, no route between them (VPCs are hard boundaries — talking
+requires peering, a later-lesson concept). This is the live version of the Lesson 1 hook:
+<i>"same CIDR = same street address in two cities — fine while isolated."</i> The leftover costs
+$0 (VPCs and route tables are free) but it's console clutter from an old lab — leave it for now,
+we'll clean it up deliberately in the cost-hygiene lesson so you practice finding
+<i>everything a project owns</i> (our default_tags would make that a 2-minute job).</div>
+
+<div class="hook">🧠 <b>Console vs diagram, reconciled:</b> Resource map = structure (what
+connects to what) · Routes tab = the signpost text (Destination → Target) · Route Origin = who
+wrote the line (terraform's <code>Create Route</code> vs AWS's automatic local) · Main column =
+the default signpost every unclaimed room follows. Four screens, one story — exactly the story
+the notes and state already told.</div>
+
+<figure id="l2-flow">
+<img src="aws-course/screenshots/step-02-without-vs-with.svg" alt="Before vs after: traffic flow without route tables vs with route tables">
+<figcaption class="meta">One glance: ❌ BEFORE — one table, <code>local</code> only, every packet
+DROPPED at the curb (even 🟢 isn't public yet!) · ✅ AFTER — 🟢 in✓out✓ · 🔵 out✓in✗ (NAT) ·
+🔴 out✗in✗ (vault) · source:
+<code>aws-course/screenshots/step-02-without-vs-with.svg</code></figcaption>
+</figure>
+<table>
+<tr><th>Resource (planned)</th><th>What it does</th><th>Tier</th><th>Cost</th></tr>
+<tr><td><code>aws_route_table.public_rt</code></td><td>the door keys for 🟢 public</td><td>public-1, public-2</td><td>$0</td></tr>
+<tr><td><code>aws_route.public_default</code></td><td><b><code>0.0.0.0/0 → igw-06f6…</code></b> — THE route that makes a subnet "public" (quiz Q1, made real)</td><td>public-rt</td><td>$0</td></tr>
+<tr><td><code>aws_route_table_association</code> × 2</td><td>hitches public-1/2 to public-rt (association = which table governs which subnet)</td><td>public</td><td>$0</td></tr>
+<tr><td><code>aws_route_table.private_rt</code> + assoc × 2</td><td>the private table (no IGW route — that's the point)</td><td>private-1, private-2</td><td>$0</td></tr>
+<tr><td><code>aws_nat_gateway.demo</code> ⚠️</td><td><b>DEMO ONLY</b> — shows private subnets reaching the internet without being reachable. Needs an Elastic IP + a route. <b>~$0.045/hr → built, verified, DESTROYED in the same session.</b> It never spends a night.</td><td>private</td><td>cents, then back to $0</td></tr>
+</table>
+<p><b>The session shape:</b> write <code>3-routing.tf</code> → <code>plan</code> (expect ~5 add + NAT's
+2 extra) → 💰 your approval → <code>apply</code> → verify (CLI + Resource map <b>1 → 3 route
+tables</b>) → NAT demo → <code>destroy</code> NAT → re-verify $0. Every tier keeps its 🔴 database
+tier table implicit for now — DB isolation is Lesson 3's security-group story.</p>
+
+<h4 id="l2-yaml">🎛 The routing layer as YAML (human summary) — and where each piece is seated</h4>
+<p>Same deal as Lesson 1's knob panel: Terraform reads HCL, but here's the whole routing layer
+drawn as YAML so you can see it at a glance — <b>with each resource's seat in the infrastructure
+annotated</b>:</p>
+<pre><code># WHERE THINGS SIT:  every routing resource lives INSIDE our VPC (vpc-0e5ad9d3…),
+# but each one is *anchored* to a different place — read the `seated-in:` line on each block.
+
+aws_route_table:
+  name:        aws-course-public-rt        # 🟢 signpost
+  seated-in:   VPC level                   # no subnet — tables float above rooms
+  governs:     [public-1, public-2]
+  routes:
+    - { destination: 10.0.0.0/16,  target: local }              # implicit, free
+    - { destination: 0.0.0.0/0,    target: igw-06f6fc0e… }      # ★ the door (LIVE, was unwired)
+
+aws_route_table:
+  name:        aws-course-private-rt       # 🔵 signpost
+  seated-in:   VPC level
+  governs:     [private-1 ★, private-2 ★]
+  routes:
+    - { destination: 10.0.0.0/16, target: local }
+    - { destination: 0.0.0.0/0,   target: nat-gw-demo }         # ★ added by the demo, destroyed after
+
+aws_route_table_association:               # the HITCH — one per subnet, 4 total
+  - { subnet: subnet-002cffb4…  (public-1),  uses: aws-course-public-rt  }
+  - { subnet: subnet-0168195d…  (public-2),  uses: aws-course-public-rt  }
+  - { subnet: subnet-06d290ce…  (private-1), uses: aws-course-private-rt }
+  - { subnet: subnet-08c41bc0…  (private-2), uses: aws-course-private-rt }
+  # db-1 / db-2: NO association — they keep the implicit main table (local only, door-less)
+
+aws_eip:
+  name:      nat-demo-EIP                  # the NAT's fixed public address
+  seated-in: VPC level                     # an address, not a device
+
+aws_nat_gateway:
+  name:      aws-course-nat-demo           # ⚠️ DEMO ONLY — destroyed same session
+  seated-in: subnet public-1 (10.0.101.0/24, us-east-1a)   # ⚠️ PUBLIC subnet — needs the IGW!
+  uses:      nat-demo-EIP
+  serves:    private-1 ★ and private-2 ★ (they route 0.0.0.0/0 → here)</code></pre>
+<table>
+<tr><th>Resource</th><th>Seated in</th><th>Why THERE</th></tr>
+<tr><td><code>public_rt</code> / <code>private_rt</code></td><td>VPC level (not in any subnet)</td><td>tables are signposts <i>above</i> rooms — associations attach rooms to them</td></tr>
+<tr><td><code>associations × 4</code></td><td>the VPC's subnet↔table wiring</td><td>a room can follow only ONE signpost — the association names it</td></tr>
+<tr><td><code>EIP</code></td><td>VPC level</td><td>a sticky public address, needed so replies can find the NAT</td></tr>
+<tr><td><code>NAT gateway</code></td><td><b>public-1 subnet</b></td><td>the guard must stand where the front door is — it uses the IGW itself</td></tr>
+<tr><td><code>private_nat route</code></td><td>line inside <code>private_rt</code></td><td>this is what makes 🔵 rooms point at the NAT (removed at teardown)</td></tr>
+</table>
+<div class="hook">🧠 <b>Two seating rules:</b> signposts float (VPC level, attached down to rooms
+by associations) · the guard stands in the 🟢 yard (NAT in a public subnet, one AZ only — that's
+why real EKS designs put a NAT per AZ).</div>
+
+<h4 id="l2-tf">📜 <code>3-routing.tf</code> — as built (read it BEFORE it existed — that was the gate)</h4>
+<pre><code># labs/eks-lab/aws-course/terraform/3-routing.tf — BUILT &amp; verified from AWS CLI
+resource &quot;aws_route_table&quot; &quot;public_rt&quot; {
+  vpc_id = aws_vpc.this.id
+  route {
+    cidr_block = &quot;0.0.0.0/0&quot;                 # everything-not-in-the-VPC…
+    gateway_id = aws_internet_gateway.this.id  # …exits via the IGW
+  }
+  tags = { Name = &quot;${local.name}-public-rt&quot; }
+}
+
+# same one-index-two-lists zip code as Lesson 1 — hitches each public subnet to the table
+resource &quot;aws_route_table_association&quot; &quot;public&quot; {
+  count          = length(aws_subnet.public)     # public[0], public[1]
+  route_table_id = aws_route_table.public_rt.id
+  subnet_id      = aws_subnet.public[count.index].id
+}
+
+resource &quot;aws_route_table&quot; &quot;private_rt&quot; {
+  vpc_id = aws_vpc.this.id                       # deliberately NO igw route — that's the point
+  tags   = { Name = &quot;${local.name}-private-rt&quot; }
+}
+resource &quot;aws_route_table_association&quot; &quot;private&quot; {
+  count          = length(aws_subnet.private)
+  route_table_id = aws_route_table.private_rt.id
+  subnet_id      = aws_subnet.private[count.index].id
+}
+
+# ── NAT DEMO — OFF by default; var.enable_nat ? 1 : 0 on all three.
+resource &quot;aws_eip&quot; &quot;nat&quot; {
+  count  = var.enable_nat ? 1 : 0     # 🛑 the cost switch from 1-variables.tf
+  domain = &quot;vpc&quot;
+  tags   = { Name = &quot;${local.name}-nat-demo-eip&quot;, destroy-after = &quot;demo-only&quot; }
+}
+resource &quot;aws_nat_gateway&quot; &quot;demo&quot; {
+  count         = var.enable_nat ? 1 : 0
+  allocation_id = aws_eip.nat[0].id
+  subnet_id     = aws_subnet.public[0].id        # ⚠️ NAT lives in a PUBLIC subnet — it needs the IGW!
+  tags          = { Name = &quot;${local.name}-nat-demo&quot;, destroy-after = &quot;demo-only&quot; }
+}
+resource &quot;aws_route&quot; &quot;private_nat&quot; {
+  count                  = var.enable_nat ? 1 : 0 # no NAT → no window → private stays sealed
+  route_table_id         = aws_route_table.private_rt.id
+  destination_cidr_block = &quot;0.0.0.0/0&quot;
+  nat_gateway_id         = aws_nat_gateway.demo[0].id</code></pre>
+<div class="teacher"><b>Expert note hiding in that code:</b> the NAT gateway sits in
+<code>public[0]</code> — a <b>public</b> subnet. Why? The NAT itself needs the IGW to send traffic
+out. It's the 🟢 tier's lobby guard: private rooms send parcels to the lobby, the lobby walks
+them out the front door — but nobody outside can walk in to the private rooms. Two
+<code>0.0.0.0/0</code> routes, one relay.</div>
+<div class="teacher"><b>The lesson the final <code>plan</code> taught us:</b> after we
+<code>destroy</code>-ed the demo with <code>-target</code>, the code still <i>declared</i> the NAT —
+so the next <code>plan</code> said <b>&quot;3 to add&quot;</b>: it wanted to silently rebuild a paid
+gateway. Fix: gate all three demo resources behind <code>var.enable_nat ? 1 : 0</code> (the
+switch that was already in <code>1-variables.tf</code> all along). Re-plan: <b>&quot;No changes.
+Your infrastructure matches the configuration.&quot;</b> Code, state and reality agree again —
+that's the whole game.</div>
+
+<div class="teacher"><b>🧠 Quiz catch (mk, Lesson 2):</b> &quot;the DB tier has <i>no
+route</i>&quot; — tempting, but false in a useful way. Look at the CLI dump above: <b>every</b>
+route table, including <code>main</code>, carries <code>10.0.0.0/16 → local</code>. That line is
+automatic, free, and un-deletable — it's the VPC's internal mail system. What the DB tier lacks
+is a <code>0.0.0.0/0</code> route: <b>no route to the internet ≠ no route at all</b>. DB → pod on
+a private node works today over <code>local</code>. Whether it's <i>allowed</i> is a different
+layer entirely — that's exactly what Lesson 3's security groups decide: routing builds the
+street, the SG locks the door. Two <code>0.0.0.0/0</code>s for the internet, one <code>local</code>
+for family visits.</div>
+
+<h4>📄 The YAML part — honest answer</h4>
+<div class="teacher"><b>Lesson 2 has no Kubernetes YAML either</b> — routing is pure AWS
+networking, and there's still no cluster. Your YAML (<code>k8s/app.yaml</code>, already previewed
+in Lesson 1) returns in <b>Lesson 7</b>. What Lesson 2 builds is the reason that YAML will work:
+private nodes reach the internet for container images <i>via</i> the NAT demo — pull, not
+pulled.</div>
+<div class="hook">🧠 <b>Route table = the list of doors a room's occupants may use.</b>
+Association = which rooms use which list. No route to IGW = no door to the internet —
+that's why "public" is a <i>route-table</i> property, never a subnet property.</div>
+<p class="meta">📝 Quiz note: the Lesson 1 quiz is folded into this lesson's build (Q1 becomes
+real infrastructure). Answered in chat ✅ → <code>apply</code> done ✅ — the contract held.</p>
+
+<h3 id="l2-result">✅ Lesson 2 build result — verified from BOTH sides (terraform + AWS CLI)</h3>
+<p><code>plan</code> trailer said <b>9 to add, 0 to change, 0 to destroy</b>; <code>apply</code>
+did exactly that. The three NEW doors, with their real AWS IDs (the state's receipts):</p>
+<table>
+<tr><th>Resource</th><th>Real ID (from <code>terraform state</code> / CLI)</th><th>Stays?</th></tr>
+<tr><td><code>aws_route_table.public_rt</code></td><td><code>rtb-0cc6642d1eea0a21f</code> · routes: <code>local</code> + <code>0.0.0.0/0 → igw-06f6fc0e6a1b55c7e</code></td><td>✅ keeps</td></tr>
+<tr><td><code>aws_route_table.private_rt</code></td><td><code>rtb-01b5f5a634536b2c7</code> · routes: <code>local</code> only <span class="meta">(after NAT teardown)</span></td><td>✅ keeps</td></tr>
+<tr><td>4 × <code>aws_route_table_association</code></td><td>public[0], public[1] → public-rt · private[0], private[1] → private-rt</td><td>✅ keeps</td></tr>
+<tr style="background:#fff8ef"><td><code>aws_eip.nat</code> + <code>aws_nat_gateway.demo</code></td><td><code>nat-025c750182fe4e7b1</code> · built in public[0], lived 3 min</td><td>💀 destroyed same session</td></tr>
+<tr style="background:#fff8ef"><td><code>aws_route.private_nat</code></td><td><code>0.0.0.0/0 → nat-025c750182fe4e7b1</code> — the one-line window</td><td>💀 destroyed same session</td></tr>
+</table>
+<div class="hook">🧠 <b>After the dust settled, AWS shows exactly 3 route tables</b> — public-rt
+(local + IGW door), private-rt (local only — NAT route verified <i>gone</i>), and <code>main</code>
+(<code>rtb-0313305407b97b199</code>, local only, untouched). State count: <b>17 during the demo,
+14 after</b>. The demo cost pennies and taught the whole NAT story.</div>
+
+<h3 id="l2-all-yaml">🎛 The YAML files — ALL of them, including the vars</h3>
+<p>You asked to see every YAML human summary in one place. Remember the honesty rule: these are
+<b>YAML-<i>style</i> human summaries of the Terraform</b> — the tf is the truth (📜 below), this is
+the map. Lesson 7's real Kubernetes YAML rides on every one of these values.</p>
+
+<h4>📄 <code>0-provider.tf</code> as YAML — the engine settings</h4>
+<pre><code>terraform:                       # the builder's toolbox spec
+  required_version: &quot;&gt;= 1.7&quot;     # the whole lab breaks below this
+  required_providers:
+    aws: { source: hashicorp/aws, version: &quot;&gt;= 5.40&quot; }
+provider:
+  region: ${aws_region}          # which &quot;city&quot; everything is built in
+  default_tags:                  # 🛡️ THE COST RAIL — every resource auto-stamped:
+    tags:
+      project: ${project}        #   filter by this in the console and you see OUR stuff
+      owner: mk-training         #   findable, killable, never orphaned
+      course: aws-foundations-eks</code></pre>
+<p class="meta">kubectl equivalent: the <code>~/.kube/config</code> cluster block — where you aim
+the tool. The default_tags are your <code>tier</code> labels for the bill.</p>
+
+<h4>📄 <code>1-variables.tf</code> as YAML — the knob panel</h4>
+<pre><code>variables:                       # every value we can turn WITHOUT touching resource code
+  aws_region:    us-east-1                       # one city, keep it simple
+  project:       aws-course                     # → also every resource's name prefix
+  vpc_cidr:      10.0.0.0/16                    # the estate: 65,536 addresses
+  azs:           [us-east-1a, us-east-1b]       # 2 city districts — outage insurance
+  public_subnets:  [10.0.101.0/24, 10.0.102.0/24]   # 🟢 storefronts, 251 rooms each
+  private_subnets: [10.0.1.0/24,   10.0.2.0/24]    # 🟡 back rooms
+  database_subnets:[10.0.151.0/24, 10.0.152.0/24]  # 🔴 vaults (L3 will door-lock these)
+  enable_nat:    false          # 🛑 THE COST SWITCH — stays false; the demo used -target
+                                #   instead: build → show → destroy, $0 per lesson</code></pre>
+<p class="meta">kubectl equivalent: a <code>ConfigMap</code>/<code>values.yaml</code> — config
+separated from code. <code>enable_nat: false</code> is the most important line in the course.</p>
+
+<h4>📄 <code>2-vpc.tf</code> as YAML — the plot + rooms (built in Lesson 1)</h4>
+<pre><code>locals: { name: ${project} }    # one nickname used everywhere
+vpc:
+  cidr_block: ${vpc_cidr}
+  enable_dns_support:   true    # ← EKS REQUIRES these two flags;
+  enable_dns_hostnames: true    #   pods/nodes need names, not just numbers
+internet_gateway: { vpc_id: ${vpc.id} }      # the ONE front door (free)
+subnets:                        # 3 tiers × 2 AZs — count did this with ONE block each:
+  public[count=2]:   { cidr: ${public_subnets[i]},   az: ${azs[i]}, tier: public }
+  private[count=2]:  { cidr: ${private_subnets[i]},  az: ${azs[i]}, tier: private }
+  database[count=2]: { cidr: ${database_subnets[i]}, az: ${azs[i]}, tier: database }
+                                # subnet[i] pinned to azs[i] = the zip-code pairing</code></pre>
+<p class="meta">kubectl equivalent: a <code>Namespace</code> (the VPC) with labeled
+<code>Node</code> pools (the subnets, <code>tier:</code> label doing the same job k8s does).</p>
+
+<h4>📄 <code>3-routing.tf</code> as YAML — today's build: doors + signposts</h4>
+<pre><code>route_table:                     # a signpost; lives at VPC level, subnets BORROW it
+  public_rt:
+    routes:
+      - { dest: 0.0.0.0/0, via: ${igw.id} }    # ← the ONLY thing that makes it &quot;public&quot;
+    associations: [public[0], public[1]]        # which rooms read this signpost
+  private_rt:
+    routes: []                   # deliberately empty — private = NO internet door
+    associations: [private[0], private[1]]
+nat_demo:                        # ⚠️ shown, then DESTROYED — never spent a night
+  count: ${enable_nat ? 1 : 0}   # 🛑 OFF by default — the cost switch
+  eip: { domain: vpc }                          # fixed public address (~$0.005/h)
+  gateway: { subnet: public[0], depends_on: igw }   # guard stands in the 🟢 yard!
+  private_route: { dest: 0.0.0.0/0, via: ${nat.id} }  # the one-line egress window</code></pre>
+<p class="meta">kubectl equivalent: a <code>NetworkPolicy</code> — but aimed <i>outward</i>: it
+doesn't filter who comes in (that's L3's SGs), it decides which doors exist at all. Note the
+asymmetry on purpose: public got a door, private got none (then a one-way window, then not).</p>
+
+<h4>📄 <code>9-outputs.tf</code> as YAML — the receipt printer</h4>
+<pre><code>outputs:                         # terraform prints these after every apply — the receipts
+  vpc_id:             ${vpc.id}              # vpc-0e5ad9d3f150d70c8
+  igw_id:             ${igw.id}              # igw-06f6fc0e6a1b55c7e
+  subnet_ids_by_tier:                       # grouped for the NEXT lesson's wiring:
+    public:   [${aws_subnet.public[*].id}]  #   NAT demo + future ALBs
+    private:  [${aws_subnet.private[*].id}] #   ← L6 node groups land HERE
+    database: [${aws_subnet.database[*].id}]</code></pre>
+<p class="meta">kubectl equivalent: <code>kubectl get -o jsonpath=…</code> — outputs feed
+later lessons the way <code>template</code> vars feed a Helm chart. L6's
+<code>7-nodes.tf</code> will literally reference <code>subnet_ids_by_tier.private</code>.</p>
+
+<div class="hook">🧠 <b>One variable page, one provider page, one plot, one door-key set, one
+receipt.</b> Five files, five YAML cards — and when Lesson 7's real <code>app.yaml</code>
+appears, it will consume exactly these values: pods in <code>tier: private</code> rooms, images
+pulled <i>through</i> the (rebuildable) NAT pattern, DNS names from the two VPC flags.</div>
+
+<h2 id="l3">🟢 LESSON 3 · Security groups — BUILT ✅ (6 added: 3 guards + 3 SG→SG rules, state 14 → 20, $0.00)</h2>
+
+<h3 id="l3-infra">1️⃣ INFRA — what we are building</h3>
+<figure id="l3-fig">
+<img src="aws-course/screenshots/step-03-sg-blueprint.svg" alt="Security group blueprint: world → alb_sg → nodes_sg → db_sg, allow-lists, SG-references, street-vs-lock banner" loading="lazy">
+<figcaption>Three guards, zero dollars. Lesson 2 decided <i>where the streets go</i>; Lesson 3 decides <i>which doors open</i>. <code>4-sg.tf</code> creates only SGs — no instances exist yet to guard; the guards are hired before the staff arrives (they're free).</figcaption>
+</figure>
+
+<table class="status">
+<tr><th>#</th><th>Resource</th><th>Doors (IN)</th><th>Egress (OUT)</th><th>Guards (later)</th><th>Cost</th></tr>
+<tr><td>1</td><td><code>aws_security_group.alb</code> 🟢</td><td>80, 443 ← <code>0.0.0.0/0</code></td><td>all → nodes SG <i>(by ID)</i></td><td>ALB ENIs (L7)</td><td rowspan="3">$0</td></tr>
+<tr><td>2</td><td><code>aws_security_group.nodes</code> 🟡</td><td>80 ← alb SG · 443 + 10250 ← <code>10.0.0.0/16</code></td><td>all → world <i>(image pulls via NAT)</i></td><td>node ENIs (L6)</td></tr>
+<tr><td>3</td><td><code>aws_security_group.db</code> 🔴</td><td>5432 ← nodes SG <i>ONLY</i></td><td><i>none — replies ride free</i></td><td>RDS ENI</td></tr>
+</table>
+
+<h3 id="l3-means">2️⃣ WHAT IT MEANS — the simple explanation</h3>
+<div class="hook" id="l3-beginner">🌱 <b>SG for absolute beginners — the 60-second version.</b>
+Every machine in AWS has a network card (an <b>ENI</b>). A security group is a <b>bouncer</b> assigned
+to that card. Its whole job: look at each packet and decide <b>ALLOW or DROP</b>. It holds one list
+with two sections — <b>inbound</b> ("who may send <i>to me</i>") and <b>outbound</b> ("who <i>I</i> may
+send to") — and anything <b>not on the list is dropped</b>. No deny rules exist: the list <i>is</i>
+the permission, absence is the lock.<br><br>
+<b>Why two column names?</b> The inbound list watches packets <i>arriving</i> → the only thing that
+matters is where it came from → column <b>Source</b>. The outbound list watches packets <i>leaving</i>
+→ the only thing that matters is where it's going → column <b>Destination</b>. Same question,
+opposite ends of the arrow.<br><br>
+<b>Decode the confusing row (shot 2) as one sentence:</b>
+<code>sgr-0ffe24a57fd… · All traffic · All ports · Destination sg-028e…</code> = <i>"this machine
+(the ALB) may send ANY packet — but ONLY to machines wearing the nodes badge."</i><br>
+<b>One journey, three doors:</b> ① visitor→ALB: ALB-inbound reads <b>Source</b> <code>0.0.0.0/0</code> ✓
+② ALB→node: ALB-outbound reads <b>Destination</b> <code>sg-028e…</code> ✓ ③ node-inbound reads
+<b>Source</b> <code>sg-07c8…</code> ✓ (the same pair of rules, each seen from one end — two badges
+meeting). <b>The reply checks nothing</b>: SGs remember who started the conversation —
+<i>stateful</i>. Path (L2) + permission (L3) = the whole trip.</div>
+<figure id="l3-flow">
+<img src="aws-course/screenshots/step-03-sg-flow.svg" alt="Traffic flow through the 3 SGs: journey A visitor→ALB→nodes→internet, journey B nodes→db→reply; 5 labeled checkpoints with ports and source/destination" loading="lazy">
+<figcaption>The 3 SGs as a traffic flow. Journey A: ① world knocks the ALB (IN, 80/443, source <code>0.0.0.0/0</code>) → ② ALB forwards (OUT, destination = nodes badge) → ③ nodes open (IN, source = ALB badge) → ④ nodes dial the world (OUT, <code>0.0.0.0/0</code>, image pulls — road opens at L6 via NAT). Journey B: ⑤ pod → db (IN, 5432, source = nodes badge, ONLY). Dashed arrows are replies — they check nothing. Both ends of ②+③ must agree: two badges meeting.</figcaption>
+</figure>
+<h3 id="l3-arrows">➡️ The 3 SGs — direction, ports, source → destination</h3>
+<table class="status">
+<tr><th>SG</th><th>Dir</th><th>Port</th><th>Source</th><th>Destination</th><th>Meaning</th></tr>
+<tr><td rowspan="2">🟢 <b>alb</b><br><code>sg-07c81652…</code></td><td><b>IN</b></td><td>80, 443</td><td>internet <code>0.0.0.0/0</code></td><td>ALB</td><td>anyone on earth may knock on web ports</td></tr>
+<tr><td><b>OUT</b></td><td>all</td><td>ALB</td><td>nodes badge <code>sg-028e26f…</code></td><td>ALB forwards to any node, whatever its IP</td></tr>
+<tr><td rowspan="3">🟡 <b>nodes</b><br><code>sg-028e26f1…</code></td><td><b>IN</b></td><td>80</td><td>ALB badge <code>sg-07c81652…</code></td><td>nodes</td><td>only ALB-forwarded visitor traffic enters</td></tr>
+<tr><td><b>IN</b></td><td>443, 10250</td><td>VPC family <code>10.0.0.0/16</code></td><td>nodes</td><td>control plane + kubelet chatter (L5), inside family only</td></tr>
+<tr><td><b>OUT</b></td><td>all</td><td>nodes</td><td>internet <code>0.0.0.0/0</code></td><td>image pulls + patches, via the NAT when it exists</td></tr>
+<tr><td>🔴 <b>db</b><br><code>sg-0c03160a…</code></td><td><b>IN</b></td><td>5432</td><td>nodes badge <code>sg-028e26f…</code></td><td>db</td><td>Postgres answers pods — and NOTHING else, ever</td></tr>
+<tr><td><b>OUT</b></td><td>—</td><td>—</td><td>—</td><td>no list at all: replies ride free (stateful); db starts nothing</td></tr>
+</table>
+<p class="meta">Read every row as <code>source → destination :port</code>. The SG the row sits on is the machine being guarded. Badge = "anyone wearing that SG" (crowd, not address). The IGW is never in a row — it's the street (L2), not a rule end.</p>
+<div class="hook">🧠 <b>A security group is an allow-list welded to the network card (ENI) of one thing.</b>
+Three facts, each with its hook:</div>
+<ul>
+<li><b>Allow-lists only.</b> There is no "deny rule" in an SG — the door is closed by default and <i>absence</i> is the lock. Want to block someone? Simply never list them. (NACLs have deny rules — we skip them; EKS barely uses them.)</li>
+<li><b>Stateful.</b> If <code>IN</code> allows a connection, the <i>reply</i> rides free — no <code>OUT</code> rule needed for return packets. That's why the db SG can have an <b>empty egress list</b> and still answer Postgres queries. Route tables are <i>stateless</i>: every packet needs a route, both directions. Street vs lock.</li>
+<li><b>Attached to the ENI, not the subnet.</b> Route tables follow rooms (subnet-level, Lesson 2); SGs follow devices. Move an instance to another room — its SG comes along.</li>
+</ul>
+<div class="hook">🔗 <b>The podSelector trick, AWS edition:</b> rules can name <i>another security group</i> instead of an IP range. <code>db_sg.in ← nodes_sg.id</code> reads exactly like <i>"allow traffic from pods wearing label X"</i> — and follows instances whatever IP they get when they scale. CIDR rules freeze a <i>place</i>; SG rules describe a <i>crowd</i>.</div>
+<h3 id="l3-how">3️⃣ HOW — the as-built <code>4-sg.tf</code> <span style="font-size:0.75em;color:#b45309">(one plan rejection earned on the way: "Cycle: alb, nodes")</span></h3>
+<p class="meta">First draft used inline <code>security_groups = […]</code> rules inside the SG bodies —
+terraform refused with <code>Error: Cycle: aws_security_group.alb, aws_security_group.nodes</code>:
+alb's egress needs nodes' ID <i>while</i> nodes' ingress needs alb's ID. Deadlock. Fix = the
+standalone rule resources AWS ships for exactly this: hire the guards empty, attach the three
+SG→SG rules afterwards. Plan: <b>6 to add</b> — apply clean.</p>
+<pre><code># 4-sg.tf — as-built (3 guards + 3 SG→SG rules, $0.00)
+# WHY standalone rule resources: alb→nodes + nodes→alb INLINE
+# = creation cycle. Guards hired empty, rules attached after.
+
+resource "aws_security_group" "alb" {     # 🟢 front door
+  name        = "aws_course_alb_sg"
+  vpc_id      = aws_vpc.this.id
+  ingress { from_port = 80  to_port = 443 protocol = "tcp"
+            description = "world knocks: HTTP/HTTPS"
+            cidr_blocks = ["0.0.0.0/0"] }
+  # egress moved OUT: standalone rule alb_to_nodes (cycle!)
+  tags = { Name = "aws_course_alb_sg" }
+}
+resource "aws_security_group" "nodes" {   # 🟡 bodyguard
+  name        = "aws_course_nodes_sg"
+  vpc_id      = aws_vpc.this.id
+  ingress { from_port = 443 to_port = 443 protocol = "tcp"
+            description = "EKS control plane (L5)"
+            cidr_blocks = ["10.0.0.0/16"] }
+  ingress { from_port = 10250 to_port = 10250 protocol = "tcp"
+            description = "kubelet (L5/L6)"
+            cidr_blocks = ["10.0.0.0/16"] }
+  egress  { from_port = 0 to_port = 0 protocol = "-1"
+            description = "image pulls via the (rebuildable) NAT"
+            cidr_blocks = ["0.0.0.0/0"] }
+  tags = { Name = "aws_course_nodes_sg" }
+}
+resource "aws_security_group" "db" {      # 🔴 vault
+  name        = "aws_course_db_sg"
+  vpc_id      = aws_vpc.this.id
+  # NO egress block at all → replies ride free, db starts nothing
+  tags = { Name = "aws_course_db_sg" }
+}
+
+# ── the three SG→SG rules (podSelector trick, one resource each) ──
+resource "aws_vpc_security_group_ingress_rule" "nodes_from_alb" {
+  security_group_id            = aws_security_group.nodes.id
+  referenced_security_group_id = aws_security_group.alb.id
+  from_port = 80   to_port = 80   ip_protocol = "tcp"
+}
+resource "aws_vpc_security_group_egress_rule" "alb_to_nodes" {
+  security_group_id            = aws_security_group.alb.id
+  referenced_security_group_id = aws_security_group.nodes.id
+  ip_protocol = "-1"                       # all ports
+}
+resource "aws_vpc_security_group_ingress_rule" "db_from_nodes" {
+  security_group_id            = aws_security_group.db.id
+  referenced_security_group_id = aws_security_group.nodes.id
+  from_port = 5432 to_port = 5432 ip_protocol = "tcp"
+}</code></pre>
+<p class="meta">📋 YAML-style human summary:</p>
+<pre><code>guards:
+  alb:   { tier: public,   in: [80,443 ← WORLD],          out: → nodes_sg }
+  nodes: { tier: private,  in: [80 ← alb_sg, 443+10250 ← FAMILY],
+           out: → WORLD }        # pulls images; NAT rebuilds when needed
+  db:    { tier: database, in: [5432 ← nodes_sg ONLY],    out: [] }  # replies only
+cost: "$0.00 — SGs are free; guards hired before staff arrives"</code></pre>
+
+<h3 id="l3-yaml">The YAML part — honest answer</h3>
+<p>Still no Kubernetes YAML — the real <code>app.yaml</code> lands in Lesson 7. But this lesson
+is where K8s starts showing through: a <b>NetworkPolicy</b> is the pod-level cousin of today's
+SGs, and the SG-references (<code>nodes_sg.id</code>) are the same idea as
+<code>podSelector</code> matchLabels — "traffic from <i>my</i> crowd" instead of "traffic from
+<i>an</i> address". When L7 arrives you'll see the same allow-list thinking in YAML form.</p>
+<h3 id="l3-quiz-gate">🎯 Quiz — answered ✅ (gate overridden at build time, answers recorded as promised)</h3>
+<div class="quiz" id="l3-quiz">
+<ol>
+<li><b>Empty egress + Postgres reply — needs an OUT rule?</b> <b>No.</b> SGs are <i>stateful</i>: the reply to an <i>allowed inbound</i> connection is tracked and let out automatically. Empty egress ≠ dead listener — it means the db can <b>answer</b> anything that knocks correctly, but can never <b>dial out</b> and start a connection of its own. Contrast Lesson 2: route tables are stateless — every packet, both directions, needs its own route.</li>
+<li><b>Why <code>nodes.id</code> instead of the private CIDRs?</b> <b>Crowd, not place.</b> A CIDR rule freezes a list of rooms; L6's nodes constantly get new IPs (scale-up, replacement, recycle). An SG-reference follows the <i>instances</i> wherever they land — no rule edits, no drift, no forgotten CIDR when an AZ adds a subnet. It's the <code>podSelector</code> matchLabels idea: "traffic from my labeled crowd", not "traffic from an address".</li>
+<li><b>Stranger knocks 5432 from the internet — where does it die?</b> <b>At the SG.</b> The path exists: IGW accepts, <code>local</code> delivers into the db subnet — Lesson 2 built that street and would happily carry the packet. But the db SG has no "5432 from world" line, and <i>absence is the lock</i>. <b>Path ≠ permission.</b></li>
+</ol>
+<p class="meta">📝 Teacher note: quiz was skipped at build time (student override), then answered and recorded here after the build — the gate's receipts stay on the books. Lesson 4 quiz will not be overridable: IAM mistakes bill.</p>
+</div>
+
+<h3 id="l3-result">✅ Lesson 3 build result — verified from BOTH sides (terraform + AWS CLI)</h3>
+<div class="hook" id="l3-count">🧩 <b>"Only 3 SGs — why 6 rows here?"</b> Because <b>SG = the box that holds
+the list</b>, and <b>a rule can be its own terraform resource</b>. 6 resources = 3 boxes + 3
+badge-lines. The 3 badge-lines are the rules that point at <i>another SG</i> — writing them
+<i>inside</i> the boxes made terraform choke (<code>Error: Cycle</code>: each box needed the
+other's ID first), so AWS ships them as standalone resources: create the 3 empty boxes, attach
+the lines after. In the console you never see 6 things — you see <b>3 SGs</b>, and these rule
+resources are just <b>rows on their tabs</b> (the <code>sgr-…</code> IDs in your screenshots
+<i>are</i> them). The plain CIDR lines stayed inside the boxes: 🟢 <code>IN 80-443 ← world</code> ·
+🟡 <code>IN 443,10250 ← VPC · OUT all → world</code> · 🔴 nothing. 3 in-box lines + 3 badge-lines
+= 6 rules total.</div>
+<table class="status">
+<tr><th>Terraform resource</th><th>Real ID</th><th>Source (who sends)</th><th>Destination (who receives)</th><th>Ports</th><th>Purpose</th></tr>
+<tr><td><code>aws_security_group.alb</code></td><td><code>sg-07c8165296b846073</code></td><td>🟢 the guard itself</td><td>attaches to ALB ENIs (L7)</td><td>—</td><td>front-door guard: owns the world-facing doors</td></tr>
+<tr><td><code>aws_security_group.nodes</code></td><td><code>sg-028e26f13a03e51a2</code></td><td>🟡 the guard itself</td><td>attaches to node ENIs (L6)</td><td>—</td><td>bodyguard: one SG per pod-carrying device, moves with it</td></tr>
+<tr><td><code>aws_security_group.db</code></td><td><code>sg-0c03160a475b593fe</code></td><td>🔴 the guard itself</td><td>attaches to the RDS ENI (later)</td><td>—</td><td>vault: no egress block at all — replies ride free, db starts nothing</td></tr>
+<tr><td><code>aws_vpc_security_group_ingress_rule.nodes_from_alb</code></td><td>SG-reference rule</td><td>🟢 <code>alb_sg</code> instances</td><td>🟡 <code>nodes_sg</code> instances</td><td>80/tcp</td><td>visitors' app traffic forwarded from ALB to pods — whatever IPs the pods get</td></tr>
+<tr><td><code>aws_vpc_security_group_egress_rule.alb_to_nodes</code></td><td>SG-reference rule</td><td>🟢 <code>alb_sg</code> instances</td><td>🟡 <code>nodes_sg</code> instances</td><td>all</td><td>ALB forwards anywhere into the nodes crowd (the rule that forced the cycle fix)</td></tr>
+<tr><td><code>aws_vpc_security_group_ingress_rule.db_from_nodes</code></td><td>SG-reference rule</td><td>🟡 <code>nodes_sg</code> instances</td><td>🔴 <code>db_sg</code> instance</td><td>5432/tcp</td><td>the family visit: Postgres answers pods, and NOTHING else, ever</td></tr>
+</table>
+<p class="meta">Plus the inline (non-referencing) rules: alb IN 80–443 ← <code>0.0.0.0/0</code> · nodes IN 443, 10250 ← <code>10.0.0.0/16</code> · nodes OUT all → world (image pulls via the rebuildable NAT).</p>
+<p class="meta"><b>How to read the SG-reference rows:</b> "source/destination" is not an IP range — it's
+<i>every ENI wearing that SG</i>, today and forever. Nodes scale, die, respawn: the rule needs no edit.
+That's the podSelector trick paying rent.</p>
+<h3 id="l3-console">📸 Console reality — the SG screens (and the "why the destination?" question)</h3>
+<figure id="l3-console-fig">
+<img src="aws-course/screenshots/step-03-sg-direction.svg" alt="SG rules are one-way arrows: inbound asks Source, outbound asks Destination; the ALB→nodes rule names the nodes SG" loading="lazy">
+<figcaption>The answer to your question: <b>an SG rule is a one-way arrow, not a wall.</b> Inbound rules read the <b>Source</b> column (who may stand at my door?); outbound rules read the <b>Destination</b> column (where may I go?). The ALB's outbound rule doesn't name an IP — it names <i>whoever wears</i> <code>sg-028e26f13a03e51a2</code>. Replies ride free: stateful.</figcaption>
+</figure>
+<p>You captured the console right after the apply — read the four full-page screens in order. Each
+shows the 5-SG account list on top and the rules panel below (the earlier tight crops of shots 1–3
+stay in the picture book too):</p>
+<ul>
+<li><b>Shot 1 — alb_sg inbound (<code>sg-07c8165296b846073</code>):</b> Inbound rules (1/1): <code>sgr-0ff23ca257e264d76</code> · Custom TCP 80–443 · Source <code>0.0.0.0/0</code> · description "world knocks: HTTP/HTTPS". The console's <b>Source</b> column = the door question: <i>who may knock?</i> Anyone — the front door. Also visible: the account has <b>5 SGs</b> — our 3, our VPC's <code>default</code> (<code>sg-04b09f7002719af5f</code> in <code>vpc-0e5ad9d3f150d70c8</code>), and the leftover <code>terraform-course</code> VPC's default (<code>sg-07f49006fe633078</code> in <code>vpc-0ff5c1acedfa8a72c</code> — same leftover from the L2 shots!). And the new <b>Max rules: Disabled</b> column — a per-SG quota switch you can ignore.</li>
+<li><b>Shot 2 — alb_sg outbound:</b> Outbound rules (1): <code>sgr-0ffe24a57fda8992d</code> · All traffic · All ports · <b>Destination = <code>sg-028e26f13a03e51a2/…</code></b> — the column flips because the arrow flips: the ALB is the <i>sender</i> here, and its allowed destination is <b>not an IP range — it's the nodes crowd</b>. Every node that wears that SG, whatever IP it has today or after L6 scales it. This is the podSelector trick in the wild, and it's the exact rule that caused the terraform cycle.</li>
+<li><b>Shot 3 — nodes_sg details (<code>sg-028e26f13a03e51a2</code>):</b> Inbound (3): 443 ← <code>10.0.0.0/16</code> (EKS control plane, L5) · 10250 ← <code>10.0.0.0/16</code> (kubelet) · 80 ← <b><code>sg-07c8165296b846073/…</code></b> — an sg- ID in the Source column: the ALB crowd. 3 in + 1 out, matching the tf file rule-for-rule. The nodes' inbound Source = the ALB SG is the <i>other half</i> of shot 2: two guards recognize each other by badge, not by address.</li>
+</ul>
+<figure id="l3-console-shots">
+<img src="aws-course/screenshots/step-03-console-alb-sg-inbound-full.png" alt="Console: alb_sg inbound rules — 5 SGs listed, alb selected, 1 inbound rule 80-443 from 0.0.0.0/0" loading="lazy">
+<figcaption>Shot 1 — the ALB front door: the 5-SG account list (ours 3 + two VPC defaults) and alb_sg's single inbound rule: 80–443 from <code>0.0.0.0/0</code>.</figcaption>
+<img src="aws-course/screenshots/step-03-console-alb-sg-outbound-full.png" alt="Console: alb_sg outbound rules — sgr-0ffe24a57fda8992d, All traffic, Destination sg-028e26f13a03e51a2" loading="lazy">
+<figcaption>Shot 2 — the "why Destination?" row: alb_sg's single outbound rule, All traffic, Destination = the nodes badge <code>sg-028e26f13a03e51a2</code> — the crowd, never an IP.</figcaption>
+<img src="aws-course/screenshots/step-03-console-nodes-sg-inbound-full.png" alt="Console: nodes_sg inbound rules — 443 and 10250 from 10.0.0.0/16, 80 from sg-07c8165296b846073" loading="lazy">
+<figcaption>Shot 3 — the nodes bodyguard's three doors: 443 + 10250 from the VPC family, and 80 from the ALB badge — the other half of shot 2.</figcaption>
+<img src="aws-course/screenshots/step-03-console-nodes-sg-outbound.png" alt="Console: nodes_sg outbound rules — sgr-0d4d973d530c3958, All traffic, Destination 0.0.0.0/0, image pulls + patches" loading="lazy">
+<figcaption>Shot 4 (NEW — completes the set) — nodes outbound: <code>sgr-0d4d973d530c3958</code>, All traffic, Destination <code>0.0.0.0/0</code> — the image-pull window. Today it leads nowhere (no NAT live, no nodes yet); at L6 the rebuilt NAT gives it a road. Compare with the db SG: nodes may dial out, the db may not — that's the whole public/private difference in one column.</figcaption>
+</figure>
+<div class="hook">🧠 <b>One journey, three checkpoints, three different columns:</b> ① visitor → ALB: ALB's inbound reads <b>Source</b> <code>0.0.0.0/0</code> ✓ ② ALB → node: ALB's outbound reads <b>Destination</b> <code>sg-028e…</code> ✓ ③ node's inbound reads <b>Source</b> <code>sg-07c8…</code> ✓ — and the pod's reply needs zero rules. <b>Path (L2) + permission (L3) = the whole trip.</b> L4 adds the third check: <i>identity</i> (IAM).</div>
+<p class="meta">Verify both sides: <code>terraform state list</code> → 20 resources (14 + 6) ·
+<code>aws ec2 describe-security-groups --filters Name=group-name,Values=aws_course_*</code> → the three IDs above.
+📸 Console captures = your homework (SG inbound/outbound tabs + the sg-references showing real sg- IDs).</p>
+
+<h2 id="l4">🟢 LESSON 4 · IAM — identity: WHO are you, and what may you do? <span style="font-size:0.72em;color:#15803d">(BUILT — quiz overridden, debt recorded)</span></h2>
+
+<h3 id="l4-infra">1️⃣ INFRA — what we are building</h3>
+<figure id="l4-fig">
+<img src="aws-course/screenshots/step-04-iam-blueprint.svg" alt="IAM blueprint: two roles as hats — cluster role trusted by eks.amazonaws.com, nodes role trusted by ec2.amazonaws.com, with AWS-managed policies attached" loading="lazy">
+<figcaption>Two hats, four policy attachments, zero users. L2 = the street, L3 = the lock, L4 = the badge check: <i>who are you and what may you do?</i> The hats wait on a rack — nothing wears them until L5/L6.</figcaption>
+</figure>
+
+<table class="status">
+<tr><th>#</th><th>Resource</th><th>Trust (who may wear)</th><th>Attached policies (what it allows)</th><th>Worn by</th><th>Cost</th></tr>
+<tr><td>1</td><td><code>aws_iam_role.cluster</code></td><td><code>eks.amazonaws.com</code> only</td><td>AmazonEKSClusterPolicy</td><td>control plane (L5)</td><td rowspan="6">$0</td></tr>
+<tr><td>2</td><td><code>aws_iam_role.nodes</code></td><td><code>ec2.amazonaws.com</code> only</td><td>WorkerNode + CNI + ECR read-only</td><td>every node (L6)</td></tr>
+<tr><td>3</td><td><code>…attachment.cluster_policy</code></td><td colspan="3">clip AmazonEKSClusterPolicy onto hat 1</td></tr>
+<tr><td>4</td><td><code>…attachment.nodes_worker</code></td><td colspan="3">clip AmazonEKSWorkerNodePolicy onto hat 2</td></tr>
+<tr><td>5</td><td><code>…attachment.nodes_cni</code></td><td colspan="3">clip AmazonEKS_CNI_Policy onto hat 2</td></tr>
+<tr><td>6</td><td><code>…attachment.nodes_registry</code></td><td colspan="3">clip AmazonEC2ContainerRegistryReadOnly onto hat 2</td></tr>
+</table>
+<h3 id="l4-means">2️⃣ WHAT IT MEANS — the simple explanation</h3>
+<div class="hook">🧠 <b>An IAM role is a hat a machine wears.</b> Three parts, and you know all three shapes already:</div>
+<ul>
+<li><b>The hat (role).</b> A name + a list of permissions. It has <i>no password, no login, no keys</i>. It exists on a rack until someone puts it on. Contrast an <b>IAM user</b>: a login for a human (or a script) with a password or access keys — permanent, stealable, and the #1 thing beginners get breached with. <b>We create zero users.</b></li>
+<li><b>The trust policy (who may put the hat on).</b> A role nobody can wear is useless — the trust policy names the wearers. Ours name <i>services</i>, not people: <code>eks.amazonaws.com</code> may wear hat 1, <code>ec2.amazonaws.com</code> may wear hat 2. A node doesn't log in — it puts on its badge at boot because the trust policy says EC2 may assume the role.</li>
+<li><b>The attached policies (what the hat allows).</b> We attach AWS-<i>managed</i> policies — pre-written, maintained, least-privilege-reviewed by AWS — instead of hand-writing JSON. Less to get wrong. Read the names as sentences: WorkerNodePolicy = "join the cluster", CNI = "wire pod IPs", ECR read-only = "pull images" (and never push — a stolen node can't poison the registry).</li>
+</ul>
+<div class="hook">🔗 <b>The k8s translation:</b> role ≈ ServiceAccount, trust policy ≈ who may assume it, attached policies ≈ RBAC. In L5/L6 the hats get wired onto real machines exactly like a pod mounts a ServiceAccount.</div>
+<div class="hook">⚠️ <b>Why this lesson is a hard gate:</b> IAM mistakes are silent. A wrong SG drops traffic you notice in seconds; a too-wide IAM policy grants access that you find out about in a breach report. L3's override was survivable — IAM is not.</div>
+<h3 id="l4-how">3️⃣ HOW — the as-built <code>5-iam.tf</code> (applied · plan 6 add, 1 change)</h3>
+<pre><code># 5-iam.tf — AS BUILT (two hats, four clips, zero users, $0.00)
+data "aws_iam_policy_document" "eks_trust" {
+  statement {
+    actions = ["sts:AssumeRole"]          # "may put the hat on"
+    principals {
+      type        = "Service"
+      identifiers = ["eks.amazonaws.com"] # only EKS may wear it
+    }
+  }
+}
+data "aws_iam_policy_document" "nodes_trust" {
+  statement {
+    actions   = ["sts:AssumeRole"]
+    principals {
+      type        = "Service"
+      identifiers = ["ec2.amazonaws.com"] # only EC2 may wear it
+    }
+  }
+}
+resource "aws_iam_role" "cluster" {
+  name               = "aws_course_eks_cluster_role"
+  assume_role_policy = data.aws_iam_policy_document.eks_trust.json
+  tags = { Name = "aws_course_eks_cluster_role" }
+}
+resource "aws_iam_role_policy_attachment" "cluster_policy" {
+  role       = aws_iam_role.cluster.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonEKSClusterPolicy"
+}
+resource "aws_iam_role" "nodes" {
+  name               = "aws_course_eks_nodes_role"
+  assume_role_policy = data.aws_iam_policy_document.nodes_trust.json
+  tags = { Name = "aws_course_eks_nodes_role" }
+}
+resource "aws_iam_role_policy_attachment" "nodes_worker" {
+  role       = aws_iam_role.nodes.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy"
+}
+resource "aws_iam_role_policy_attachment" "nodes_cni" {
+  role       = aws_iam_role.nodes.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonEKS_CNI_Policy"
+}
+resource "aws_iam_role_policy_attachment" "nodes_registry" {
+  role       = aws_iam_role.nodes.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"
+}</code></pre>
+<p class="meta">📋 YAML-style human summary:</p>
+<pre><code>hats:
+  cluster: { trusted_for: [eks.amazonaws.com], wears: "control plane (L5)",
+             allows: [AmazonEKSClusterPolicy] }
+  nodes:   { trusted_for: [ec2.amazonaws.com], wears: "every node (L6)",
+             allows: [WorkerNodePolicy, CNI_Policy, ECRReadOnly] }
+users: []   # zero — roles are for machines, and even machines borrow, not own
+cost: "$0.00"</code></pre>
+<h3 id="l4-deep">📖 The deep explanation — read this fully, then answer the quiz in your own words</h3>
+<div class="hook" id="l4-deep-user">👤 <b>Q1 topic — why IAM users with keys are the classic breach.</b>
+An <b>IAM user</b> is a permanent login: a password (console) or an <b>access key pair</b> (access-key
+ID + secret key) for scripts. Two problems. (a) <b>It never expires</b> — a key pasted into a config
+file, a CI variable, or a git repo works forever until someone remembers to rotate it, and leaked-key
+bots find it in minutes. (b) <b>It belongs to a person, not a purpose</b> — permissions accumulate and
+nobody dares trim them. The <b>role-based alternative</b>: nobody stores credentials. You <b>assume
+the role</b> — AWS's STS service (<code>sts:AssumeRole</code>) hands you <i>temporary</i> credentials
+that expire on their own. Your laptop gets them by logging in once (SSO / <code>aws sso login</code>);
+a machine gets them because its trust policy says it may. Nothing long-lived exists to steal: steal
+the laptop, and tomorrow the credentials are gone.</div>
+<div class="hook" id="l4-deep-trust">🎩 <b>Q2 topic — the trust policy is an exact-match guest list.</b>
+The trust policy names <b>principals</b> — the exact identities allowed to put the hat on.
+<code>aws_course_eks_nodes_role</code> trusts exactly one: the <b>service</b>
+<code>ec2.amazonaws.com</code>. Exact match means the EKS control plane (a <i>different</i> service,
+<code>eks.amazonaws.com</code>) is a different principal → not on the list → cannot wear it. A human
+in the console is not on the list either — and unlike a service, a human can't offer the boot-time
+proof of "I am an EC2 instance". The policy doesn't say "anything EC2-ish"; it says that exact
+principal, and AWS verifies the claim. That's how a node "gets its badge at boot": EC2 vouches for
+the instance → STS issues temporary credentials → only then can it act as the role.</div>
+<div class="hook" id="l4-deep-ecr">📦 <b>Q3 topic — read the policy name as a sentence.</b>
+<b>AmazonEC2ContainerRegistryReadOnly</b> = "read-only access to the container registry (ECR)".
+The wearer may <b>pull</b> images — download the container images its pods need. The wearer may
+<b>never push</b> — never upload or overwrite an image. Why one word matters: images are <i>code
+that will run on your machines</i>. If a node could push, anyone who compromised it could upload a
+poisoned image — and every other node would happily pull and run it. Read-only caps the blast
+radius: a stolen node can <i>consume</i> the registry, not <i>poison</i> it. Same lesson as the db
+SG — the db answers but never dials; nodes pull but never push. Least privilege, written into the name.</div>
+<h3 id="l4-quiz-gate">🎯 Quiz — <span style="color:#b45309">RECORDED AS OVERRIDDEN</span> (answers are the teacher's, not the student's)</h3>
+<div class="quiz" id="l4-quiz">
+<p class="meta">⚠️ Gate honesty note: the L4 gate was declared non-overridable — the student requested
+the override anyway at build time and did <b>not</b> answer. Same treatment as L3's override: the build
+proceeded, the debt is recorded here, and the model answers below are the <b>teacher's</b>. If you can't
+restate these three in your own words before Lesson 5, stop and re-read <a href="#l4-deep">📖 the deep explanation</a>.</p>
+<ol>
+<li><b>User vs role.</b> Role-based alternative: the script <i>assumes the role</i> (SSO login once) and
+STS issues temporary, self-expiring credentials — no long-lived key pasted in a config file, so nothing
+permanent exists to steal.</li>
+<li><b>Trust policy = exact-match guest list.</b> The control plane is <code>eks.amazonaws.com</code> —
+a different principal than the listed <code>ec2.amazonaws.com</code> → cannot wear it. A human isn't on
+the list and can't offer the boot-time EC2 proof → cannot assume it. Exact match + verified proof make
+both impossible.</li>
+<li><b>ReadOnly read as a sentence.</b> A node may <b>pull</b> images, never <b>push</b>. Images are code
+that runs on your machines — a pushable node lets one compromised node poison the registry for every
+other node. Read-only caps the blast radius: consume, not poison.</li>
+</ol>
+</div>
+
+<h3 id="l4-result">✅ Build result — verified from both sides</h3>
+<table class="status">
+<tr><th>Resource</th><th>Real ARN / ID</th><th>Trust relationships tab shows</th><th>Permissions tab shows</th></tr>
+<tr><td><code>aws_iam_role.cluster</code></td><td><code>arn:aws:iam::397710209737:role/aws_course_eks_cluster_role</code></td><td><code>eks.amazonaws.com</code> may <code>sts:AssumeRole</code></td><td>AmazonEKSClusterPolicy</td></tr>
+<tr><td><code>aws_iam_role.nodes</code></td><td><code>arn:aws:iam::397710209737:role/aws_course_eks_nodes_role</code></td><td><code>ec2.amazonaws.com</code> may <code>sts:AssumeRole</code></td><td>WorkerNodePolicy · CNI_Policy · ECRReadOnly</td></tr>
+</table>
+<p class="meta">Plan trailer: <b>6 to add, 1 to change, 0 to destroy</b> — the "1 to change" is the nodes SG
+dropping its <i>inline duplicate</i> of nodes←alb :80; the standalone rule <code>nodes_from_alb</code> stays,
+so the effective firewall didn't move (inline + standalone twins collapse to the standalone). Apply:
+<b>6 added, 1 changed, 0 destroyed</b>, $0.00. State: 20 → <b>26</b> resources (+2 data sources).
+Verified: <code>terraform state list</code> ↔ <code>aws iam list-roles</code> ↔
+<code>aws iam list-attached-role-policies</code> — all three agree.</p>
+<h3 id="l4-console">📸 Console reality — the cluster role, three shots</h3>
+<div class="hook">🧾 <b>Three-way check closes:</b> the ARN on screen —
+<code>arn:aws:iam::397710209737:role/aws_course_eks_cluster_role</code> — is the exact string from
+<code>aws iam list-roles</code> and terraform state. Console ↔ CLI ↔ tf all agree.</div>
+<h4 id="l4-console-shots">The captures (6)</h4>
+<figure>
+<img src="aws-course/screenshots/step-04-console-cluster-permissions.png" alt="IAM console: aws_course_eks_cluster_role, Permissions tab, one AWS-managed policy AmazonEKSClusterPolicy" loading="lazy">
+<figcaption><b>Shot 1 — the hat's Permissions tab (tight crop).</b></figcaption>
+</figure>
+<figure>
+<img src="aws-course/screenshots/step-04-console-cluster-role-full.png" alt="Same page full-page with browser chrome and URL" loading="lazy">
+<figcaption><b>Shot 2 — same page, full browser window (URL visible).</b></figcaption>
+</figure>
+<figure>
+<img src="aws-course/screenshots/step-04-console-cluster-policy.png" alt="AmazonEKSClusterPolicy policy detail: 6 services, conditions" loading="lazy">
+<figcaption><b>Shot 3 — inside the policy: what the hat actually allows.</b></figcaption>
+</figure>
+<figure>
+<img src="aws-course/screenshots/step-04-console-cluster-trust.png" alt="Trust relationships tab: 12-line JSON trust policy, Principal Service eks.amazonaws.com" loading="lazy">
+<figcaption><b>Shot 4 — the guest list itself: the trust policy JSON.</b></figcaption>
+</figure>
+<figure>
+<img src="aws-course/screenshots/step-04-console-cluster-trust-full.png" alt="Trust relationships tab full browser window, URL shows section=trust_relationships" loading="lazy">
+<figcaption><b>Shot 4b — same, full window: the URL ends in <code>?section=trust_relationships</code>.</b></figcaption>
+</figure>
+<figure>
+<img src="aws-course/screenshots/step-04-console-roles-list.png" alt="IAM Roles list: 10 roles, our two at top with trusted entities eks and ec2, eight AWS service-linked roles" loading="lazy">
+<figcaption><b>Shot 5 — the whole rack: Roles (10), ours vs AWS's own.</b></figcaption>
+</figure>
+<h4 id="l4-console-read">Reading them, line by line</h4>
+<div class="hook">📅 <b>Shot 1 — every field is a lesson.</b>
+<b>Creation date December 28, 2026, 20:51</b> — that's today: terraform made this minutes ago. IAM
+resources are local to no region (IAM is global — no region picker matters here), which is why the
+URL says us-east-1 but the role exists "everywhere". <b>Last activity: “-”</b> — the hat is on the
+rack. Nobody has worn it once. Nothing wears it until L5 boots the control plane; "Last Accessed"
+staying empty is your proof it's idle. <b>Maximum session duration: 1 hour</b> — when the cluster
+puts this hat on, it must come back for fresh temporary credentials every hour (recall Q1: nothing
+long-lived to steal). <b>Permissions policies (1) · AWS managed · Attached entities 1</b> — that
+"1" is our clip; "up to 20" is headroom. <b>Permissions boundary (not set)</b> — an extra ceiling
+layer we didn't use; fine to ignore in this course. <b>Tags (4)</b> — our terraform tags. <b>Revoke
+sessions</b> tab — the emergency brake: click it and every current wearer loses their badge instantly.</div>
+<div class="hook">🔗 <b>Shot 2 — the browser chrome is the proof.</b> URL
+<code>…iam/home…#/roles/details/aws_course_eks_cluster_role?section=permissions</code> — no account
+switching, the real thing. Note the stale browser tab from L3 still open next to it
+(<i>SecurityGroups | VPC Console</i>): L3 lived in the VPC console, L4 lives in IAM — different
+console page, same account. Sidebar confirms we create <b>zero</b> of what surrounds us: no IAM
+users, no user groups, no identity providers.</div>
+<div class="hook">📦 <b>Shot 3 — read the policy as the hat's job description.</b>
+<b>Type: AWS managed</b> — AWS wrote it, AWS maintains it; <b>Policy versions (10)</b> — it's been
+revised ten times since 2018, and our role always rides the latest version automatically (that's
+why attaching managed beats hand-writing JSON). <b>Allow (6 of 497 services)</b> — the hat may touch
+six services out of nearly five hundred: the allow-list lesson, again. Read the six as sentences:
+<b>ELB / ELB v2</b> = "create load balancers when your Services/Ingresses ask" (that's the L3
+visitor road, born later); <b>EC2</b> = "tag ENIs — but <i>only</i> ENIs tagged
+<code>eks:eni.owner = amazon-vpc-cni</code>" (least privilege as a <b>condition</b>: the fine print
+that says "and only for X"); <b>EC2 Auto Scaling</b> = "grow/shrink the node pools"; <b>IAM
+Write</b> = "make service-linked roles for load balancers — but only
+<code>iam:AWSServiceName = elasticloadbalancing.amazonaws.com</code>" (a second condition); <b>KMS
+Read</b> = "decrypt Kubernetes secrets". One more detail: the policy's ARN has <b>no account
+number</b> — <code>arn:aws:iam::aws:policy/…</code> — it's AWS's, shared by everyone; the <i>role's</i>
+ARN carries our account 397710209737, it's ours.</div>
+<div class="hook" id="l4-console-trust">🎩 <b>Shot 4 — the guest list, verbatim.</b> This is the
+<b>exact-match guest list</b> from Q2, printed: twelve lines. <code>"Effect": "Allow"</code> ·
+<code>"Principal": {"Service": "eks.amazonaws.com"}</code> · <code>"Action": "sts:AssumeRole"</code>.
+That's the whole policy — and it's character-for-character what our
+<code>data.aws_iam_policy_document.eks_trust</code> generated. Two details worth noticing: the
+<code>"Version": "2012-10-17"</code> isn't a date we chose — it's the <i>policy language version</i>,
+the same in every trust document AWS has issued for a decade. And the screen is honest about the
+subjective side: "Entities that can assume this role <b>under specified conditions</b>" — trusting
+the EKS service is necessary but not sufficient; the cluster must also exist and point at this role
+(that's L5). Try clicking <b>Edit trust policy</b> — you could hand-edit the guest list here, which
+is exactly what we prefer to let terraform own.</div>
+<div class="hook" id="l4-console-rack">🧺 <b>Shot 5 — the whole rack, and it sorts the hats by wearer.</b>
+The <b>Trusted entities</b> column is the shot's gift: <code>AWS Service: eks</code> and
+<code>AWS Service: ec2</code> — our two hats, readable at a glance, no clicking needed. Below them
+sit eight <code>AWSServiceRoleFor…</code> roles — <b>service-linked roles</b>: hats AWS services made
+for themselves (ELB, SSO, Support, Trusted Advisor…). We never created those and shouldn't touch
+them — AWS manages their whole lifecycle. Their <b>Last activity</b> column tells the account's
+history: ELB's 1178 days ago (this account is old), resource-explorer's 15 minutes ago (something
+recently peeked). And <code>peer_role</code>, trusted by <code>Account: 397710209737</code> — a
+cross-account-style trust pointing at <i>our own</i> account, the pattern you'd use to lend a hat
+to another account (there it's just pointing home). Ten roles total: ours 2, AWS's 8, users: 0.</div>
+
+<h2 id="l5">📖 LESSON 5 · EKS CLUSTER — the brain you rent <span style="font-size:0.72em;color:#6d28d9">(THEORY-ONLY · no apply — no cloud budget · $0.00 stays $0.00)</span></h2>
+<p class="meta">🔒 <b>Mode resolved 2026-12-28:</b> no credits on the account — the 💰 gate answered
+"not yet". This lesson is read-only: the tf below is a <i>reference copy</i>, nothing is created,
+the meter never starts. What you still get: the mental model (brain vs hands), the real tf you can
+apply the day credits exist, and the console-teach. Free-tier-safe k8s practice alternative:
+<a href="https://killercoda.com/playgrounds/scenario/kubernetes" target="_blank" rel="noopener">killercoda's free k8s playground</a> — a real cluster in a browser tab, $0.00.</p>
+
+<h3 id="l5-infra">1️⃣ INFRA — what we are building</h3>
+<figure id="l5-fig">
+<img src="aws-course/screenshots/step-05-eks-blueprint.svg" alt="EKS cluster blueprint: cluster role worn by the AWS-managed control plane, ENIs in private subnets, kubectl over public endpoint, nodes not included" loading="lazy">
+<figcaption>One resource. The hat from L4 finally gets a wearer — but the wearer is AWS itself, running the control plane in <i>its</i> account, billing us hourly. Nodes are <b>not</b> included (L6).</figcaption>
+</figure>
+
+<table class="status">
+<tr><th>#</th><th>Resource</th><th>What it is</th><th>Wears the hat</th><th>Sits on</th><th>Cost</th></tr>
+<tr><td>1</td><td><code>aws_eks_cluster.this</code></td><td>the managed control plane: API server + etcd + scheduler/controllers</td><td><code>aws_iam_role.cluster</code> (L4 hat 1)</td><td>2 private subnets (L1)</td><td>💸 $0.10/hr</td></tr>
+</table>
+<p class="meta">That's it — <b>one resource</b>. Everything else (nodes, pods, Postgres) is later lessons. Plan trailer will say <b>1 to add, 0 to destroy</b>.</p>
+<h3 id="l5-means">2️⃣ WHAT IT MEANS — the simple explanation</h3>
+<div class="hook">🧠 <b>Kubernetes is a brain; EKS is renting that brain.</b> A k8s cluster is really
+two halves: the <b>control plane</b> (the brain — API server, etcd, scheduler; it decides what runs
+where) and the <b>workers</b> (the hands — the machines that actually run your pods). The brain is
+pure software that must run 24/7 somewhere. Options: run it yourself on your own VMs (kubeadm — a
+weekend of pain, then a lifetime of patching), or rent it managed. <b>EKS = AWS runs the brain, you
+own the hands.</b> We never SSH the control plane, never upgrade etcd, never debug a dead scheduler
+— that's the product.</div>
+<div class="hook">💸 <b>Why the SGs were free and this bills.</b> L2/L3/L4 resources were
+<strong>objects</strong> — a route table costs nothing to exist. The EKS control plane is a
+<strong>workload</strong>: several EC2-ish machines in AWS's own account, running Kubernetes for us,
+metered by the hour. $0.10/hr sounds tiny — do the math below in <a href="#l5-cost">💰 the cost math</a>
+before answering. Same trap as the NAT gateway we destroyed: it was $0.045/hr and we turned it off
+because nothing needed it yet.</div>
+<div class="hook">🦶 <b>The brain has feet in our VPC.</b> Even though the control plane runs in AWS's
+account, it creates <b>2 ENIs in our private subnets</b> (one per AZ) — that's how our nodes will
+talk to the brain later. It wears the L4 cluster hat: at creation, EKS calls
+<code>sts:AssumeRole</code> on <code>aws_course_eks_cluster_role</code> (trust policy says
+<code>eks.amazonaws.com</code> may — that exact match was the whole point). After apply, go look at
+the role's <b>Last activity</b> — it will finally show a timestamp instead of "-": proof the hat got
+worn. <b>Nodes are NOT included</b> — after this lesson we'll have a brain that can run nothing.
+That's normal: L6 gives it hands.</div>
+<div class="hook">🔑 <b>How we'll talk to it:</b> <code>kubectl</code> → public endpoint
+(<code>https://…eks.us-east-1.amazonaws.com:443</code>) → and the login is… IAM, not a k8s password.
+<code>aws eks get-credentials</code> maps your AWS identity onto a k8s identity (that's why
+<code>enable_dns_*</code> was set on the VPC back in L1 — EKS required both flags).</div>
+<h3 id="l5-how">3️⃣ HOW — the planned <code>6-eks.tf</code> (PLANNED · nothing applies until 💰)</h3>
+<pre><code># 6-eks.tf — PLANNED (one resource, one hat, two subnets — and a meter running)
+resource "aws_eks_cluster" "this" {
+  name     = "aws-course-eks"
+  role_arn = aws_iam_role.cluster.arn        # the L4 hat — EKS wears it
+
+  vpc_config {
+    subnet_ids = aws_subnet.private[*].id    # private-a, private-b (2 AZs)
+    endpoint_public_access    = true         # kubectl from your laptop
+    endpoint_private_access   = false        # no nodes yet — nobody home inside
+  }
+
+  depends_on = [aws_iam_role_policy_attachment.cluster_policy]
+  # ↑ the hat must have its policy clip BEFORE EKS tries it on, or the
+  #   API answers InvalidParameterException on a brand-new role — classic
+  #   race, the attach lands a second late
+}</code></pre>
+<p class="meta">📋 YAML-style human summary:</p>
+<pre><code>cluster: "aws-course-eks"
+  brain:     "AWS-run control plane (API server, etcd, scheduler)"
+  hat:       "aws_course_eks_cluster_role  ← sts:AssumeRole by eks.amazonaws.com"
+  feet:      "ENIs in private-a + private-b (10.0.1.0/24, 10.0.2.0/24)"
+  door:      "public endpoint :443 (IAM auth via aws eks get-credentials)"
+  hands:     "NONE — L6 · after apply it can run zero pods"
+  k8s nodes: "0 · unchanged: tf state 26 → 27"</code></pre>
+<h3 id="l5-cost">💰 The cost math — read before approving</h3>
+<table class="status">
+<tr><th>Running…</th><th>Meter</th><th>Total</th></tr>
+<tr><td>1 hour</td><td>$0.10</td><td>$0.10</td></tr>
+<tr><td>1 day (24h)</td><td>$0.10/hr</td><td>$2.40</td></tr>
+<tr><td>1 week</td><td>$0.10/hr</td><td>$16.80</td></tr>
+<tr><td>1 month (730h)</td><td>$0.10/hr</td><td><b>≈ $73.00</b></td></tr>
+</table>
+<div class="hook">🧾 <b>The house rules for a billing resource:</b>
+(1) <b>The meter starts at apply and never sleeps</b> — it bills while you eat, sleep, and while the
+laptop is shut. (2) <b>Between lessons, we decide</b>: either we continue through L6–L7 in the same
+session and destroy at the end of the course (L8's teardown lesson), or we <code>terraform destroy
+-target=aws_eks_cluster.this</code> between sittings and rebuild for free in minutes (terraform
+remembers how). (3) <b>L8 = zero-residue audit</b>: after teardown, the bill must return to $0 —
+same discipline as the NAT gateway we already destroyed once.</div>
+
+<h3 id="l5-gate">🚦 The 💰 gate — <span style="color:#6d28d9">CLOSED WITHOUT BUILD</span></h3>
+<div class="quiz" id="l5-approve">
+<p class="meta">✅ Gate outcome: student has no cloud credits — approved "not yet" on 2026-12-28.
+The gate did its job: a billing resource was stopped <i>before</i> it could become an unpaid balance
+(AWS would have let the apply succeed and simply debited a suspended-later account). Standing
+decision: L5/L6 run in <b>theory + console mode</b> — no applies, state stays 26, bill stays $0.00.
+The sanity question stays on the honor system: <b>why does the control plane bill hourly while
+route tables, SGs and IAM roles are $0?</b> (Records are free; workloads meter.)</p>
+</div>
+
+<h3 id="l5-result">✅ Build result</h3>
+<p class="meta">❌ Not built — theory-only by choice, not by failure. State: <b>26</b> resources,
+<b>$0.00</b>, nothing pending. When credits arrive: write <code>6-eks.tf</code> from
+<a href="#l5-how">3️⃣ above</a> → plan trailer (<b>1 to add</b>) → 💰 → apply (10–15 min brew) →
+verify <code>terraform state list</code> + <code>aws eks list-clusters</code> + console → this table
+fills with the real endpoint + status.</p>
+
+<h2 id="l6">📖 LESSON 6 · NODES — the hands <span style="font-size:0.72em;color:#6d28d9">(THEORY-ONLY · simulated console figures · $0.00 stays $0.00)</span></h2>
+<p class="meta">🔒 Same mode as L5: read-only, nothing applies. The two "console" figures below are
+<b>labeled simulations</b> — real console layout, imagined data, watermarked. Honesty rule of this
+picture book: real captures get the 📸, mock-ups get the ⚠ — never confuse the two.</p>
+
+<h3 id="l6-infra">1️⃣ INFRA — what we <i>would</i> build</h3>
+<figure id="l6-fig">
+<img src="aws-course/screenshots/step-06-nodes-blueprint.svg" alt="Node group blueprint: 2 t3.small nodes in public subnets wearing the nodes role, dialing the control plane, pulling from ECR via the L3 egress window" loading="lazy">
+<figcaption><b>2 hands, one shared hat, one door.</b> The brain (L5) finally gets workers; the L3 outbound rule finally gets a road; the L4 nodes hat finally gets worn — twice.</figcaption>
+</figure>
+
+<table class="status">
+<tr><th>#</th><th>Resource</th><th>What it is</th><th>Wears the hat</th><th>Sits on</th><th>Cost (if real)</th></tr>
+<tr><td>1</td><td><code>aws_eks_node_group.this</code></td><td>a managed pool of 2 × t3.small EC2 instances (ASG underneath: min 1, max 3)</td><td><code>aws_iam_role.nodes</code> (L4 hat 2)</td><td>2 public subnets</td><td>+$0.043/hr ≈ $32/mo</td></tr>
+</table>
+<p class="meta">Plan trailer would say <b>1 to add</b> (state 27 → 28) — plus the EC2 instances and ENIs the ASG spawns, which bill separately (~$0.021/hr each + 20 GiB gp3 disk). Combined with L5: ≈ $104/mo. That's why it's theory.</p>
+<h3 id="l6-means">2️⃣ WHAT IT MEANS — the simple explanation</h3>
+<div class="hook">🖐 <b>A node is a rented hand.</b> One EC2 instance running three things that matter:
+the <b>kubelet</b> (the agent that talks to the brain and runs what it's told), the <b>container
+runtime</b> (pulls and runs images), and the <b>OS plumbing</b> (CNI wires pod IPs — that's what the
+L4 CNI policy was for). The <b>node group</b> is not 2 fixed machines — it's an Auto Scaling Group:
+a rule ("keep 2 alive, between 1 and 3") that replaces sick nodes and survives an AZ dying. Cattle,
+not pets: terraform deletes one, the ASG breeds another, the brain reschedules the pods.</div>
+<div class="hook">🎩 <b>The boot story — L4's Q2 answered live.</b> A node doesn't log in. At boot,
+EC2 <b>vouches for it</b> ("I'm an instance of this profile") → the trust policy's
+<code>ec2.amazonaws.com</code> matches → STS mints temporary credentials → the kubelet wears the
+nodes hat and calls the API server: "I'm a worker, register me." Remember the console's
+<b>Last activity: "-"</b> on <code>aws_course_eks_nodes_role</code>? In a real build this lesson is
+what changes it. And the hat is <i>shared</i>: all nodes wear the same role — a role is a purpose,
+not a person.</div>
+<div class="hook">🚪 <b>Why PUBLIC subnets — the L2/L3 story closes.</b> Nodes must dial out twice at
+boot: pull pod images from ECR, and keep a heartbeat with the API server. Our private subnets have
+<b>no route anywhere</b> (NAT destroyed in the cost hygiene lesson) — nodes there would boot into a
+locked room. The free alternative: <b>public subnets</b>, where the L3 nodes-outbound rule
+(<code>sgr-0d4d…</code> All→0.0.0.0/0) finally "leads somewhere" — through the IGW, the road L2
+paved. Private + VPC endpoints is the zero-NAT-charge alternative; private + NAT was the
+$0.045/hr switch we turned off. Every lesson's leftovers click together here.</div>
+<div class="hook">🧱 <b>The SG guard carries over.</b> Nodes wear <code>sg-028e…</code> (L3): inbound
+only from the ALB crowd on :80, outbound allowed (that's the pull window). When L7's pods arrive,
+the ALB visitor road — ALB→nodes :80 — is the same one from the L3 flow figure. Nothing new to
+open; the locks were built before the crowd showed up.</div>
+<h3 id="l6-how">3️⃣ HOW — the reference <code>7-nodes.tf</code> (never applied · apply-ready when credits exist)</h3>
+<pre><code># 7-nodes.tf — PLANNED ONLY (theory mode; meter would start here too)
+resource "aws_eks_node_group" "this" {
+  cluster_name    = aws_eks_cluster.this.name   # from L5
+  node_group_name = "aws-course-nodes"
+  node_role_arn   = aws_iam_role.nodes.arn      # L4 hat 2 — worn by every node
+
+  # NAT is OFF → private subnets have no egress; public subnets ride the IGW
+  subnet_ids = aws_subnet.public[*].id
+
+  scaling_config {
+    desired_size   = 2   # one per AZ — survives an AZ dying
+    min_size       = 1
+    max_size       = 3
+    instance_types = ["t3.small"]
+    disk_size      = 20  # GiB gp3
+  }
+
+  # all three clips must land BEFORE the first node boots, or kubelet
+  # fails to register (hat with no permissions = hand with no strength)
+  depends_on = [
+    aws_iam_role_policy_attachment.nodes_worker,
+    aws_iam_role_policy_attachment.nodes_cni,
+    aws_iam_role_policy_attachment.nodes_registry,
+  ]
+}</code></pre>
+<p class="meta">📋 YAML-style human summary:</p>
+<pre><code>node_group: "aws-course-nodes"
+  hands:     "2 × t3.small (min 1 / max 3, ASG = cattle not pets)"
+  hat:       "aws_course_eks_nodes_role ← EC2 vouches at boot (L4 Q2 live)"
+  feet:      "public-a + public-b (NAT off → IGW is the egress door)"
+  guard:     "sg-028e… — inbound ALB:80 only, outbound = the pull window"
+  pulls:     "ECR images — pull ✓ push ✗ (ReadOnly, the Q3 lesson)"
+  cost-if-real: "≈ $0.043/hr ≈ $32/mo (+L5 brain $73/mo ≈ $104/mo combined)"</code></pre>
+
+<h3 id="l6-console">🖥 What the console <i>would</i> show — simulated, watermarked</h3>
+<figure id="l6-console-fig">
+<img src="aws-course/screenshots/step-06-console-simulated.svg" alt="Simulated EKS console: cluster ACTIVE, node group aws-course-nodes, 2 t3.small in public subnets — watermarked SIMULATED" loading="lazy">
+<figcaption><b>⚠ SIMULATED</b> — real layout, imagined data, no cluster behind it. Compare with the L4 shots: those were 📸 real; this is a diagram wearing a console costume.</figcaption>
+</figure>
+<div class="hook">🔍 <b>What to check on the real page someday:</b> cluster status <code>ACTIVE</code>
+(takes 10–15 min) · node group <code>aws-course-nodes</code> with desired 2 / healthy · and in the
+EC2 console, two instances whose <b>IAM role</b> reads <code>aws_course_eks_nodes_role</code> —
+click one, instance summary → IAM role. That click is the whole L4 story rendered in the console.</div>
+
+<h3 id="l6-cost">💰 The cost math — why this stays theory too</h3>
+<table class="status">
+<tr><th>Piece</th><th>Meter</th><th>Per month (730h)</th></tr>
+<tr><td>Node: 2 × t3.small</td><td>$0.0208/hr each</td><td>≈ $30.40</td></tr>
+<tr><td>Node disks: 2 × 20 GiB gp3</td><td>$0.08/GB-mo</td><td>≈ $3.20</td></tr>
+<tr><td>Node group overhead</td><td>$0</td><td>$0 (you pay only the instances)</td></tr>
+<tr><td><b>L5 brain + L6 hands combined</b></td><td>$0.143/hr</td><td><b>≈ $104</b></td></tr>
+</table>
+<p class="meta">🚦 Same gate logic as L5, same outcome: <b>CLOSED WITHOUT BUILD.</b> Nothing applies;
+state stays <b>26</b>; bill stays <b>$0.00</b>. The tf is on the shelf, the figures are watermarked,
+and the day credits exist this lesson is a copy-paste + one 💰 away from real.</p>
+
+<h2 id="l7">📖 LESSON 7 · DEPLOY — the pods <span style="font-size:0.72em;color:#6d28d9">(THEORY-ONLY · free lab = killercoda/kind · $0.00)</span></h2>
+<p class="meta">🔒 Read-only again — but this lesson's tf is <i>not even terraform</i>: it's kubectl.
+The file already exists on disk: <code>labs/eks-lab/k8s/app.yaml</code> (written back in the kind-lab
+days) — and it runs today, free, on <a href="https://killercoda.com/playgrounds/scenario/kubernetes" target="_blank" rel="noopener">killercoda's k8s playground</a>. Open the playground, paste the file, run it — that's the hands-on, at $0.00.</p>
+
+<h3 id="l7-infra">1️⃣ INFRA — the four objects</h3>
+<figure id="l7-fig">
+<img src="aws-course/screenshots/step-07-deploy-flow.svg" alt="Deploy flow: kubectl applies Namespace, ConfigMap, Deployment, Service; scheduler places 2 pods; Service fronts them" loading="lazy">
+<figcaption>One command, four objects: a box (Namespace), a page (ConfigMap), the runner (Deployment), the door (Service).</figcaption>
+</figure>
+
+<table class="status">
+<tr><th>Object</th><th>Kind</th><th>What it is — in course vocabulary</th></tr>
+<tr><td><code>lab</code></td><td>Namespace</td><td>a folder inside the cluster — isolates our app's names</td></tr>
+<tr><td><code>web-page</code></td><td>ConfigMap</td><td>the HTML page as configuration — mounted as a file into the container (content = config, not baked into the image)</td></tr>
+<tr><td><code>web</code></td><td>Deployment</td><td>the runner: keeps 2 pods alive forever, rolls out changes pod-by-pod</td></tr>
+<tr><td><code>web</code></td><td>Service</td><td>one stable name + IP over pods whose IPs change every restart</td></tr>
+</table>
+<h3 id="l7-means">2️⃣ WHAT IT MEANS — reading the YAML block by block</h3>
+<div class="hook">🔁 <b>Deployment → ReplicaSet → Pods.</b> You never "start a pod" by hand — you
+declare <i>2 replicas of this pod template should always exist</i>. The Deployment's ReplicaSet is
+the bouncer: any pod dies (liveness probe fails, node dies, OOM), it makes another. Same
+declarative lesson as L1's terraform: <i>apply twice, break nothing</i> — describe the end state,
+not the steps.</div>
+<div class="hook">🏷 <b><code>nodeSelector: tier=private</code> — the honesty note.</b> That label was
+written back when the plan had NAT on and nodes in private subnets. L6's theory build (NAT off)
+puts nodes in <b>public</b> subnets — so on a real apply this selector would leave pods
+<b>Pending</b> (no node carries the label). Three honest fixes: (a) label the node group
+<code>tier=private</code> anyway (a label is a name, not a place — the road/lock lessons), (b) drop
+the selector, or (c) turn NAT on and go truly private (+$0.045/hr). A Pending pod with a typo'd
+selector is the #1 first-day k8s confusion — now you'll recognize it instantly:
+<code>kubectl describe pod</code> → <code>0/2 nodes match node selector</code>.</div>
+<div class="hook">🩺 <b>Probes + resources — the pod's health card.</b> <b>readiness</b> = "don't send
+me visitors until I answer GET /" (a pod that's booting is Removed from the Service, not killed);
+<b>liveness</b> = "if I stop answering, kill and restart me" (the ASG of processes). <b>requests</b>
+(50m/32Mi) = what the scheduler reserves — it's how the brain decides which node fits the pod;
+<b>limits</b> (200m/128Mi) = the ceiling past which the container gets throttled or OOM-killed.
+Same allow-list philosophy as L3, applied to CPU and RAM.</div>
+<div class="hook">🚪 <b>The Service is the door that doesn't move.</b> Pods get new IPs every restart;
+the Service keeps one name + one IP and kube-proxy load-balances across whatever pods currently
+match <code>app: web</code>. Later an AWS Load Balancer fronts this Service — that's the L3
+ALB→nodes road getting its traffic. And the image pull is the ECR/Docker-Hub read — pull ✓
+push ✗ (L4 Q3) through the L3 outbound window.</div>
+<h3 id="l7-how">4️⃣ HOW — the commands (free lab version)</h3>
+<pre><code># on killercoda (free k8s playground) — or locally on kind
+kubectl apply -f app.yaml
+kubectl get pods,svc -n lab -o wide
+# NAME                  READY   STATUS    IP          NODE
+# web-<hash>            1/1     Running   10.244.x.y  worker-1
+# web-<hash>            1/1     Running   10.244.x.z  worker-2
+# service/web   ClusterIP   10.96.x.y   <none>   80/TCP
+
+kubectl port-forward svc/web 8080:80 -n lab
+# → open http://localhost:8080 → "Hello from the private node group"
+# on real EKS it would instead be:
+aws eks get-credentials --name aws-course-eks   # IAM → k8s identity (L5 lesson)
+kubectl get pods -n lab                          # same result, real nodes</code></pre>
+<div class="hook">🎓 <b>Self-check (honor system, same as the gates):</b> if a pod shows
+<code>Pending</code>, which of the four objects do you suspect, and what one
+<code>kubectl describe pod</code> line would confirm it? If the answer is
+"the Deployment's nodeSelector — 0/2 nodes match" you're done: the whole course fits together.</div>
+
+<h2 id="l8">📖 LESSON 8 · TEARDOWN + ZERO-RESIDUE AUDIT <span style="font-size:0.72em;color:#6d28d9">(THEORY · today there is nothing to destroy — $0.00 audited)</span></h2>
+
+<h3 id="l8-order">1️⃣ The teardown order (for the day it's real)</h3>
+<pre><code># terraform destroys in reverse-dependency order automatically:
+cd aws-course/terraform
+terraform destroy            # pods → nodes → cluster → SGs → routing → VPC → IAM roles
+# watch for: IAM roles detach first (attachments die before hats), then node group
+# (drains pods, ASG scales to 0), then cluster (brain), then VPC (empty at last)
+# ⚠ do NOT ctrl-C mid-destroy: half-dead order is the #1 residue generator</code></pre>
+<div class="hook">🧹 <b>Why order matters:</b> a cluster destroyed before its node group leaves orphaned
+EC2 instances billing $0.02/hr with nothing to talk to; roles destroyed before attachments fail the
+API. Terraform's graph handles it — the lesson is <i>trusting it and not interrupting</i>.</div>
+
+<h3 id="l8-audit">2️⃣ The zero-residue audit (runnable today — all $0 checks)</h3>
+<pre><code>aws ec2 describe-volumes  --query 'Volumes[?length(Tags[?Key==`Name`&amp;&amp;starts_with(Value,`aws-course`)])]|[0]'
+aws ec2 describe-addresses --query 'Addresses[?AssociationId==null]'   # orphaned EIPs = silent $3.6/mo
+aws eks list-clusters        # [] today
+aws iam list-roles --query 'Roles[?starts_with(RoleName,`aws_course_`)]'   # the 2 hats (free to keep)
+aws ec2 describe-vpcs --query 'Vpcs[].VpcId'   # includes leftover terraform-course vpc-0ff5… ($0 — deferred, do NOT delete)</code></pre>
+<p class="meta">✅ <b>Today's audit result: 26 resources, all $0-forever kinds (records, not workloads).
+No EIPs, no volumes, no billing residue. The only non-free history: one NAT gateway, destroyed in
+the L2 cost-hygiene lesson — that's the habit this lesson institutionalizes.</b></p>
+
+<h3 id="l8-resume">3️⃣ The resume path — when credits exist</h3>
+<pre><code># 1. copy 6-eks.tf from #l5-how → terraform apply (plan: 1 add)  → wait 10–15 min
+# 2. copy 7-nodes.tf from #l6-how → terraform apply (plan: 1 add) → wait 5 min
+# 3. kubectl apply -f ../k8s/app.yaml (+ fix the nodeSelector per #l7-means)
+# 4. 📸 console captures → fill #l5-result / #l6 tables
+# 5. course complete → terraform destroy → re-run the audit above → back to $0.00</code></pre>
+<div class="hook">🏁 <b>Course wrap:</b> L1 the land · L2 the roads · L3 the locks · L4 the identities ·
+L5–L6 the brain and hands (on paper) · L7 the pods (free lab) · L8 the discipline of leaving
+nothing behind. Every lesson's leftovers paid off, every gate has receipts, and the only dollar
+this course ever spent is <b>$0.00</b>. 🎓</div>
+
+<h2 id="ref">📎 REFERENCE — keep for later, not homework</h2>
+
+<table class="status">
+<tr><th>#</th><th>Step</th><th>What you build</th><th>Cost</th><th>Status</th></tr>
+<tr><td>0</td><td>Safety rail</td><td>toolchain · identity · region · cost guards</td><td>$0</td><td>✅ done</td></tr>
+<tr><td>1</td><td>VPC + subnets</td><td>VPC, IGW, 3 tiers × 2 AZs</td><td>$0</td><td>✅ done</td></tr>
+<tr><td>2</td><td>Routing</td><td>route tables; NAT demo → destroy</td><td>~$0</td><td>🟡 previewed — see Lesson 2 above</td></tr>
+<tr><td>3</td><td>Security groups</td><td>bastion→node SG chain</td><td>$0</td><td>🔒</td></tr>
+<tr><td>4</td><td>IAM roles</td><td>cluster + node roles (WCR)</td><td>$0</td><td>🔒</td></tr>
+<tr><td>5</td><td>EKS cluster</td><td>control plane + kubeconfig</td><td>~$0.10/hr</td><td>🔒 needs 💰 approval</td></tr>
+<tr><td>6</td><td>Node group</td><td>2× t3.small in private subnets</td><td>~$0.04/hr</td><td>🔒</td></tr>
+<tr><td>7</td><td>Deploy app</td><td>the nginx YAML above, for real</td><td>incl.</td><td>🔒</td></tr>
+<tr><td>8</td><td>Teardown + audit</td><td><code>destroy</code> + zero-residue sweep</td><td>$0 after</td><td>🔒</td></tr>
+</table>
+
+<div class="danger">Steps 5–7 need your explicit approval (a 2–3h session &lt; $1 total). NAT never
+stays on. After every step: verify with CLI → figure with real IDs → this board updated.</div>
+<h3 id="ref-map">Kubernetes ↔ AWS concept map (your instincts, translated)</h3>
+<table>
+<tr><th>Kubernetes</th><th>AWS</th><th>Remember</th></tr>
+<tr><td>Namespace</td><td>VPC</td><td>private IP estate + DNS on (EKS needs it)</td></tr>
+<tr><td>Node</td><td>Subnet in an AZ</td><td>2 AZs = survive one datacenter dying</td></tr>
+<tr><td>Node labels (<code>tier=private</code>)</td><td>Subnet tiers</td><td>nodeSelector ≈ subnet placement</td></tr>
+<tr><td>NetworkPolicy</td><td>Security Group</td><td>podSelector ≈ <code>referenced_security_group_id</code></td></tr>
+<tr><td>Ingress controller</td><td>IGW + routes</td><td><code>0.0.0.0/0 → igw</code> is what makes a subnet "public"</td></tr>
+<tr><td>Egress via proxy</td><td>NAT Gateway</td><td>out yes, in no — bills hourly, keep off</td></tr>
+<tr><td>ServiceAccount/RBAC</td><td>IAM role + trust</td><td>"who may wear the costume" = <code>sts:AssumeRole</code></td></tr>
+<tr><td><code>kubectl --dry-run</code></td><td><code>mock_provider</code> + <code>terraform test</code></td><td>test infra with zero cloud account</td></tr>
+</table>
+
+<h3>Lesson cards — theory one-liners (full walkthroughs: <code>decks/terraform-notes.html</code>, <code>decks/eks-v5.html</code>)</h3>
+<table>
+<tr><th>Lesson</th><th>The one idea</th><th>🧠 Hook</th></tr>
+<tr><td>1 · Three-tier VPC</td><td>3 tiers × 2 AZs = production shape; <code>count</code> mints twins</td><td>count.index = the zip code</td></tr>
+<tr><td>2 · Routing &amp; NAT</td><td>a route table defines the tier; NAT = one-way valve that bills</td><td>NAT = the lobby guard (≈$65/mo if forgotten)</td></tr>
+<tr><td>3 · Security groups</td><td>SG rules can reference other SGs — identity, not IPs</td><td>SG reference = podSelector for firewalls</td></tr>
+<tr><td>4 · IAM trust</td><td>role = costume, trust policy = guest list</td><td>cluster trusts eks. · nodes trust ec2. · WCR policies</td></tr>
+<tr><td>5 · mock_provider</td><td>fake AWS in memory; assert plan shape</td><td>mock_provider = kind for Terraform</td></tr>
+<tr><td>6 · kind ≈ EKS</td><td>labeled workers imitate node groups; drills rehearse incidents</td><td>endpoints are the truth serum</td></tr>
+</table>
+
+<p class="meta" style="margin-top:24px">Part of the <a href="../">html-notes</a> AWS EKS lab ·
+quiz answers tracked in <code>MEMORY.md</code> · figures in <code>aws-course/screenshots/</code></p>
+</body>
+</html>

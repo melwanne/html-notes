@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 320" font-family="system-ui,sans-serif">
+<rect x="0" y="0" width="980" height="320" fill="#f8fafc"/>
+<rect x="0" y="0" width="980" height="34" fill="#232f3e"/>
+<text x="14" y="23" fill="#fff" font-size="15" font-weight="bold">LESSON 6 · NODES — the hands 📖 THEORY-ONLY (simulated console, no build)</text>
+<text x="700" y="23" fill="#f59e0b" font-size="12" font-weight="bold" font-family="monospace">+$0.043/hr if real</text>
+<rect x="20" y="44" width="216" height="60" rx="6" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="30" y="63" font-size="11" font-weight="bold" fill="#312e81">🎩 aws_course_eks_nodes_role</text>
+<text x="30" y="78" font-size="9.5" font-family="monospace" fill="#475569">trust: ec2.amazonaws.com</text>
+<text x="30" y="92" font-size="9.5" font-family="monospace" fill="#475569">WorkerNode + CNI + ECR-read</text>
+<text x="28" y="120" font-size="10.5" font-weight="bold" fill="#334155">one hat, many heads:</text>
+<text x="28" y="134" font-size="10" fill="#475569">every node wears the same role</text>
+<rect x="264" y="40" width="330" height="68" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="276" y="59" font-size="11.5" font-weight="bold" fill="#1e3a8a">🧠 control plane (L5 · rented brain)</text>
+<text x="276" y="75" font-size="9.5" font-family="monospace" fill="#334155">API server :443 · public endpoint</text>
+<text x="276" y="90" font-size="9.5" fill="#334155">scheduler now has somewhere to place pods</text>
+<rect x="620" y="40" width="336" height="68" rx="8" fill="#fff" stroke="#1d4ed8"/>
+<text x="632" y="59" font-size="11" font-weight="bold" fill="#1e3a8a">📦 ECR (elastic container registry)</text>
+<text x="632" y="75" font-size="9.5" fill="#334155">your pod images live here</text>
+<text x="632" y="90" font-size="9.5" font-weight="bold" fill="#b91c1c">ReadOnly: pull ✓ push ✗ (L4 Q3)</text>
+<defs><marker id="a" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#0f766e"/></marker></defs>
+<rect x="34" y="148" width="912" height="140" rx="8" fill="#fff" stroke="#64748b" stroke-width="1.5"/>
+<text x="46" y="167" font-size="11" font-weight="bold" fill="#334155">resource "aws_eks_node_group" · 2 × t3.small · in the PUBLIC subnets (NAT off → IGW is the only egress door)</text>
+<rect x="50" y="178" width="290" height="88" rx="6" fill="#fef9c3" stroke="#a16207" stroke-width="1.5"/>
+<text x="60" y="196" font-size="10.5" font-weight="bold" fill="#713f12">🖥 node-a · t3.small · public-a 10.0.101.0/24</text>
+<text x="60" y="211" font-size="9.5" font-family="monospace" fill="#713f12">kubelet + container runtime</text>
+<text x="60" y="226" font-size="9.5" font-family="monospace" fill="#713f12">wears 🎩 nodes_role (badge at boot)</text>
+<text x="60" y="241" font-size="9.5" font-family="monospace" fill="#713f12">SG: sg-028e… (L3 guard)</text>
+<text x="60" y="256" font-size="9.5" fill="#713f12">pods land here eventually (L7)</text>
+<rect x="360" y="178" width="290" height="88" rx="6" fill="#fef9c3" stroke="#a16207" stroke-width="1.5"/>
+<text x="370" y="196" font-size="10.5" font-weight="bold" fill="#713f12">🖥 node-b · t3.small · public-b 10.0.102.0/24</text>
+<text x="370" y="211" font-size="9.5" font-family="monospace" fill="#713f12">kubelet + container runtime</text>
+<text x="370" y="226" font-size="9.5" font-family="monospace" fill="#713f12">wears 🎩 nodes_role (badge at boot)</text>
+<text x="370" y="241" font-size="9.5" font-family="monospace" fill="#713f12">SG: sg-028e… (L3 guard)</text>
+<text x="370" y="256" font-size="9.5" fill="#713f12">2nd AZ = survives one AZ dying</text>
+<rect x="670" y="178" width="262" height="88" rx="6" fill="#f1f5f9" stroke="#94a3b8"/>
+<text x="680" y="196" font-size="10" font-weight="bold" fill="#334155">🚪 egress: the L3 image-pull window</text>
+<text x="680" y="211" font-size="9.5" font-family="monospace" fill="#334155">outbound sgr-0d4d… All→0.0.0.0/0</text>
+<text x="680" y="226" font-size="9.5" fill="#334155">"leads nowhere today" — now it leads</text>
+<text x="680" y="241" font-size="9.5" fill="#334155">to IGW → ECR pulls + kubelet dial-home</text>
+<text x="680" y="256" font-size="9.5" font-weight="bold" fill="#b45309">NAT off ⇒ public subnets, or VPC endpoints</text>
+<line x1="240" y1="96" x2="240" y2="148" stroke="#0f766e" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="246" y="126" font-size="9.5" fill="#0f766e" font-weight="bold">register + dial home (kubelet ⇄ API)</text>
+<line x1="620" y1="74" x2="650" y2="148" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,2"/>
+<text x="654" y="140" font-size="9.5" fill="#475569">pull images ✓ never push</text>
+<rect x="20" y="296" width="936" height="20" rx="4" fill="#fef3c7" stroke="#b45309"/>
+<text x="30" y="310" font-size="10" font-weight="bold" fill="#92400e">📍 SIMULATED teaching figure — no cluster exists, $0.00 meter never started · L7 = pods on these hands (L8 n/a)</text>
+</svg>

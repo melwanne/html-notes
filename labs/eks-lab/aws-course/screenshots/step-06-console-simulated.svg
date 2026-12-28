@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 330" font-family="system-ui,sans-serif">
+<rect x="0" y="0" width="980" height="330" fill="#f8fafc"/>
+<rect x="0" y="0" width="980" height="30" fill="#232f3e"/>
+<text x="14" y="21" fill="#fff" font-size="14" font-weight="bold">LESSON 6 · what the EKS console WOULD show — simulated, no real capture</text>
+<rect x="20" y="40" width="940" height="280" rx="6" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+<rect x="20" y="40" width="940" height="26" fill="#e2e8f0"/>
+<circle cx="38" cy="53" r="5" fill="#f87171"/><circle cx="54" cy="53" r="5" fill="#fbbf24"/><circle cx="70" cy="53" r="5" fill="#4ade80"/>
+<rect x="90" y="46" width="560" height="15" rx="7" fill="#fff" stroke="#cbd5e1"/>
+<text x="98" y="57" font-size="9.5" font-family="monospace" fill="#475569">console.aws.amazon.com/eks/home?region=us-east-1#/clusters/aws-course-eks</text>
+<rect x="20" y="66" width="200" height="254" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="32" y="86" font-size="11" font-weight="bold" fill="#232f3e">EKS · Clusters</text>
+<text x="32" y="108" font-size="10" fill="#0f766e" font-weight="bold">Overview</text>
+<text x="32" y="126" font-size="10" fill="#334155">Workloads</text>
+<text x="32" y="144" font-size="10" fill="#0f766e" font-weight="bold">Compute (node groups)</text>
+<text x="32" y="162" font-size="10" fill="#334155">Networking</text>
+<text x="32" y="180" font-size="10" fill="#334155">Add-ons</text>
+<text x="32" y="198" font-size="10" fill="#334155">Observability</text>
+<text x="32" y="230" font-size="9.5" fill="#94a3b8">— real page, real layout,</text>
+<text x="32" y="244" font-size="9.5" fill="#94a3b8">imagined data —</text>
+<text x="32" y="258" font-size="9.5" fill="#94a3b8">nothing was created</text>
+<text x="240" y="90" font-size="14" font-weight="bold" fill="#232f3e">aws-course-eks</text>
+<rect x="368" y="78" width="64" height="18" rx="9" fill="#dcfce7"/>
+<text x="376" y="91" font-size="10" font-weight="bold" fill="#15803d">● ACTIVE</text>
+<text x="240" y="112" font-size="10" fill="#475569">Kubernetes version: 1.31 (AWS default at create)</text>
+<text x="240" y="128" font-size="10" font-family="monospace" fill="#475569">API endpoint: https://…eks…amazonaws.com:443</text>
+<text x="240" y="144" font-size="10" fill="#475569">Role: arn:…397710209737:role/aws_course_eks_cluster_role</text>
+<text x="240" y="160" font-size="10" fill="#475569">Subnets: subnet-private-a, subnet-private-b (2 AZs)</text>
+<rect x="230" y="176" width="716" height="1.5" fill="#e2e8f0"/>
+<text x="240" y="198" font-size="11.5" font-weight="bold" fill="#232f3e">Node groups (1)</text>
+<rect x="238" y="208" width="700" height="30" rx="4" fill="#fef9c3" stroke="#a16207"/>
+<text x="248" y="227" font-size="10" font-family="monospace" fill="#713f12">aws-course-nodes · t3.small ×2 (min 1 max 3) · public-a, public-b · 🎩 aws_course_eks_nodes_role</text>
+<rect x="238" y="246" width="700" height="30" rx="4" fill="#fff" stroke="#cbd5e1"/>
+<text x="248" y="265" font-size="10" fill="#475569">status: ACTIVE · AMI: Amazon Linux 2023 · disk: 20 GiB gp3 · kubelet dialing API every ~1s</text>
+<text x="240" y="300" font-size="10" font-weight="bold" fill="#b91c1c">⚠ SIMULATED — no cluster exists behind this page. State 26 resources · $0.00.</text>
+<text x="540" y="300" font-size="10" fill="#b91c1c" font-family="monospace">if real: +$0.043/hr ≈ $32/mo (nodes) + $73/mo (brain)</text>
+</svg>
