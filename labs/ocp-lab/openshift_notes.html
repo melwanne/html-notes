@@ -19,6 +19,10 @@
     --dark: #0f172a;
   }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  .toc a.active { background: var(--red); color: #fff; border-color: var(--red); }
+  .topic { scroll-margin-top: 84px; }
+
   body {
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -344,47 +348,167 @@ oc get deploy,svc,route,cm</pre></div>
   <!-- 5. ROUTE (3 TLS TYPES) -->
   <section class="topic" id="t5">
     <div class="topic-head">
-      <h2>5. Route &amp; the 3 TLS Types (Edge / Re-encrypt / Passthrough)</h2>
+      <h2>5. Route &amp; the 3 TLS Types &mdash; Encryption, Decryption &amp; OSI Layers</h2>
       <span class="delta">K8s Ingress &rarr; OpenShift Route</span>
     </div>
     <div class="part">
-      <div class="part-label"><span>1</span> Infra Diagram (One Glance)</div>
+      <div class="part-label"><span>1</span> Infra Diagram (One Glance: Where Encryption &amp; Decryption Happen)</div>
       <div class="svg-wrap">
-        <svg viewBox="0 0 860 124" width="100%" xmlns="http://www.w3.org/2000/svg" style="min-width:600px">
-          <rect x="10" y="10" width="840" height="32" rx="6" fill="#f0fdfa" stroke="#99f6e4"/>
-          <text x="22" y="30" font-size="11.2" font-weight="700" fill="#0f766e">1. EDGE (L7 / L6 at Router)</text>
-          <text x="245" y="30" font-size="10.8">Browser &mdash;[TLS L6]&rarr; Router (decrypts L6/L7) &mdash;[HTTP L7 plain]&rarr; Pod :8080</text>
-          <rect x="10" y="47" width="840" height="32" rx="6" fill="#eff6ff" stroke="#bfdbfe"/>
-          <text x="22" y="67" font-size="11.2" font-weight="700" fill="#0066cc">2. RE-ENCRYPT (L6/L7 both)</text>
-          <text x="245" y="67" font-size="10.8">Browser &mdash;[TLS L6 A]&rarr; Router (decrypts L7, re-encrypts L6 B) &mdash;[TLS L6 B]&rarr; Pod :8443</text>
-          <rect x="10" y="84" width="840" height="32" rx="6" fill="#f5f3ff" stroke="#ddd6fe"/>
-          <text x="22" y="104" font-size="11.2" font-weight="700" fill="#6d28d9">3. PASSTHROUGH (L4 Router)</text>
-          <text x="245" y="104" font-size="10.8">Browser &mdash;[TLS L6 Pod Cert]&rarr; Router (L4 TCP+SNI only) &mdash;[TLS L6 untouched]&rarr; Pod decrypts</text>
+        <svg viewBox="0 0 900 280" width="100%" xmlns="http://www.w3.org/2000/svg" style="min-width:680px">
+          <defs>
+            <marker id="ag" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#0f766e"/></marker>
+            <marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#b91c1c"/></marker>
+          </defs>
+          <text x="85" y="24" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">BROWSER</text>
+          <text x="450" y="24" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">OPENSHIFT ROUTER (HAProxy)</text>
+          <text x="815" y="24" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">YOUR POD</text>
+
+          <!-- ROW 1: EDGE -->
+          <rect x="12" y="38" width="876" height="72" rx="10" fill="#f0fdfa" stroke="#99f6e4"/>
+          <text x="26" y="57" font-size="11.5" font-weight="700" fill="#0f766e">1. EDGE</text>
+          <text x="26" y="72" font-size="10" fill="#475569">(route/web)</text>
+          <rect x="26" y="78" width="110" height="24" rx="5" fill="#fff" stroke="#0f766e"/>
+          <text x="81" y="94" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">&#x1F512; Encrypts (L6)</text>
+          <line x1="142" y1="74" x2="316" y2="74" stroke="#0f766e" stroke-width="3" marker-end="url(#ag)"/>
+          <text x="229" y="65" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">TLS Encrypted (L6)</text>
+          <text x="229" y="88" text-anchor="middle" font-size="9.5" fill="#475569">TCP :443 (L4)</text>
+          <rect x="322" y="48" width="256" height="52" rx="8" fill="#0f766e"/>
+          <text x="450" y="69" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">&#x1F513; DECRYPTS TLS HERE (L6 &rarr; L7)</text>
+          <text x="450" y="87" text-anchor="middle" font-size="10" fill="#ccfbf1">Reads HTTP paths/headers/cookies (L7)</text>
+          <line x1="584" y1="74" x2="746" y2="74" stroke="#b91c1c" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#ar)"/>
+          <text x="665" y="65" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c">Plain HTTP (L7)</text>
+          <text x="665" y="88" text-anchor="middle" font-size="9.5" fill="#475569">TCP :8080 (L4)</text>
+          <rect x="752" y="52" width="122" height="44" rx="6" fill="#fff" stroke="#64748b"/>
+          <text x="813" y="71" text-anchor="middle" font-size="10.5" font-weight="700">Pod :8080</text>
+          <text x="813" y="86" text-anchor="middle" font-size="9.5" fill="#475569">No TLS needed</text>
+
+          <!-- ROW 2: RE-ENCRYPT -->
+          <rect x="12" y="120" width="876" height="72" rx="10" fill="#eff6ff" stroke="#bfdbfe"/>
+          <text x="26" y="139" font-size="11.5" font-weight="700" fill="#0066cc">2. RE-ENCRYPT</text>
+          <text x="26" y="154" font-size="10" fill="#475569">(end-to-end)</text>
+          <rect x="26" y="160" width="110" height="24" rx="5" fill="#fff" stroke="#0066cc"/>
+          <text x="81" y="176" text-anchor="middle" font-size="10" font-weight="700" fill="#0066cc">&#x1F512; Encrypts (L6)</text>
+          <line x1="142" y1="156" x2="316" y2="156" stroke="#0f766e" stroke-width="3" marker-end="url(#ag)"/>
+          <text x="229" y="147" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">TLS Cert A (L6)</text>
+          <text x="229" y="170" text-anchor="middle" font-size="9.5" fill="#475569">TCP :443 (L4)</text>
+          <rect x="322" y="130" width="256" height="52" rx="8" fill="#0066cc"/>
+          <text x="450" y="151" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">&#x1F513; Decrypts (L7) &amp; &#x1F512; Re-encrypts (L6)</text>
+          <text x="450" y="169" text-anchor="middle" font-size="10" fill="#dbeafe">Sees HTTP L7, then opens new TLS B</text>
+          <line x1="584" y1="156" x2="746" y2="156" stroke="#0f766e" stroke-width="3" marker-end="url(#ag)"/>
+          <text x="665" y="147" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">TLS Cert B (L6)</text>
+          <text x="665" y="170" text-anchor="middle" font-size="9.5" fill="#475569">TCP :8443 (L4)</text>
+          <rect x="752" y="134" width="122" height="44" rx="6" fill="#fff" stroke="#0066cc"/>
+          <text x="813" y="153" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0066cc">&#x1F513; Decrypts (L6)</text>
+          <text x="813" y="168" text-anchor="middle" font-size="9.5" fill="#475569">Pod :8443</text>
+
+          <!-- ROW 3: PASSTHROUGH -->
+          <rect x="12" y="202" width="876" height="72" rx="10" fill="#f5f3ff" stroke="#ddd6fe"/>
+          <text x="26" y="221" font-size="11.5" font-weight="700" fill="#6d28d9">3. PASSTHROUGH</text>
+          <text x="26" y="236" font-size="10" fill="#475569">(untouched)</text>
+          <rect x="26" y="242" width="110" height="24" rx="5" fill="#fff" stroke="#6d28d9"/>
+          <text x="81" y="258" text-anchor="middle" font-size="10" font-weight="700" fill="#6d28d9">&#x1F512; Encrypts (L6)</text>
+          <line x1="142" y1="238" x2="316" y2="238" stroke="#0f766e" stroke-width="3" marker-end="url(#ag)"/>
+          <text x="229" y="229" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">TLS Pod Cert (L6)</text>
+          <text x="229" y="252" text-anchor="middle" font-size="9.5" fill="#475569">TCP :443 + SNI (L4)</text>
+          <rect x="322" y="212" width="256" height="52" rx="8" fill="#6d28d9"/>
+          <text x="450" y="233" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">NO DECRYPTION &mdash; L4 TCP ONLY</text>
+          <text x="450" y="251" text-anchor="middle" font-size="10" fill="#ede9fe">Reads SNI hostname, forwards blind</text>
+          <line x1="584" y1="238" x2="746" y2="238" stroke="#0f766e" stroke-width="3" marker-end="url(#ag)"/>
+          <text x="665" y="229" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">Same TLS (L6)</text>
+          <text x="665" y="252" text-anchor="middle" font-size="9.5" fill="#475569">TCP :8443 (L4)</text>
+          <rect x="752" y="216" width="122" height="44" rx="6" fill="#fff" stroke="#6d28d9"/>
+          <text x="813" y="235" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6d28d9">&#x1F513; DECRYPTS (L6)</text>
+          <text x="813" y="250" text-anchor="middle" font-size="9.5" fill="#475569">Pod owns TLS/mTLS</text>
         </svg>
       </div>
     </div>
     <div class="part">
-      <div class="part-label"><span>2</span> Commands &amp; YAML</div>
-      <div class="grid-2">
-        <div><div class="code-title">Commands</div><pre>oc expose svc/web-v2         # plain HTTP
-oc create route edge web --service=web \
-  --insecure-policy=Redirect</pre></div>
-        <div><div class="code-title">YAML (route/web)</div><pre>apiVersion: route.openshift.io/v1
+      <div class="part-label"><span>2</span> 3 YAML Examples (Side by Side)</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px">
+        <div>
+          <div class="code-title">Edge (route/web)</div>
+          <pre>apiVersion: route.openshift.io/v1
 kind: Route
-metadata: { name: web }
+metadata:
+  name: web
 spec:
-  to: { kind: Service, name: web }
+  port:
+    targetPort: http
+  to:
+    kind: Service
+    name: web
   tls:
     termination: edge
-    insecureEdgeTerminationPolicy: Redirect</pre></div>
+    insecureEdgeTerminationPolicy: Redirect</pre>
+        </div>
+        <div>
+          <div class="code-title">Re-encrypt</div>
+          <pre>apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: web-reencrypt
+spec:
+  port:
+    targetPort: https
+  to:
+    kind: Service
+    name: web-tls
+  tls:
+    termination: reencrypt
+    destinationCACertificate: |
+      -----BEGIN CERTIFICATE-----
+      ...pod/service CA cert...
+      -----END CERTIFICATE-----</pre>
+        </div>
+        <div>
+          <div class="code-title">Passthrough</div>
+          <pre>apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: web-passthrough
+spec:
+  port:
+    targetPort: https
+  to:
+    kind: Service
+    name: web-mtls
+  tls:
+    termination: passthrough
+    insecureEdgeTerminationPolicy: Redirect</pre>
+        </div>
       </div>
+    </div>
+    <div class="part">
+      <div class="part-label"><span>2b</span> When to Use Each Route</div>
+      <table style="width:100%;border-collapse:collapse;font-size:.83rem">
+        <tr style="background:#f1f5f9">
+          <th style="border:1px solid #e2e8f0;padding:7px 10px;text-align:left;width:18%">Route Type</th>
+          <th style="border:1px solid #e2e8f0;padding:7px 10px;text-align:left;width:44%">When to use it</th>
+          <th style="border:1px solid #e2e8f0;padding:7px 10px;text-align:left">One-line takeaway</th>
+        </tr>
+        <tr>
+          <td style="border:1px solid #e2e8f0;padding:7px 10px"><b style="color:#0f766e">Edge</b></td>
+          <td style="border:1px solid #e2e8f0;padding:7px 10px">Standard web apps, REST APIs, dashboards (like <code>route/web</code>)</td>
+          <td style="border:1px solid #e2e8f0;padding:7px 10px">Use <b>90% of the time</b> &mdash; simplest setup</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #e2e8f0;padding:7px 10px"><b style="color:#0066cc">Re-encrypt</b></td>
+          <td style="border:1px solid #e2e8f0;padding:7px 10px">Banking, healthcare, PCI/HIPAA, zero-trust (no plain HTTP inside cluster)</td>
+          <td style="border:1px solid #e2e8f0;padding:7px 10px">Encrypted everywhere + Router still sees HTTP (L7)</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #e2e8f0;padding:7px 10px"><b style="color:#6d28d9">Passthrough</b></td>
+          <td style="border:1px solid #e2e8f0;padding:7px 10px">mTLS, strict end-to-end compliance, or non-HTTP TLS protocols</td>
+          <td style="border:1px solid #e2e8f0;padding:7px 10px">Router never peeks &mdash; Pod owns TLS directly</td>
+        </tr>
+      </table>
     </div>
     <div class="part">
       <div class="part-label"><span>3</span> OpenShift UI (Core platform)</div>
       <div class="ui-mock">
         <div class="ui-side"><div class="on">Networking &rsaquo; Routes</div></div>
         <div class="ui-body">
-          <div class="ui-path">Core platform &rsaquo; Networking &rsaquo; Routes</div>
+          <div class="ui-path">Core platform &rsaquo; Networking &rsaquo; Routes &rsaquo; Create Route</div>
           <div class="ui-btns"><span class="ui-btn primary">Create Route</span><span class="ui-btn">Edit Route</span><span class="ui-btn">Location URL &nearr;</span></div>
         </div>
       </div>
@@ -394,37 +518,44 @@ spec:
   <!-- 6. SCC -->
   <section class="topic" id="t6">
     <div class="topic-head">
-      <h2>6. SCC &mdash; Security Context Constraints</h2>
-      <span class="delta">restricted-v2 &rarr; nonroot-v2 &rarr; anyuid &rarr; privileged</span>
+      <h2>6. SCC &mdash; Security Context Constraints (Permission Ladder)</h2>
+      <span class="delta">Stamped on the Pod &bull; You only get ONE badge</span>
     </div>
     <div class="part">
-      <div class="part-label"><span>1</span> Infra Diagram (One Glance)</div>
+      <div class="part-label"><span>1</span> Infra Diagram (One Glance: Safest &rarr; Most Privileged Ladder)</div>
       <div class="svg-wrap">
-        <svg viewBox="0 0 860 76" width="100%" xmlns="http://www.w3.org/2000/svg" style="min-width:600px">
-          <rect x="10" y="12" width="190" height="52" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
-          <text x="105" y="34" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">restricted-v2 (default)</text>
-          <text x="105" y="51" text-anchor="middle" font-size="10">Random UID (1012130000)</text>
-          <text x="215" y="42" text-anchor="middle">&rarr;</text>
-          <rect x="230" y="12" width="190" height="52" rx="8" fill="#eff6ff" stroke="#0066cc" stroke-width="2"/>
-          <text x="325" y="34" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0066cc">nonroot-v2</text>
-          <text x="325" y="51" text-anchor="middle" font-size="10">Any non-0 UID</text>
-          <text x="435" y="42" text-anchor="middle">&rarr;</text>
-          <rect x="450" y="12" width="190" height="52" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
-          <text x="545" y="34" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">anyuid</text>
-          <text x="545" y="51" text-anchor="middle" font-size="10">Allows root (UID 0)</text>
-          <text x="655" y="42" text-anchor="middle">&rarr;</text>
-          <rect x="670" y="12" width="180" height="52" rx="8" fill="#fef2f2" stroke="#cc0000" stroke-width="2"/>
-          <text x="760" y="34" text-anchor="middle" font-size="11.5" font-weight="700" fill="#cc0000">privileged</text>
-          <text x="760" y="51" text-anchor="middle" font-size="10">Full host access</text>
+        <svg viewBox="0 0 860 112" width="100%" xmlns="http://www.w3.org/2000/svg" style="min-width:600px">
+          <text x="10" y="18" font-size="10.5" font-weight="700" fill="#475569">Your Pod only gets ONE badge &mdash; OpenShift picks the safest one that works:</text>
+          <rect x="10" y="28" width="190" height="58" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="2.5"/>
+          <text x="105" y="49" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">1. restricted-v2 (default)</text>
+          <text x="105" y="66" text-anchor="middle" font-size="10">Random UID (1012130000)</text>
+          <text x="105" y="80" text-anchor="middle" font-size="9.5" fill="#0f766e" font-weight="700">&#x2713; 95% of apps (your web Pod)</text>
+          <text x="215" y="61" text-anchor="middle" fill="#64748b">&rarr;</text>
+          <rect x="230" y="28" width="190" height="58" rx="8" fill="#eff6ff" stroke="#0066cc" stroke-width="2"/>
+          <text x="325" y="49" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0066cc">2. nonroot-v2</text>
+          <text x="325" y="66" text-anchor="middle" font-size="10">Any non-0 UID (e.g. 1001)</text>
+          <text x="325" y="80" text-anchor="middle" font-size="9.5" fill="#475569">App picks its own UID</text>
+          <text x="435" y="61" text-anchor="middle" fill="#64748b">&rarr;</text>
+          <rect x="450" y="28" width="190" height="58" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+          <text x="545" y="49" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">3. anyuid</text>
+          <text x="545" y="66" text-anchor="middle" font-size="10">Allows root (UID 0)</text>
+          <text x="545" y="80" text-anchor="middle" font-size="9.5" fill="#475569">Legacy images (stock nginx)</text>
+          <text x="655" y="61" text-anchor="middle" fill="#64748b">&rarr;</text>
+          <rect x="670" y="28" width="180" height="58" rx="8" fill="#fef2f2" stroke="#cc0000" stroke-width="2"/>
+          <text x="760" y="49" text-anchor="middle" font-size="11.5" font-weight="700" fill="#cc0000">4. privileged</text>
+          <text x="760" y="66" text-anchor="middle" font-size="10">Full host access</text>
+          <text x="760" y="80" text-anchor="middle" font-size="9.5" fill="#cc0000">Cluster infra only</text>
+          <text x="430" y="105" text-anchor="middle" font-size="10" fill="#475569"><b>Deployment or Pod?</b> You leave Deployment clean &mdash; OpenShift stamps <code>openshift.io/scc</code> onto the <b>running Pod</b>.</text>
         </svg>
       </div>
     </div>
     <div class="part">
-      <div class="part-label"><span>2</span> Commands &amp; YAML</div>
+      <div class="part-label"><span>2</span> Commands &amp; YAML (Stamped on the Pod)</div>
       <div class="grid-2">
         <div><div class="code-title">Commands</div><pre>oc get pod &lt;pod&gt; -o yaml | grep scc
+# openshift.io/scc: restricted-v2
 oc adm policy add-scc-to-user anyuid -z my-sa</pre></div>
-        <div><div class="code-title">Injected Pod YAML</div><pre>metadata:
+        <div><div class="code-title">Auto-injected Pod YAML</div><pre>metadata:
   annotations:
     openshift.io/scc: restricted-v2
 spec:
@@ -433,13 +564,22 @@ spec:
     fsGroup: 1012130000</pre></div>
       </div>
     </div>
-    <div class="part">
+        <div class="part" style="background:#f8fafc">
+      <div class="part-label"><span>2b</span> How OpenShift Decides What SCC to Stamp</div>
+      <ul style="margin:0;padding-left:18px;font-size:.84rem;line-height:1.55">
+        <li><b>You don't write <code>scc:</code> directly in YAML</b> &mdash; you write what the Pod needs in <code>spec.securityContext</code> (e.g. <code>runAsUser: 0</code>) and grant the <code>ServiceAccount</code> that SCC via RBAC.</li>
+        <li><b>If you leave <code>securityContext</code> blank:</b> OpenShift automatically stamps <b><code>restricted-v2</code></b> (random UID, non-root).</li>
+        <li><b>If you specify <code>securityContext</code>:</b> OpenShift still validates it &mdash; stamps the <b>safest allowed SCC</b> that fits (e.g. <code>web-custom-1-build</code> &rarr; <code>privileged</code>), or <b>blocks the Pod</b> if none allow it.</li>
+      </ul>
+    </div>
+<div class="part">
       <div class="part-label"><span>3</span> OpenShift UI (Core platform)</div>
       <div class="ui-mock">
-        <div class="ui-side"><div class="on">Workloads &rsaquo; Pods</div></div>
+        <div class="ui-side"><div class="on">Workloads &rsaquo; Pods</div><div>Administration &rsaquo; SCC</div></div>
         <div class="ui-body">
-          <div class="ui-path">Core platform &rsaquo; Workloads &rsaquo; Pods &rsaquo; YAML tab (or Administration &rsaquo; SCC)</div>
-          <div class="ui-btns"><span class="ui-btn">YAML tab</span><span class="ui-btn">Events tab</span></div>
+          <div class="ui-path">1. Sandbox: Core platform &rsaquo; Workloads &rsaquo; Pods &rsaquo; &lt;web pod&gt; &rsaquo; YAML tab (search <code>scc</code>)</div>
+          <div style="margin-top:4px;font-size:.77rem;color:#475569">2. Admin: <b>Core platform &rsaquo; Administration &rsaquo; Security Context Constraints</b> (or Home &rsaquo; Search).</div>
+          <div class="ui-btns"><span class="ui-btn">Pod &rsaquo; YAML tab</span><span class="ui-btn">Pod &rsaquo; Events tab</span></div>
         </div>
       </div>
     </div>
@@ -482,7 +622,37 @@ oc rollout restart deploy/web</pre></div>
     rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }</pre></div>
       </div>
     </div>
-    <div class="part">
+        <div class="part" style="background:#f8fafc">
+      <div class="part-label"><span>2b</span> <code>oc rollout restart</code> vs <code>oc scale 0 &rarr; 4</code></div>
+      <table style="width:100%;border-collapse:collapse;font-size:.82rem">
+        <tr style="background:#f1f5f9">
+          <th style="border:1px solid #e2e8f0;padding:6px 10px;text-align:left;width:22%"></th>
+          <th style="border:1px solid #e2e8f0;padding:6px 10px;text-align:left"><code>oc rollout restart deploy/web</code></th>
+          <th style="border:1px solid #e2e8f0;padding:6px 10px;text-align:left"><code>oc scale --replicas=0 &rarr; 4</code></th>
+        </tr>
+        <tr>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px"><b>Downtime</b></td>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px"><b>Zero downtime</b> &mdash; new Pod starts &amp; becomes Ready before old Pod stops</td>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px"><b>Full outage</b> &mdash; traffic gets <code>503</code> while replicas = <code>0</code></td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px"><b>ReplicaSet</b></td>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px">Creates a <b>new ReplicaSet</b> (adds <code>restartedAt</code> annotation)</td>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px">Reuses the <b>same ReplicaSet</b></td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px"><b>Rollback</b></td>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px">Clean rollback via <code>oc rollout undo</code></td>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px">No new revision history</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px"><b>Job / Flag</b></td>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px"><b>Fresh Pods</b> (picks up new ConfigMap)</td>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px"><b>Pod count</b> only (always use <code>--replicas=4</code>)</td>
+        </tr>
+      </table>
+    </div>
+<div class="part">
       <div class="part-label"><span>3</span> OpenShift UI (Core platform)</div>
       <div class="ui-mock">
         <div class="ui-side"><div class="on">Workloads &rsaquo; Deployments</div></div>
@@ -528,7 +698,85 @@ subjects: [{ kind: User, name: bob }]
 roleRef: { kind: ClusterRole, name: view }</pre></div>
       </div>
     </div>
-    <div class="part">
+        <div class="part" style="background:#f8fafc">
+      <div class="part-label"><span>2b</span> Vanilla Kubernetes RBAC vs OpenShift RBAC</div>
+      <p style="margin:0 0 8px;font-size:.83rem;color:#334155"><b>Core engine is the SAME</b> (<code>Role</code>, <code>ClusterRole</code>, <code>RoleBinding</code>, <code>ClusterRoleBinding</code>, <code>ServiceAccount</code>). OpenShift adds 4 conveniences on top:</p>
+      <table style="width:100%;border-collapse:collapse;font-size:.82rem">
+        <tr style="background:#f1f5f9">
+          <th style="border:1px solid #e2e8f0;padding:6px 10px;text-align:left;width:24%">Feature</th>
+          <th style="border:1px solid #e2e8f0;padding:6px 10px;text-align:left">Vanilla Kubernetes</th>
+          <th style="border:1px solid #e2e8f0;padding:6px 10px;text-align:left">OpenShift</th>
+        </tr>
+        <tr>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px"><b>CLI shortcuts</b></td>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px">Write YAML or <code>kubectl create rolebinding</code></td>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px"><code>oc adm policy add-role-to-user</code> &amp; <code>who-can</code></td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px"><b>Default Roles</b></td>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px"><code>view</code>, <code>edit</code>, <code>admin</code>, <code>cluster-admin</code></td>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px">Same + OpenShift-aware (includes <code>Routes</code>, <code>BuildConfigs</code>, <code>ImageStreams</code>)</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px"><b>Pod Security (SCC)</b></td>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px">Separate (Pod Security Admission labels)</td>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px"><b>Tied to RBAC</b> &mdash; SCCs are granted to <code>ServiceAccounts</code> via RoleBindings</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px"><b>Project Isolation</b></td>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px">Manual Namespace + RBAC setup</td>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px"><code>oc new-project</code> auto-grants you <code>admin</code> in that Project</td>
+        </tr>
+      </table>
+    </div>
+    <div class="part" style="background:#f8fafc">
+      <div class="part-label"><span>2c</span> Step by Step: Create User/SA &rarr; Role &rarr; RoleBinding</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px">
+        <div>
+          <div class="code-title">Step 1: Identity (WHO)</div>
+          <pre># Human User (cluster-admin)
+oc create user bob
+# Pod/App SA (in project)
+oc create sa app-reader
+
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: app-reader
+  namespace: melwanne-dev</pre>
+        </div>
+        <div>
+          <div class="code-title">Step 2: Role (WHAT)</div>
+          <pre># oc apply -f pod-reader.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pod-reader
+  namespace: melwanne-dev
+rules:
+- apiGroups: [""]
+  resources: ["pods"]
+  verbs: ["get", "list", "watch"]</pre>
+        </div>
+        <div>
+          <div class="code-title">Step 3: RoleBinding (GLUE)</div>
+          <pre># oc apply -f bob-binding.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: bob-pod-reader
+  namespace: melwanne-dev
+subjects:
+- kind: User # or ServiceAccount
+  name: bob
+roleRef:
+  kind: Role
+  name: pod-reader
+  apiGroup: rbac.authorization.k8s.io</pre>
+        </div>
+      </div>
+    </div>
+<div class="part">
       <div class="part-label"><span>3</span> OpenShift UI (Core platform)</div>
       <div class="ui-mock">
         <div class="ui-side"><div class="on">User Management</div></div>
@@ -547,17 +795,107 @@ roleRef: { kind: ClusterRole, name: view }</pre></div>
       <span class="delta">Plain HTTP route vs Edge TLS route/web</span>
     </div>
     <div class="part">
-      <div class="part-label"><span>1</span> Infra Diagram (One Glance)</div>
+      <div class="part-label"><span>1</span> Infra Diagram (One Glance: NO Route vs WITH Route)</div>
       <div class="svg-wrap">
-        <svg viewBox="0 0 860 76" width="100%" xmlns="http://www.w3.org/2000/svg" style="min-width:600px">
-          <rect x="10" y="12" width="250" height="52" rx="8" fill="#eff6ff" stroke="#0066cc" stroke-width="2"/>
-          <text x="135" y="42" text-anchor="middle" font-size="11.5" font-weight="700">manifests/web-v2.yaml</text>
-          <text x="285" y="42" text-anchor="middle">&rarr;</text>
-          <rect x="310" y="12" width="240" height="52" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
-          <text x="430" y="42" text-anchor="middle" font-size="11.5" font-weight="700">deploy/web-v2 + svc/web-v2</text>
-          <text x="575" y="42" text-anchor="middle">&rarr;</text>
-          <rect x="600" y="12" width="250" height="52" rx="8" fill="#fef2f2" stroke="#cc0000" stroke-width="2"/>
-          <text x="725" y="42" text-anchor="middle" font-size="11.5" font-weight="700">HTTP route/web-v2 (no TLS)</text>
+        <svg viewBox="0 0 900 272" width="100%" xmlns="http://www.w3.org/2000/svg" style="min-width:680px">
+          <defs>
+            <marker id="ag9" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#0f766e"/></marker>
+            <marker id="as9" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#475569"/></marker>
+            <marker id="ar9" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#b91c1c"/></marker>
+          </defs>
+
+          <!-- Column Headers -->
+          <text x="84" y="20" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">OUTSIDE CLUSTER</text>
+          <text x="545" y="20" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">INSIDE CLUSTER &mdash; PROJECT: melwanne-dev</text>
+
+          <!-- ROW A: NO ROUTE -->
+          <rect x="12" y="30" width="876" height="102" rx="10" fill="#fef2f2" stroke="#fecaca"/>
+          <text x="26" y="49" font-size="11.5" font-weight="700" fill="#b91c1c">A. NO ROUTE</text>
+          <text x="122" y="49" font-size="10" fill="#64748b">(after: oc apply -f ocp-lab/manifests/web-v2.yaml)</text>
+
+          <!-- Dashed cluster boundary -->
+          <rect x="212" y="57" width="664" height="65" rx="8" fill="#ffffff" fill-opacity="0.7" stroke="#94a3b8" stroke-dasharray="5,4"/>
+
+          <!-- Browser -->
+          <rect x="24" y="65" width="120" height="48" rx="7" fill="#fff" stroke="#64748b" stroke-width="1.5"/>
+          <text x="84" y="86" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Browser</text>
+          <text x="84" y="102" text-anchor="middle" font-size="9.5" fill="#64748b">External user</text>
+
+          <!-- Blocked line -->
+          <line x1="146" y1="89" x2="218" y2="89" stroke="#b91c1c" stroke-width="2.5" stroke-dasharray="4,3"/>
+          <circle cx="182" cy="89" r="11" fill="#b91c1c"/>
+          <text x="182" y="93" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">&times;</text>
+          <text x="182" y="116" text-anchor="middle" font-size="9" font-weight="700" fill="#b91c1c">Blocked!</text>
+
+          <!-- Missing Route placeholder -->
+          <rect x="226" y="66" width="150" height="46" rx="7" fill="#f8fafc" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="5,4"/>
+          <text x="301" y="86" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b91c1c">No Route yet</text>
+          <text x="301" y="101" text-anchor="middle" font-size="9" fill="#64748b">Internal cluster only</text>
+
+          <!-- Service -->
+          <rect x="410" y="66" width="152" height="46" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+          <text x="486" y="85" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">svc/web-v2</text>
+          <text x="486" y="101" text-anchor="middle" font-size="9.2" fill="#475569">172.30.107.77:8080</text>
+
+          <line x1="562" y1="89" x2="597" y2="89" stroke="#475569" stroke-width="2" marker-end="url(#as9)"/>
+
+          <!-- Pod -->
+          <rect x="603" y="66" width="132" height="46" rx="7" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.8"/>
+          <text x="669" y="85" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6d28d9">pod/web-v2</text>
+          <text x="669" y="101" text-anchor="middle" font-size="9.2" fill="#475569">1/1 Running :8080</text>
+
+          <line x1="762" y1="89" x2="739" y2="89" stroke="#475569" stroke-width="1.8" marker-end="url(#as9)"/>
+
+          <!-- ConfigMap -->
+          <rect x="764" y="66" width="100" height="46" rx="7" fill="#eff6ff" stroke="#0066cc" stroke-width="1.8"/>
+          <text x="814" y="85" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0066cc">cm/web-v2-page</text>
+          <text x="814" y="101" text-anchor="middle" font-size="8.8" fill="#475569">&ldquo;version 2&rdquo;</text>
+
+          <!-- ROW B: WITH ROUTE -->
+          <rect x="12" y="142" width="876" height="102" rx="10" fill="#f0fdfa" stroke="#99f6e4"/>
+          <text x="26" y="161" font-size="11.5" font-weight="700" fill="#0f766e">B. WITH ROUTE</text>
+          <text x="132" y="161" font-size="10" fill="#475569">(after: oc expose svc/web-v2)</text>
+
+          <!-- Dashed cluster boundary -->
+          <rect x="212" y="169" width="664" height="65" rx="8" fill="#ffffff" fill-opacity="0.7" stroke="#0f766e" stroke-dasharray="5,4"/>
+
+          <!-- Browser -->
+          <rect x="24" y="177" width="120" height="48" rx="7" fill="#fff" stroke="#0f766e" stroke-width="1.8"/>
+          <text x="84" y="198" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Browser</text>
+          <text x="84" y="214" text-anchor="middle" font-size="9.5" fill="#0f766e">HTTP :80</text>
+
+          <!-- Green allowed line -->
+          <line x1="146" y1="201" x2="220" y2="201" stroke="#0f766e" stroke-width="2.8" marker-end="url(#ag9)"/>
+          <text x="182" y="192" text-anchor="middle" font-size="9.2" font-weight="700" fill="#0f766e">HTTP</text>
+
+          <!-- Route box -->
+          <rect x="226" y="178" width="150" height="46" rx="7" fill="#d97706"/>
+          <text x="301" y="197" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">route/web-v2</text>
+          <text x="301" y="212" text-anchor="middle" font-size="9" fill="#fef3c7">Plain HTTP (no TLS!)</text>
+
+          <line x1="376" y1="201" x2="404" y2="201" stroke="#0f766e" stroke-width="2.2" marker-end="url(#ag9)"/>
+
+          <!-- Service -->
+          <rect x="410" y="178" width="152" height="46" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+          <text x="486" y="197" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">svc/web-v2</text>
+          <text x="486" y="213" text-anchor="middle" font-size="9.2" fill="#475569">172.30.107.77:8080</text>
+
+          <line x1="562" y1="201" x2="597" y2="201" stroke="#0f766e" stroke-width="2.2" marker-end="url(#ag9)"/>
+
+          <!-- Pod -->
+          <rect x="603" y="178" width="132" height="46" rx="7" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.8"/>
+          <text x="669" y="197" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6d28d9">pod/web-v2</text>
+          <text x="669" y="213" text-anchor="middle" font-size="9.2" fill="#475569">1/1 Running :8080</text>
+
+          <line x1="762" y1="201" x2="739" y2="201" stroke="#475569" stroke-width="1.8" marker-end="url(#as9)"/>
+
+          <!-- ConfigMap -->
+          <rect x="764" y="178" width="100" height="46" rx="7" fill="#eff6ff" stroke="#0066cc" stroke-width="1.8"/>
+          <text x="814" y="197" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0066cc">cm/web-v2-page</text>
+          <text x="814" y="213" text-anchor="middle" font-size="8.8" fill="#475569">&ldquo;version 2&rdquo;</text>
+
+          <!-- Footer takeaway -->
+          <text x="450" y="261" text-anchor="middle" font-size="10" fill="#334155"><b>Public URL:</b> http://web-v2-melwanne-dev.apps.rm3.7wse.p1.openshiftapps.com &rarr; <b>&ldquo;Hello from version 2&rdquo;</b> &nbsp;|&nbsp; For HTTPS Edge TLS, use <code>oc create route edge</code> or YAML (like <code>route/web</code>).</text>
         </svg>
       </div>
     </div>
@@ -571,7 +909,93 @@ curl http://web-v2-melwanne-dev.apps.rm3.7wse.p1.openshiftapps.com</pre></div>
 Hello from version 2</pre></div>
       </div>
     </div>
-    <div class="part">
+        <div class="part" style="background:#f8fafc">
+      <div class="part-label"><span>2b</span> Side-by-Side Note &amp; Why <code>oc expose</code> vs <code>oc apply</code>?</div>
+      <ul style="margin:0;padding-left:18px;font-size:.83rem;line-height:1.55">
+        <li><b>Second separate app:</b> <code>web-v2</code> runs <b>side-by-side</b> with <code>web</code> in <code>melwanne-dev</code> (does not touch <code>web</code>).</li>
+        <li><b>What <code>web-v2.yaml</code> created:</b> <code>configmap/web-v2-page</code>, <code>deployment/web-v2</code>, and <code>service/web-v2</code> &mdash; <b>no Route</b> inside it yet.</li>
+        <li><b><code>oc apply</code> (production):</b> Best when you want <b>Edge TLS + Redirect</b> (like <code>route/web</code>) in Git.</li>
+        <li><b><code>oc expose svc/web-v2</code> (shortcut):</b> Creates a Route in 1 word for fast testing &mdash; catch: it creates <b>plain HTTP (no TLS)</b>.</li>
+      </ul>
+    </div>
+    <div class="part" style="background:#f8fafc">
+      <div class="part-label"><span>2c</span> Full <code>manifests/web-v2.yaml</code></div>
+      <pre style="max-height:320px;overflow-y:auto">apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-v2-page
+  labels:
+    lab: ocp
+data:
+  index.html: |
+    Hello from version 2
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-v2
+  labels:
+    lab: ocp
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: web-v2
+  template:
+    metadata:
+      labels:
+        app: web-v2
+        lab: ocp
+    spec:
+      containers:
+        - name: httpd
+          image: registry.access.redhat.com/ubi9/httpd-24:latest
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 5
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi
+          volumeMounts:
+            - name: page
+              mountPath: /var/www/html
+      volumes:
+        - name: page
+          configMap:
+            name: web-v2-page
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-v2
+  labels:
+    lab: ocp
+spec:
+  selector:
+    app: web-v2
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080</pre>
+    </div>
+<div class="part">
       <div class="part-label"><span>3</span> OpenShift UI (Core platform)</div>
       <div class="ui-mock">
         <div class="ui-side"><div class="on">Networking &rsaquo; Routes</div></div>
@@ -586,29 +1010,142 @@ Hello from version 2</pre></div>
   <!-- 10. BUILDCONFIG -->
   <section class="topic" id="t10">
     <div class="topic-head">
-      <h2>10. <code>BuildConfig</code> + <code>ImageStream</code> &mdash; In-Cluster Builds</h2>
-      <span class="delta">No local Docker &bull; No Docker Hub</span>
+      <h2>10. <code>BuildConfig</code> + <code>ImageStream</code> &mdash; In-Cluster CI/CD</h2>
+      <span class="delta">No external Jenkins/GHA &bull; No Docker Hub</span>
     </div>
+
     <div class="part">
-      <div class="part-label"><span>1</span> Infra Diagram (One Glance)</div>
+      <div class="part-label"><span>1</span> Comparison Diagram (One Glance: Jenkins vs GitHub Actions vs OpenShift)</div>
       <div class="svg-wrap">
-        <svg viewBox="0 0 860 76" width="100%" xmlns="http://www.w3.org/2000/svg" style="min-width:600px">
-          <rect x="10" y="12" width="190" height="52" rx="8" fill="#eff6ff" stroke="#0066cc" stroke-width="2"/>
-          <text x="105" y="42" text-anchor="middle" font-size="11.5" font-weight="700">docker-build/</text>
-          <text x="218" y="42" text-anchor="middle">&rarr;</text>
-          <rect x="235" y="12" width="200" height="52" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
-          <text x="335" y="42" text-anchor="middle" font-size="11.5" font-weight="700">bc/web-custom (Kitchen)</text>
-          <text x="453" y="42" text-anchor="middle">&rarr;</text>
-          <rect x="470" y="12" width="190" height="52" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
-          <text x="565" y="42" text-anchor="middle" font-size="11.5" font-weight="700">is/web-custom (Menu)</text>
-          <text x="678" y="42" text-anchor="middle">&rarr;</text>
-          <rect x="695" y="12" width="155" height="52" rx="8" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2"/>
-          <text x="772" y="42" text-anchor="middle" font-size="11.5" font-weight="700">HTTP 200 OK</text>
+        <svg viewBox="0 0 900 245" width="100%" xmlns="http://www.w3.org/2000/svg" style="min-width:680px">
+          <defs>
+            <marker id="a10s" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#64748b"/></marker>
+            <marker id="a10g" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#0f766e"/></marker>
+          </defs>
+
+          <!-- Column Headers -->
+          <text x="195" y="20" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">1. DEFINITION</text>
+          <text x="355" y="20" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">2. BUILD RUN</text>
+          <text x="515" y="20" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">3. REGISTRY</text>
+          <text x="670" y="20" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">4. DEPLOY TRIGGER</text>
+          <text x="815" y="20" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">5. LIVE APP</text>
+
+          <!-- Row 1: Jenkins -->
+          <rect x="10" y="30" width="880" height="60" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+          <text x="24" y="64" font-size="11.5" font-weight="700" fill="#334155">Jenkins</text>
+          <rect x="125" y="40" width="140" height="40" rx="6" fill="#fff" stroke="#64748b"/>
+          <text x="195" y="57" text-anchor="middle" font-size="10" font-weight="700">Jenkinsfile</text>
+          <text x="195" y="72" text-anchor="middle" font-size="9" fill="#64748b">Job config</text>
+          <line x1="265" y1="60" x2="282" y2="60" stroke="#64748b" stroke-width="1.8" marker-end="url(#a10s)"/>
+          <rect x="285" y="40" width="140" height="40" rx="6" fill="#fff" stroke="#64748b"/>
+          <text x="355" y="57" text-anchor="middle" font-size="10" font-weight="700">Build #1</text>
+          <text x="355" y="72" text-anchor="middle" font-size="9" fill="#64748b">Jenkins Agent</text>
+          <line x1="425" y1="60" x2="442" y2="60" stroke="#64748b" stroke-width="1.8" marker-end="url(#a10s)"/>
+          <rect x="445" y="40" width="140" height="40" rx="6" fill="#fff" stroke="#64748b"/>
+          <text x="515" y="57" text-anchor="middle" font-size="10" font-weight="700">Docker Hub / ECR</text>
+          <text x="515" y="72" text-anchor="middle" font-size="9" fill="#64748b">External registry</text>
+          <line x1="585" y1="60" x2="602" y2="60" stroke="#64748b" stroke-width="1.8" marker-end="url(#a10s)"/>
+          <rect x="605" y="40" width="130" height="40" rx="6" fill="#fff" stroke="#64748b"/>
+          <text x="670" y="57" text-anchor="middle" font-size="10" font-weight="700">Deploy Stage</text>
+          <text x="670" y="72" text-anchor="middle" font-size="9" fill="#64748b">kubectl apply</text>
+          <line x1="735" y1="60" x2="752" y2="60" stroke="#64748b" stroke-width="1.8" marker-end="url(#a10s)"/>
+          <rect x="755" y="40" width="120" height="40" rx="6" fill="#fff" stroke="#64748b"/>
+          <text x="815" y="64" text-anchor="middle" font-size="10" font-weight="700">Deploy / Pods</text>
+
+          <!-- Row 2: GitHub Actions -->
+          <rect x="10" y="100" width="880" height="60" rx="8" fill="#eff6ff" stroke="#bfdbfe"/>
+          <text x="24" y="128" font-size="11.5" font-weight="700" fill="#1d4ed8">GitHub</text>
+          <text x="24" y="143" font-size="11.5" font-weight="700" fill="#1d4ed8">Actions</text>
+          <rect x="125" y="110" width="140" height="40" rx="6" fill="#fff" stroke="#3b82f6"/>
+          <text x="195" y="127" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">workflow.yml</text>
+          <text x="195" y="142" text-anchor="middle" font-size="9" fill="#64748b">.github/workflows/</text>
+          <line x1="265" y1="130" x2="282" y2="130" stroke="#64748b" stroke-width="1.8" marker-end="url(#a10s)"/>
+          <rect x="285" y="110" width="140" height="40" rx="6" fill="#fff" stroke="#3b82f6"/>
+          <text x="355" y="127" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">Run #1</text>
+          <text x="355" y="142" text-anchor="middle" font-size="9" fill="#64748b">GH-hosted Runner</text>
+          <line x1="425" y1="130" x2="442" y2="130" stroke="#64748b" stroke-width="1.8" marker-end="url(#a10s)"/>
+          <rect x="445" y="110" width="140" height="40" rx="6" fill="#fff" stroke="#3b82f6"/>
+          <text x="515" y="127" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">GHCR (ghcr.io)</text>
+          <text x="515" y="142" text-anchor="middle" font-size="9" fill="#64748b">External registry</text>
+          <line x1="585" y1="130" x2="602" y2="130" stroke="#64748b" stroke-width="1.8" marker-end="url(#a10s)"/>
+          <rect x="605" y="110" width="130" height="40" rx="6" fill="#fff" stroke="#3b82f6"/>
+          <text x="670" y="127" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">Deploy Job</text>
+          <text x="670" y="142" text-anchor="middle" font-size="9" fill="#64748b">kubectl set image</text>
+          <line x1="735" y1="130" x2="752" y2="130" stroke="#64748b" stroke-width="1.8" marker-end="url(#a10s)"/>
+          <rect x="755" y="110" width="120" height="40" rx="6" fill="#fff" stroke="#3b82f6"/>
+          <text x="815" y="134" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">Deploy / Pods</text>
+
+          <!-- Row 3: OpenShift (highlighted) -->
+          <rect x="10" y="170" width="880" height="62" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+          <text x="24" y="198" font-size="11.5" font-weight="700" fill="#0f766e">OpenShift</text>
+          <text x="24" y="213" font-size="9" font-weight="700" fill="#0f766e">(all inside cluster)</text>
+          <rect x="125" y="181" width="140" height="40" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+          <text x="195" y="198" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">BuildConfig</text>
+          <text x="195" y="213" text-anchor="middle" font-size="9" fill="#475569">bc/web-custom</text>
+          <line x1="265" y1="201" x2="282" y2="201" stroke="#0f766e" stroke-width="2" marker-end="url(#a10g)"/>
+          <rect x="285" y="181" width="140" height="40" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+          <text x="355" y="198" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">Build Pod</text>
+          <text x="355" y="213" text-anchor="middle" font-size="9" fill="#475569">web-custom-1-build</text>
+          <line x1="425" y1="201" x2="442" y2="201" stroke="#0f766e" stroke-width="2" marker-end="url(#a10g)"/>
+          <rect x="445" y="181" width="140" height="40" rx="6" fill="#0f766e"/>
+          <text x="515" y="198" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">ImageStream</text>
+          <text x="515" y="213" text-anchor="middle" font-size="9" fill="#ccfbf1">Internal Registry</text>
+          <line x1="585" y1="201" x2="602" y2="201" stroke="#0f766e" stroke-width="2" marker-end="url(#a10g)"/>
+          <rect x="605" y="181" width="130" height="40" rx="6" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.8"/>
+          <text x="670" y="198" text-anchor="middle" font-size="10" font-weight="700" fill="#6d28d9">AUTO Trigger</text>
+          <text x="670" y="213" text-anchor="middle" font-size="9" fill="#475569">Watches tag SHA</text>
+          <line x1="735" y1="201" x2="752" y2="201" stroke="#0f766e" stroke-width="2" marker-end="url(#a10g)"/>
+          <rect x="755" y="181" width="120" height="40" rx="6" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.8"/>
+          <text x="815" y="198" text-anchor="middle" font-size="10" font-weight="700" fill="#6d28d9">web-custom</text>
+          <text x="815" y="213" text-anchor="middle" font-size="9" fill="#475569">HTTP 200 OK</text>
         </svg>
       </div>
     </div>
+
+    <div class="part" style="background:#f8fafc">
+      <div class="part-label"><span>2a</span> Jenkins vs GitHub Actions vs OpenShift (At a Glance)</div>
+      <table style="width:100%;border-collapse:collapse;font-size:.82rem">
+        <tr style="background:#f1f5f9">
+          <th style="border:1px solid #e2e8f0;padding:6px 10px;text-align:left;width:21%">Stage</th>
+          <th style="border:1px solid #e2e8f0;padding:6px 10px;text-align:left">Jenkins</th>
+          <th style="border:1px solid #e2e8f0;padding:6px 10px;text-align:left">GitHub Actions</th>
+          <th style="border:1px solid #e2e8f0;padding:6px 10px;text-align:left">OpenShift (<code>melwanne-dev</code>)</th>
+        </tr>
+        <tr>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px"><b>Build definition</b></td>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px"><code>Jenkinsfile</code></td>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px"><code>workflow.yml</code></td>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px"><code>BuildConfig</code> (<code>bc/web-custom</code>)</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px"><b>Build runner</b></td>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px">Jenkins Agent</td>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px">GitHub Runner</td>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px">Temp Pod (<code>web-custom-1-build</code>)</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px"><b>Build logs</b></td>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px">Console Output</td>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px">Actions Run Log</td>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px"><code>oc logs build/web-custom-1</code></td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px"><b>Registry + Tag</b></td>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px">Docker Hub / ECR</td>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px">GHCR (<code>ghcr.io</code>)</td>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px"><code>ImageStream</code> + Internal Registry</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px"><b>Deploy step</b></td>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px">Scripted stage</td>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px">Deploy job</td>
+          <td style="border:1px solid #e2e8f0;padding:6px 10px"><b>Automatic</b> on new image SHA</td>
+        </tr>
+      </table>
+    </div>
+
     <div class="part">
-      <div class="part-label"><span>2</span> Commands &amp; YAML</div>
+      <div class="part-label"><span>2b</span> Commands &amp; YAML</div>
       <div class="grid-2">
         <div><div class="code-title">Commands</div><pre>oc new-build --name=web-custom --binary --strategy=docker
 oc start-build web-custom --from-dir=ocp-lab/docker-build --follow
@@ -623,18 +1160,87 @@ spec:
   output: { to: { kind: ImageStreamTag, name: web-custom:latest } }</pre></div>
       </div>
     </div>
-    <div class="part">
-      <div class="part-label"><span>3</span> OpenShift UI (Core platform)</div>
+
+        <div class="part">
+      <div class="part-label"><span>3</span> OpenShift UI (Core platform) &mdash; Where All CI/CD &amp; Reports Live</div>
       <div class="ui-mock">
-        <div class="ui-side"><div class="on">Builds</div></div>
+        <div class="ui-side">
+          <div>Home &rsaquo; Overview</div>
+          <div class="on">Builds</div>
+          <div style="padding-left:22px;font-size:.75rem;color:#fca5a5">&bull; BuildConfigs</div>
+          <div style="padding-left:22px;font-size:.75rem;color:#fca5a5">&bull; Builds (history/logs)</div>
+          <div style="padding-left:22px;font-size:.75rem;color:#fca5a5">&bull; ImageStreams</div>
+          <div>Pipelines (Tekton)*</div>
+          <div>Observe &rsaquo; Dashboards</div>
+        </div>
         <div class="ui-body">
-          <div class="ui-path">Core platform &rsaquo; Builds &rsaquo; BuildConfigs / ImageStreams</div>
-          <div class="ui-btns"><span class="ui-btn primary">Start Build</span><span class="ui-btn">Build Logs tab</span><span class="ui-btn">ImageStreams</span></div>
+          <div class="ui-path">Core platform &rsaquo; Builds &rsaquo; BuildConfigs &rsaquo; web-custom</div>
+          <ul style="margin:6px 0 8px;padding-left:18px;font-size:.79rem;line-height:1.5">
+            <li><b>Builds &rsaquo; BuildConfigs &rsaquo; web-custom:</b> Recipe + <b>Builds tab</b> (pass/fail report), <b>YAML</b>, <b>Events</b>, <b>Actions &rsaquo; Start Build</b>.</li>
+            <li><b>Builds &rsaquo; Builds &rsaquo; web-custom-1:</b> Full <b>Logs</b> (<code>STEP 1/4 &hellip; Push successful</code>), status, duration &amp; exit report.</li>
+            <li><b>Builds &rsaquo; ImageStreams &rsaquo; web-custom:</b> Tracks <code>latest</code> tag &amp; exact <code>sha256</code> digest in Internal Registry.</li>
+            <li><b>Observe &rsaquo; Dashboards / Home &rsaquo; Overview:</b> Cluster &amp; project health, activity, and resource reports.</li>
+            <li><b>Pipelines (optional):</b> Appears if <i>OpenShift Pipelines (Tekton)</i> is installed for full multi-stage CI/CD.</li>
+          </ul>
+          <div class="ui-btns">
+            <span class="ui-btn primary">Actions &rsaquo; Start Build</span>
+            <span class="ui-btn">BuildConfigs &rsaquo; Builds tab</span>
+            <span class="ui-btn">Builds &rsaquo; Logs</span>
+            <span class="ui-btn">ImageStreams &rsaquo; Tags</span>
+          </div>
+                    <div style="margin-top:10px;padding:9px 11px;background:#fff;border:1px solid #cbd5e1;border-left:4px solid #0f766e;border-radius:6px;font-size:.78rem;line-height:1.5">
+            <b style="color:#0f766e">How to Create Them in the UI (<code>Core platform</code>):</b>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:5px">
+              <div>
+                <b>1. Create a BuildConfig (Build):</b>
+                <ol style="margin:3px 0 0;padding-left:16px">
+                  <li>Go to <b>Builds &rsaquo; BuildConfigs</b></li>
+                  <li>Click <b>Create BuildConfig</b> (YAML editor opens)</li>
+                  <li>Paste <code>BuildConfig</code> spec &rarr; click <b>Create</b></li>
+                  <li>Click <b>Actions &rsaquo; Start Build</b> to run it</li>
+                </ol>
+              </div>
+              <div>
+                <b>2. Create an ImageStream:</b>
+                <ol style="margin:3px 0 0;padding-left:16px">
+                  <li>Go to <b>Builds &rsaquo; ImageStreams</b></li>
+                  <li>Click <b>Create ImageStream</b> (YAML editor opens)</li>
+                  <li>Set <code>metadata.name</code> (and optional <code>spec.tags</code>)</li>
+                  <li>Click <b>Create</b> (or let <code>oc new-build</code> auto-create it)</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:6px;font-size:.72rem;color:#64748b">*Note: In Red Hat Developer Sandbox, <b>Builds</b> is always available; <b>Pipelines</b> depends on cluster operators.</div>
         </div>
       </div>
     </div>
   </section>
 
 </div>
+<script>
+(function () {
+  var links = document.querySelectorAll('.toc a[href^="#"]');
+  function setActive(id) {
+    links.forEach(function (a) {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+    });
+  }
+  links.forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      var href = a.getAttribute('href');
+      var id = href.slice(1);
+      var target = document.getElementById(id);
+      if (target) {
+        e.preventDefault();
+        setActive(id);
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        try { history.replaceState(null, '', href); } catch (err) {}
+      }
+    });
+  });
+  if (links.length) setActive(links[0].getAttribute('href').slice(1));
+})();
+</script>
 </body>
 </html>

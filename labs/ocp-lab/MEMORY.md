@@ -251,3 +251,7 @@ For ALL future topics in `openshift_notes.html` (and regenerated `openshift_note
 3. **Part 3 — OpenShift UI (`Core platform`):** Exact sidebar path (`Core platform › ...`), highlighted mini-sidebar mock, and clickable buttons corresponding to that topic.
 - Previous full notes archived safely as `openshift_notes_archive.html`.
 - Always regenerate `openshift_notes.pdf` via headless Chrome and push to `melwanne/html-notes`.
+
+## Hard Workflow Rules (2026-12-29)
+- **Never push to GitHub without explicit user approval.** Always draft and present a preview first.
+- **Exact YAML + field-by-field explanation below:** Every YAML block must show exact live values from `melwanne-dev` with a concise table explaining each field directly underneath.
