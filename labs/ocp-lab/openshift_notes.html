@@ -48,25 +48,25 @@ Student baseline: comfortable with Kubernetes. Therefore these notes focus on th
 
 
 <nav id="toc" style="background:#f8fafc;border:1px solid #cbd5e1;border-left:5px solid #cc0000;border-radius:10px;padding:16px 22px;margin:18px 0 24px">
-  <div style="font-weight:700;font-size:1.05rem;margin-bottom:8px;color:#0f172a">📑 Table of Contents — Jump to any lesson</div>
-  <ol style="margin:0;padding-left:20px;line-height:1.7;columns:1">
-    <li><a href="#sec-1" style="color:#0066cc;text-decoration:none">🗺️Architecture at a glance</a></li>
-    <li><a href="#sec-2" style="color:#0066cc;text-decoration:none">⚡ Quick Reference — Kubernetes vs OpenShift (read this before the lessons)</a></li>
-    <li><a href="#sec-3" style="color:#0066cc;text-decoration:none">Lesson 1 — The Mental Model: OpenShift = Kubernetes + Batteries (in progress)</a></li>
-    <li><a href="#sec-4" style="color:#0066cc;text-decoration:none">Lesson 2 — Installing oc: install-oc.sh dissected (in progress — download running)</a></li>
-    <li><a href="#sec-5" style="color:#0066cc;text-decoration:none">Lesson 3 — When the network says no (war stories + fixes)</a></li>
-    <li><a href="#sec-6" style="color:#0066cc;text-decoration:none">Step 2 — Logging in: OAuth Tokens, oc whoami &amp; oc status (✅)</a></li>
-    <li><a href="#sec-7" style="color:#0066cc;text-decoration:none">Step 3 — Live App v1 Anatomy, Infra Diagram &amp; Quota Math (✅)</a></li>
-    <li><a href="#sec-8" style="color:#0066cc;text-decoration:none">Step 3 Deep Dive — route/web &amp; SCC restricted-v2</a></li>
-    <li><a href="#sec-9" style="color:#0066cc;text-decoration:none">Step 4 — Scaling, Round-Robin &amp; Zero-Downtime Rollout (✅)</a></li>
-    <li><a href="#sec-10" style="color:#0066cc;text-decoration:none">Step 4 Deep Dive A — OpenShift Web Console UI: Every Button Explained</a></li>
-    <li><a href="#sec-11" style="color:#0066cc;text-decoration:none">Step 4 Deep Dive B — OpenShift RBAC &amp; How It Connects to Your Deployment</a></li>
-    <li><a href="#sec-12" style="color:#0066cc;text-decoration:none">Step 5 — Side-by-Side v2 &amp; One-Word Route Creation (oc expose) (✅)</a></li>
-    <li><a href="#sec-13" style="color:#0066cc;text-decoration:none">Step 6 &mdash; BuildConfig + ImageStream: The Built-In Kitchen (&#x2705;)</a></li>
-  </ol>
+  <div style="font-weight:700;font-size:1.08rem;margin-bottom:10px;color:#0f172a">📑 Table of Contents — OpenShift Field Guide</div>
+  <ul style="margin:0;padding-left:18px;line-height:1.75;list-style-type:none">
+    <li><a href="#sec-1" style="color:#0066cc;text-decoration:none">🗺️ Architecture at a Glance</a></li>
+    <li><a href="#sec-2" style="color:#0066cc;text-decoration:none">⚡ Quick Reference — Kubernetes vs OpenShift</a></li>
+    <li><a href="#sec-3" style="color:#0066cc;text-decoration:none">Chapter 1 — The Mental Model: OpenShift = Kubernetes + Batteries</a></li>
+    <li><a href="#sec-4" style="color:#0066cc;text-decoration:none">Chapter 2 — Installing oc: install-oc.sh Dissected</a></li>
+    <li><a href="#sec-5" style="color:#0066cc;text-decoration:none">Chapter 3 — Troubleshooting Network Blocks (War Stories &amp; Fixes)</a></li>
+    <li><a href="#sec-6" style="color:#0066cc;text-decoration:none">Chapter 4 — Logging In: OAuth Tokens, oc whoami &amp; oc status (Lab Step 2 ✅)</a></li>
+    <li><a href="#sec-7" style="color:#0066cc;text-decoration:none">Chapter 5 — Live App v1: Anatomy, Infra Diagram &amp; Quota Math (Lab Step 3 ✅)</a></li>
+    <li style="margin-left:20px;list-style-type:circle;font-size:0.95em"><a href="#sec-8" style="color:#0066cc;text-decoration:none">Deep Dive 5.1 — route/web (3 TLS Types) &amp; SCC restricted-v2</a></li>
+    <li><a href="#sec-9" style="color:#0066cc;text-decoration:none">Chapter 6 — Scaling, Round-Robin &amp; Zero-Downtime Rollouts (Lab Step 4 ✅)</a></li>
+    <li style="margin-left:20px;list-style-type:circle;font-size:0.95em"><a href="#sec-10" style="color:#0066cc;text-decoration:none">Deep Dive 6.1 — OpenShift Web Console UI: Every Button Explained</a></li>
+    <li style="margin-left:20px;list-style-type:circle;font-size:0.95em"><a href="#sec-11" style="color:#0066cc;text-decoration:none">Deep Dive 6.2 — OpenShift RBAC &amp; How It Connects to Your Deployment</a></li>
+    <li><a href="#sec-12" style="color:#0066cc;text-decoration:none">Chapter 7 — Side-by-Side v2 &amp; One-Word Route Creation (oc expose) (Lab Step 5 ✅)</a></li>
+    <li><a href="#sec-13" style="color:#0066cc;text-decoration:none">Chapter 8 — BuildConfig + ImageStream: The Built-In Kitchen (Lab Step 6 ✅)</a></li>
+  </ul>
 </nav>
 
-<h2 id="sec-1">🗺️Architecture at a glance</h2>
+<h2 id="sec-1">🗺️ Architecture at a Glance</h2>
 <figure style="margin:14px 0">
 <svg viewBox="0 0 920 450" style="width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Arial" font-size="13">
 <defs><marker id="arO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#666"/></marker></defs>
@@ -121,7 +121,7 @@ Student baseline: comfortable with Kubernetes. Therefore these notes focus on th
 </svg>
 </figure>
 
-<h2 id="sec-2">⚡ Quick Reference — Kubernetes vs OpenShift (read this before the lessons)</h2>
+<h2 id="sec-2">⚡ Quick Reference — Kubernetes vs OpenShift</h2>
 
 <h3>A. The concept map — same idea, different name (or built-in)</h3>
 <table>
@@ -174,7 +174,7 @@ Student baseline: comfortable with Kubernetes. Therefore these notes focus on th
 
 <div class="hook">Kubectl verbs survive the move to OpenShift — <b>oc = kubectl + login / project / route / build</b>. When in doubt: run it with <code>oc</code>, and the Web Console shows the exact CLI for every button.</div>
 
-<h2 id="sec-3">Lesson 1 — The Mental Model: OpenShift = Kubernetes + Batteries <span class="meta">(in progress)</span></h2>
+<h2 id="sec-3">Chapter 1 — The Mental Model: OpenShift = Kubernetes + Batteries</h2>
 
 <h3>1. The one-sentence definition</h3>
 <p><b>OpenShift is Kubernetes with a paved road: everything you would build by hand in vanilla k8s
@@ -228,7 +228,7 @@ Q2 — the SCC <code>restricted-v2</code>: random non-root UID cannot bind ports
 Q3 — Linux file modes + LF endings + speed.</span>
 </div>
 
-<h2 id="sec-4" class="lesson">Lesson 2 — Installing <code>oc</code>: <code>install-oc.sh</code> dissected <span class="meta">(in progress — download running)</span></h2>
+<h2 id="sec-4" class="lesson">Chapter 2 — Installing <code>oc</code>: <code>install-oc.sh</code> Dissected</h2>
 
 <h3>1. The safety harness (memorize)</h3>
 <pre><code>#!/usr/bin/env bash
@@ -278,7 +278,7 @@ service and resume on their own.
 
 <h3>6. Recall questions (Lesson 2)</h3>
 
-<h2 id="sec-5" class="lesson">Lesson 3 — When the network says no (war stories + fixes)</h2>
+<h2 id="sec-5" class="lesson">Chapter 3 — Troubleshooting Network Blocks (War Stories &amp; Fixes)</h2>
 
 <h3>1. The three walls we hit, in order</h3>
 <table>
@@ -332,7 +332,7 @@ service and resumes on its own. macOS: background jobs survive naturally.</p>
 mechanism survives, and why?
 </div>
 
-<h2 id="sec-6" class="lesson">Step 2 — Logging in: OAuth Tokens, <code>oc whoami</code> &amp; <code>oc status</code> <span class="meta">(✅)</span></h2>
+<h2 id="sec-6" class="lesson">Chapter 4 — Logging In: OAuth Tokens, <code>oc whoami</code> &amp; <code>oc status</code> <span class="meta">(Lab Step 2 ✅)</span></h2>
 
 <h3>1. What happened when we logged in</h3>
 <p>We installed <code>oc 5.0.6</code> (and hard-linked <code>kubectl v1.36.5</code>) cleanly on the Linux VM — zero corporate proxy or port-6443 firewall in the way. The old token in <code>creds.txt</code> failed with <code>The token provided is invalid or expired</code> (proof that the ~24h TTL works!). With a fresh token, we authenticated as <code>melwanne</code> into project <code>melwanne-dev</code>.</p>
@@ -370,7 +370,7 @@ oc status       # → one-glance map: Route → Service → Deployment → Pods<
 <b>Q3.</b> What single OpenShift-only command prints the Route → Service → Deployment chain in one shot?
 </div>
 
-<h2 id="sec-7" class="lesson">Step 3 — Live App v1 Anatomy, Infra Diagram &amp; Quota Math <span class="meta">(✅)</span></h2>
+<h2 id="sec-7" class="lesson">Chapter 5 — Live App v1: Anatomy, Infra Diagram &amp; Quota Math <span class="meta">(Lab Step 3 ✅)</span></h2>
 
 <h3>1. Live Infrastructure Diagram (<code>melwanne-dev</code>)</h3>
 <p>Everything in <code>manifests/web.yaml</code> is live in <code>melwanne-dev</code>. <b>Click any box in the diagram</b> (when viewing in a browser) to inspect its live OpenShift details and YAML below.</p>
@@ -629,7 +629,7 @@ spec:
 <b>Q3.</b> Which two AWS Availability Zones did OpenShift schedule your two <code>web</code> pods into?
 </div>
 
-<h2 id="sec-8" class="lesson">Step 3 Deep Dive — <code>route/web</code> &amp; SCC <code>restricted-v2</code></h2>
+<h2 id="sec-8" class="lesson">Deep Dive 5.1 — <code>route/web</code> (3 TLS Types) &amp; SCC <code>restricted-v2</code></h2>
 
 <h3>1. Visual Cheat Sheet (Route + SCC side by side)</h3>
 <figure style="margin:10px 0">
@@ -773,7 +773,7 @@ spec:
 
 <div class="hook"><b>Memory hook:</b> <b>Edge</b> = open the envelope at the front desk. <b>Re-encrypt</b> = open, inspect, and re-seal in a new envelope. <b>Passthrough</b> = hand the sealed envelope straight to the guest untouched.</div>
 
-<h2 id="sec-9" class="lesson">Step 4 — Scaling, Round-Robin &amp; Zero-Downtime Rollout <span class="meta">(✅)</span></h2>
+<h2 id="sec-9" class="lesson">Chapter 6 — Scaling, Round-Robin &amp; Zero-Downtime Rollouts <span class="meta">(Lab Step 4 ✅)</span></h2>
 
 <h3>1. Scale to 4 Replicas &amp; Test Round-Robin</h3>
 <p><b>WHY:</b> Prove that scaling is instant across nodes and that the Route's <code>roundrobin</code> annotation distributes stateless requests across backends (visible via HAProxy's backend cookie hash).</p>
@@ -805,7 +805,7 @@ curl -sk "https://$HOST"            # → "Hello after edit!" ✅</code></pre>
 <b>Q3.</b> What changed on the Pod template to trigger the new ReplicaSet (<code>web-7b6ffbdd8d` → <code>web-7ddf5cb479</code>)?
 </div>
 
-<h2 id="sec-10" class="lesson">Step 4 Deep Dive A — OpenShift Web Console UI: Every Button Explained</h2>
+<h2 id="sec-10" class="lesson">Deep Dive 6.1 — OpenShift Web Console UI: Every Button Explained</h2>
 
 <p>Everything we ran with <code>oc</code> has a matching button in the <b>Red Hat OpenShift Web Console</b> (<code>https://console-openshift-console.apps.rm3.7wse.p1.openshiftapps.com</code>). Use the numbered regions (<b>1–4</b>) below to match each area to its buttons.</p>
 
@@ -888,7 +888,7 @@ curl -sk "https://$HOST"            # → "Hello after edit!" ✅</code></pre>
 </div>
 
 
-<h2 id="sec-11" class="lesson">Step 4 Deep Dive B — OpenShift RBAC &amp; How It Connects to Your Deployment</h2>
+<h2 id="sec-11" class="lesson">Deep Dive 6.2 — OpenShift RBAC &amp; How It Connects to Your Deployment</h2>
 
 <p>Since you already know Kubernetes RBAC (<code>Role</code>, <code>ClusterRole</code>, <code>RoleBinding</code>, <code>ServiceAccount</code>), this chapter focuses on the <b>OpenShift delta</b>: how Red Hat exposes RBAC in the Web Console UI, the built-in roles already active in <code>melwanne-dev</code>, and how RBAC connects to your <code>deployment/web</code>.</p>
 
@@ -988,7 +988,7 @@ oc adm policy add-scc-to-user anyuid -z web-sa -n melwanne-dev</code></pre>
 
 <div class="hook"><b>Memory hook:</b> <b>RBAC</b> = Badge at the API front door (<code>WHO + WHAT + WHERE</code> glued by a <code>RoleBinding</code>). <b>SCC</b> = Security guard checking the Pod's pockets (<code>restricted-v2</code>).</div>
 
-<h2 id="sec-12" class="lesson">Step 5 — Side-by-Side v2 &amp; One-Word Route Creation (<code>oc expose</code>) <span class="meta">(✅)</span></h2>
+<h2 id="sec-12" class="lesson">Chapter 7 — Side-by-Side v2 &amp; One-Word Route Creation (<code>oc expose</code>) <span class="meta">(Lab Step 5 ✅)</span></h2>
 
 <h3>1. Deploy <code>web-v2</code> Alongside <code>web</code></h3>
 <p><b>WHY:</b> Notice <code>ocp-lab/manifests/web-v2.yaml</code> has <b>no Route</b> — only a ConfigMap, 1-replica Deployment, and Service. We deploy it side-by-side with v1 (zero impact on v1) and expose it with one OpenShift-only command.</p>
@@ -1026,7 +1026,7 @@ oc get route web web-v2
 </div>
 
 
-<h2 id="sec-13" class="lesson">Step 6 &mdash; BuildConfig + ImageStream: The Built-In Kitchen <span class="meta">(&#x2705;)</span></h2>
+<h2 id="sec-13" class="lesson">Chapter 8 — <code>BuildConfig</code> + <code>ImageStream</code>: The Built-In Kitchen <span class="meta">(Lab Step 6 ✅)</span></h2>
 <p>In <b>vanilla Kubernetes</b>, you cook at home (<code>docker build</code>), drive to a warehouse (<code>docker push</code>), and tell Kubernetes to pick it up. In <b>OpenShift</b>, the <b>kitchen and fridge are already inside the cluster</b>.</p>
 <p><b>Core Formula:</b> <code>Source (Dockerfile + HTML) &rarr; BuildConfig (Kitchen) &rarr; ImageStream (Menu Board) &rarr; Deployment (App)</code></p>
 
