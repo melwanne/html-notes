@@ -236,3 +236,10 @@ For all future notes in `openshift_notes.html` (and regenerated `openshift_notes
 5. **OpenShift Extra (vs. Vanilla Kubernetes)** — Highlight CLI shortcuts, differences, and gotchas.
 6. **Memory Hook** — End with a bold `.hook` callout box summarizing the concept in 1–2 punchy lines.
 7. **Always regenerate PDF** — Run headless Chrome to keep `openshift_notes.pdf` in sync with `openshift_notes.html`.
+
+## Step 6 — Completed & Verified Live (2026-12-29)
+- `BuildConfig/web-custom` + `ImageStream/web-custom` created via `oc new-build --name=web-custom --binary --strategy=docker`.
+- Built `ocp-lab/docker-build/` (`ubi9/httpd-24:latest` + `index.html`: `Built by a BuildConfig - build 1`) inside cluster (`build/web-custom-1`), pushed to internal registry `image-registry.openshift-image-registry.svc:5000/melwanne-dev/web-custom@sha256:269fe8e906c2234b37ce9405cd0bfe826d869d2a5f8c647e4792d132ad0b5603`.
+- Deployed `deployment/web-custom` + `service/web-custom` (`172.30.22.245:8080,8443`) + `route/web-custom` (`http://web-custom-melwanne-dev.apps.rm3.7wse.p1.openshiftapps.com`).
+- Verified `HTTP/1.1 200 OK`: `<h1>Built by a BuildConfig - build 1</h1>`.
+- Added Step 6 visual walkthrough to `openshift_notes.html`, regenerated `openshift_notes.pdf`, and pushed to `melwanne/html-notes`.

@@ -933,5 +933,86 @@ oc get route web web-v2
 <b>Q3.</b> Did deploying <code>web-v2</code> disturb the 4 running <code>web</code> (v1) pods? Why not?
 </div>
 
+
+<h2 class="lesson">Step 6 &mdash; BuildConfig + ImageStream: The Built-In Kitchen <span class="meta">(&#x2705;)</span></h2>
+<p>In <b>vanilla Kubernetes</b>, you cook at home (<code>docker build</code>), drive to a warehouse (<code>docker push</code>), and tell Kubernetes to pick it up. In <b>OpenShift</b>, the <b>kitchen and fridge are already inside the cluster</b>.</p>
+<p><b>Core Formula:</b> <code>Source (Dockerfile + HTML) &rarr; BuildConfig (Kitchen) &rarr; ImageStream (Menu Board) &rarr; Deployment (App)</code></p>
+
+<figure style="margin:14px 0;text-align:center">
+  <svg viewBox="0 0 880 250" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-width:880px;border:1px solid #ddd;border-radius:8px;background:#fff">
+    <defs>
+      <marker id="arr6" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+        <path d="M0,0 L0,6 L9,3 z" fill="#475569"/>
+      </marker>
+    </defs>
+    <rect x="14" y="24" width="185" height="145" rx="12" fill="#eff6ff" stroke="#0066cc" stroke-width="2"/>
+    <rect x="14" y="24" width="185" height="32" rx="10" fill="#0066cc"/>
+    <text x="106" y="45" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">1. SOURCE (Recipe)</text>
+    <text x="106" y="82" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">ocp-lab/docker-build/</text>
+    <text x="106" y="106" text-anchor="middle" fill="#334155" font-size="11.5">&bull; Dockerfile (ubi9/httpd-24)</text>
+    <text x="106" y="126" text-anchor="middle" fill="#334155" font-size="11.5">&bull; index.html (&ldquo;build 1&rdquo;)</text>
+    <text x="106" y="152" text-anchor="middle" fill="#0066cc" font-size="10.5" font-weight="600">oc start-build --from-dir</text>
+    <line x1="199" y1="96" x2="230" y2="96" stroke="#475569" stroke-width="2.5" marker-end="url(#arr6)"/>
+    <rect x="235" y="24" width="185" height="145" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+    <rect x="235" y="24" width="185" height="32" rx="10" fill="#d97706"/>
+    <text x="327" y="45" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">2. BUILDCONFIG (Kitchen)</text>
+    <text x="327" y="82" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">bc/web-custom</text>
+    <text x="327" y="106" text-anchor="middle" fill="#334155" font-size="11.5">Runs temporary Pod:</text>
+    <text x="327" y="126" text-anchor="middle" fill="#334155" font-size="11.5">build/web-custom-1</text>
+    <text x="327" y="152" text-anchor="middle" fill="#b45309" font-size="10.5" font-weight="600">No local Docker needed!</text>
+    <line x1="420" y1="96" x2="451" y2="96" stroke="#475569" stroke-width="2.5" marker-end="url(#arr6)"/>
+    <rect x="456" y="24" width="190" height="145" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+    <rect x="456" y="24" width="190" height="32" rx="10" fill="#0f766e"/>
+    <text x="551" y="45" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">3. IMAGESTREAM (Menu)</text>
+    <text x="551" y="82" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">is/web-custom:latest</text>
+    <text x="551" y="106" text-anchor="middle" fill="#334155" font-size="11.5">Saved in OpenShift</text>
+    <text x="551" y="126" text-anchor="middle" fill="#334155" font-size="11.5">Internal Registry</text>
+    <text x="551" y="152" text-anchor="middle" fill="#0f766e" font-size="10.5" font-weight="600">sha256:269fe8e906...</text>
+    <line x1="646" y1="96" x2="677" y2="96" stroke="#475569" stroke-width="2.5" marker-end="url(#arr6)"/>
+    <rect x="682" y="24" width="184" height="145" rx="12" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2"/>
+    <rect x="682" y="24" width="184" height="32" rx="10" fill="#6d28d9"/>
+    <text x="774" y="45" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">4. APP + ROUTE (Table)</text>
+    <text x="774" y="82" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">deploy/web-custom</text>
+    <text x="774" y="106" text-anchor="middle" fill="#334155" font-size="11.5">svc: 172.30.22.245:8080</text>
+    <text x="774" y="126" text-anchor="middle" fill="#334155" font-size="11.5">route/web-custom</text>
+    <text x="774" y="152" text-anchor="middle" fill="#166534" font-size="10.5" font-weight="700">HTTP 200 OK &#x2713;</text>
+    <rect x="14" y="190" width="852" height="44" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="32" y="216" fill="#0f172a" font-size="12" font-weight="700">OpenShift vs Vanilla K8s:</text>
+    <text x="210" y="216" fill="#475569" font-size="12">In K8s you run docker build + docker push to an external registry. In OpenShift, Steps 2 &amp; 3 happen inside the cluster automatically.</text>
+  </svg>
+  <figcaption class="meta">Visual summary: Source &rarr; BuildConfig &rarr; ImageStream (Internal Registry) &rarr; Deployment + Route in melwanne-dev.</figcaption>
+</figure>
+
+<table>
+<tr><th style="width:22%">Piece</th><th style="width:28%">Question it answers</th><th>Live in <code>melwanne-dev</code></th></tr>
+<tr><td><b><code>BuildConfig</code></b></td><td>How do we build the image?</td><td><code>bc/web-custom</code> (binary Docker strategy)</td></tr>
+<tr><td><b><code>Build</code></b></td><td>Did build #1 succeed?</td><td><code>build/web-custom-1</code> &mdash; Push successful</td></tr>
+<tr><td><b><code>ImageStream</code></b></td><td>Where is the built image?</td><td><code>is/web-custom:latest</code> &rarr; <code>sha256:269fe8e906...</code></td></tr>
+<tr><td><b><code>Deployment</code></b></td><td>Which Pod is running it?</td><td><code>deployment/web-custom</code> (1/1 Ready)</td></tr>
+<tr><td><b><code>Route</code></b></td><td>Where do I see it?</td><td><code>http://web-custom-melwanne-dev.apps.rm3.7wse.p1.openshiftapps.com</code> (HTTP 200 OK)</td></tr>
+</table>
+
+<p><b>Commands executed live:</b></p>
+<pre>oc new-build --name=web-custom --binary --strategy=docker
+oc start-build web-custom --from-dir=ocp-lab/docker-build --follow
+oc new-app --image-stream=web-custom --name=web-custom
+oc expose service/web-custom</pre>
+
+<p><b>Live verification output:</b></p>
+<pre>$ curl -sS -i http://web-custom-melwanne-dev.apps.rm3.7wse.p1.openshiftapps.com
+HTTP/1.1 200 OK
+server: Apache/2.4.62 (Red Hat Enterprise Linux) OpenSSL/3.5.10
+
+&lt;h1&gt;Built by a BuildConfig - build 1&lt;/h1&gt;</pre>
+
+<p><b>OpenShift Extra (vs. vanilla Kubernetes):</b></p>
+<ul>
+  <li>No local Docker/Podman required &mdash; OpenShift runs the build in a temporary Pod inside the cluster.</li>
+  <li>No external registry required &mdash; built images push straight to the internal registry (<code>image-registry.openshift-image-registry.svc:5000</code>).</li>
+  <li>Useful commands: <code>oc get bc,is,builds</code> and <code>oc logs build/web-custom-1</code>.</li>
+</ul>
+
+<div class="hook"><b>Memory hook:</b> <b>BuildConfig = Kitchen</b> (builds the image inside OpenShift). <b>ImageStream = Menu Board</b> (tracks the latest image tag/SHA in the internal registry). Unlike a ConfigMap edit, updating an ImageStream triggers a new rollout automatically!</div>
+
 </body>
 </html>
