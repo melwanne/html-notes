@@ -701,6 +701,78 @@ spec:
 <b>Q3.</b> Why does OpenShift let a non-root container (<code>uid: 1012130000</code>) run with <b><code>gid: 0</code></b>?
 </div>
 
+
+<h3>The Three Kinds of OpenShift Routes (TLS Termination)</h3>
+<p>Think of HTTPS traffic like a <b>sealed letter sent to a hotel guest (your Pod)</b>. The hotel front desk is the <b>OpenShift Router (HAProxy)</b>. There are 3 ways it handles the envelope:</p>
+
+<figure style="margin:14px 0;text-align:center">
+  <svg viewBox="0 0 880 250" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-width:880px;border:1px solid #ddd;border-radius:8px;background:#fff">
+    <defs>
+      <marker id="arG" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#0f766e"/></marker>
+      <marker id="arR" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#b91c1c"/></marker>
+    </defs>
+    <!-- Header labels -->
+    <text x="90" y="28" text-anchor="middle" fill="#334155" font-size="12" font-weight="700">BROWSER</text>
+    <text x="440" y="28" text-anchor="middle" fill="#334155" font-size="12" font-weight="700">OPENSHIFT ROUTER (HAProxy)</text>
+    <text x="790" y="28" text-anchor="middle" fill="#334155" font-size="12" font-weight="700">YOUR POD</text>
+
+    <!-- Row 1: Edge -->
+    <rect x="20" y="45" width="840" height="58" rx="8" fill="#f0fdfa" stroke="#99f6e4"/>
+    <text x="40" y="68" fill="#0f766e" font-size="12.5" font-weight="700">1. EDGE</text>
+    <text x="40" y="88" fill="#475569" font-size="10.5">(default &amp; route/web)</text>
+    <line x1="165" y1="74" x2="345" y2="74" stroke="#0f766e" stroke-width="3" marker-end="url(#arG)"/>
+    <text x="255" y="66" text-anchor="middle" fill="#0f766e" font-size="10.5" font-weight="700">&#x1F512; HTTPS (encrypted)</text>
+    <rect x="355" y="57" width="170" height="34" rx="6" fill="#0f766e"/>
+    <text x="440" y="79" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">Decrypts TLS here</text>
+    <line x1="530" y1="74" x2="725" y2="74" stroke="#b91c1c" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#arR)"/>
+    <text x="628" y="66" text-anchor="middle" fill="#b91c1c" font-size="10.5" font-weight="700">&#x1F513; HTTP (plain)</text>
+    <rect x="735" y="57" width="105" height="34" rx="6" fill="#fff" stroke="#64748b"/>
+    <text x="787" y="79" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700">Port 8080</text>
+
+    <!-- Row 2: Re-encrypt -->
+    <rect x="20" y="114" width="840" height="58" rx="8" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="40" y="137" fill="#0066cc" font-size="12.5" font-weight="700">2. RE-ENCRYPT</text>
+    <text x="40" y="157" fill="#475569" font-size="10.5">(end-to-end TLS)</text>
+    <line x1="165" y1="143" x2="345" y2="143" stroke="#0f766e" stroke-width="3" marker-end="url(#arG)"/>
+    <text x="255" y="135" text-anchor="middle" fill="#0f766e" font-size="10.5" font-weight="700">&#x1F512; HTTPS (Cert A)</text>
+    <rect x="355" y="126" width="170" height="34" rx="6" fill="#0066cc"/>
+    <text x="440" y="148" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">Decrypts &amp; Re-encrypts</text>
+    <line x1="530" y1="143" x2="725" y2="143" stroke="#0f766e" stroke-width="3" marker-end="url(#arG)"/>
+    <text x="628" y="135" text-anchor="middle" fill="#0f766e" font-size="10.5" font-weight="700">&#x1F512; HTTPS (Cert B)</text>
+    <rect x="735" y="126" width="105" height="34" rx="6" fill="#fff" stroke="#0066cc"/>
+    <text x="787" y="148" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700">Port 8443</text>
+
+    <!-- Row 3: Passthrough -->
+    <rect x="20" y="183" width="840" height="58" rx="8" fill="#f5f3ff" stroke="#ddd6fe"/>
+    <text x="40" y="206" fill="#6d28d9" font-size="12.5" font-weight="700">3. PASSTHROUGH</text>
+    <text x="40" y="226" fill="#475569" font-size="10.5">(untouched tunnel)</text>
+    <line x1="165" y1="212" x2="345" y2="212" stroke="#0f766e" stroke-width="3" marker-end="url(#arG)"/>
+    <text x="255" y="204" text-anchor="middle" fill="#0f766e" font-size="10.5" font-weight="700">&#x1F512; HTTPS (Pod Cert)</text>
+    <rect x="355" y="195" width="170" height="34" rx="6" fill="#6d28d9"/>
+    <text x="440" y="217" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">Forwards untouched</text>
+    <line x1="530" y1="212" x2="725" y2="212" stroke="#0f766e" stroke-width="3" marker-end="url(#arG)"/>
+    <text x="628" y="204" text-anchor="middle" fill="#0f766e" font-size="10.5" font-weight="700">&#x1F512; HTTPS (Pod Cert)</text>
+    <rect x="735" y="195" width="105" height="34" rx="6" fill="#fff" stroke="#6d28d9"/>
+    <text x="787" y="217" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700">Decrypts TLS</text>
+  </svg>
+  <figcaption class="meta">Visual comparison of OpenShift Route TLS termination modes: Edge, Re-encrypt, and Passthrough.</figcaption>
+</figure>
+
+<table>
+<tr><th style="width:16%">Route Type</th><th style="width:20%">Where TLS stops</th><th style="width:20%">Inside-cluster traffic</th><th style="width:22%">Who needs certs?</th><th>Best for</th></tr>
+<tr><td><b>Edge</b></td><td>OpenShift Router</td><td>Plain HTTP</td><td>Router only (app stays simple)</td><td>Most web apps &amp; APIs &mdash; easy HTTPS</td></tr>
+<tr><td><b>Re-encrypt</b></td><td>Router <i>and</i> Pod</td><td>Encrypted HTTPS (new cert)</td><td>Router + Pod (two certs)</td><td>Regulated / zero-trust apps needing encryption everywhere + Router features (path routing, cookies)</td></tr>
+<tr><td><b>Passthrough</b></td><td>Pod directly</td><td>Encrypted HTTPS (untouched)</td><td>Pod only (Router never sees inside)</td><td>Strict end-to-end TLS where the app itself must own the TLS handshake (e.g., mTLS)</td></tr>
+</table>
+
+<p><b>In our live <code>melwanne-dev</code> project:</b></p>
+<ul>
+  <li><code>route/web</code> uses <b>Edge</b> with <code>insecureEdgeTerminationPolicy: Redirect</code> (so HTTP auto-redirects to HTTPS).</li>
+  <li><code>route/web-v2</code> and <code>route/web-custom</code> were created via plain <code>oc expose service/...</code> with <b>no TLS</b> (HTTP only) &mdash; compare that to <code>oc create route edge</code>!</li>
+</ul>
+
+<div class="hook"><b>Memory hook:</b> <b>Edge</b> = open the envelope at the front desk. <b>Re-encrypt</b> = open, inspect, and re-seal in a new envelope. <b>Passthrough</b> = hand the sealed envelope straight to the guest untouched.</div>
+
 <h2 id="sec-9" class="lesson">Step 4 — Scaling, Round-Robin &amp; Zero-Downtime Rollout <span class="meta">(✅)</span></h2>
 
 <h3>1. Scale to 4 Replicas &amp; Test Round-Robin</h3>
