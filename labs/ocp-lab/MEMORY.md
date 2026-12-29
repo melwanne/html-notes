@@ -243,3 +243,11 @@ For all future notes in `openshift_notes.html` (and regenerated `openshift_notes
 - Deployed `deployment/web-custom` + `service/web-custom` (`172.30.22.245:8080,8443`) + `route/web-custom` (`http://web-custom-melwanne-dev.apps.rm3.7wse.p1.openshiftapps.com`).
 - Verified `HTTP/1.1 200 OK`: `<h1>Built by a BuildConfig - build 1</h1>`.
 - Added Step 6 visual walkthrough to `openshift_notes.html`, regenerated `openshift_notes.pdf`, and pushed to `melwanne/html-notes`.
+
+## Note Format v2 (USER-APPROVED & LOCKED — 2026-12-29)
+For ALL future topics in `openshift_notes.html` (and regenerated `openshift_notes.pdf`), use the **exact 3-part format per topic** built for a Kubernetes engineer — zero fluff, one-glance clarity:
+1. **Part 1 — Infra Diagram (One Glance):** Crisp inline SVG showing the OpenShift delta over Kubernetes (`K8s -> OpenShift` badge in topic header).
+2. **Part 2 — Commands & YAML:** Side-by-side `oc` commands and minimal live YAML (or concept map / output).
+3. **Part 3 — OpenShift UI (`Core platform`):** Exact sidebar path (`Core platform › ...`), highlighted mini-sidebar mock, and clickable buttons corresponding to that topic.
+- Previous full notes archived safely as `openshift_notes_archive.html`.
+- Always regenerate `openshift_notes.pdf` via headless Chrome and push to `melwanne/html-notes`.
