@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenShift Field Guide — Structured by the Web Console UI</title>
+<style>
+  :root {
+    --rh-red: #ee0000;
+    --sidebar-bg: #151515;
+    --sidebar-active: #292929;
+    --sidebar-ink: #f0f0f0;
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --blue: #0066cc;
+    --green: #0f766e;
+    --amber: #d97706;
+    --purple: #6d28d9;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .shell {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    min-height: 100vh;
+  }
+  @media (max-width: 720px) {
+    .shell { grid-template-columns: 1fr; }
+    .sidebar { border-right: none; border-bottom: 2px solid #000; }
+  }
+  .sidebar {
+    background: var(--sidebar-bg);
+    color: var(--sidebar-ink);
+    padding: 14px 0;
+  }
+  .brand {
+    padding: 0 16px 12px;
+    border-bottom: 1px solid #2e2e2e;
+    margin-bottom: 10px;
+  }
+  .brand .pill {
+    display: inline-block;
+    background: var(--rh-red);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    margin-bottom: 4px;
+  }
+  .brand h1 { font-size: 0.95rem; margin: 0; font-weight: 600; }
+  .brand .sub { font-size: 0.75rem; color: #a3a3a3; }
+  .nav-btn {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    color: #d4d4d4;
+    padding: 10px 16px;
+    font-size: 0.88rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-left: 3px solid transparent;
+  }
+  .nav-btn:hover { background: #222; color: #fff; }
+  .nav-btn.active {
+    background: var(--sidebar-active);
+    color: #fff;
+    font-weight: 600;
+    border-left-color: var(--rh-red);
+  }
+  .nav-btn .tag {
+    margin-left: auto;
+    font-size: 0.68rem;
+    background: #333;
+    color: #e5e5e5;
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+  .main { padding: 20px 24px; max-width: 960px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .crumb {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--rh-red);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+  }
+  h2 { margin: 0 0 8px; font-size: 1.35rem; }
+  .lead { color: var(--muted); margin: 0 0 14px; font-size: 0.95rem; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .card h3 { margin: 0 0 8px; font-size: 1rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; }
+  code {
+    background: #f1f5f9;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 0.82rem;
+    color: #b91c1c;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  pre {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 12px 14px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 0.82rem;
+    margin: 6px 0 0;
+  }
+  .hook {
+    background: #fef3c7;
+    border-left: 4px solid var(--amber);
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="pill">Core platform</div>
+      <h1>OpenShift Console Map</h1>
+      <div class="sub">Project: melwanne-dev</div>
+    </div>
+    <button class="nav-btn active" onclick="showTab('home', this)">🏠 Home <span class="tag">Ch 1–4</span></button>
+    <button class="nav-btn" onclick="showTab('workloads', this)">📦 Workloads <span class="tag">Ch 5–6</span></button>
+    <button class="nav-btn" onclick="showTab('networking', this)">🌐 Networking <span class="tag">DD 5.1</span></button>
+    <button class="nav-btn" onclick="showTab('builds', this)">🔨 Builds <span class="tag">Ch 8</span></button>
+    <button class="nav-btn" onclick="showTab('users', this)">👥 User Management <span class="tag">DD 6.2</span></button>
+    <button class="nav-btn" onclick="showTab('admin', this)">⚙️ Administration <span class="tag">SCC/Quota</span></button>
+  </aside>
+
+  <main class="main">
+    <!-- HOME -->
+    <div id="home" class="panel active">
+      <div class="crumb">Core platform &rsaquo; Home</div>
+      <h2>Home &mdash; Projects, Search &amp; Events</h2>
+      <p class="lead">Your starting dashboard in OpenShift 4.19+ (unified console — no separate Developer perspective by default).</p>
+      <div class="card">
+        <h3>Every Button &amp; What It Maps To</h3>
+        <table>
+          <tr><th>UI Button</th><th>What it does</th><th>CLI Equivalent</th></tr>
+          <tr><td><b>Overview</b></td><td>Cluster/project health, resource usage, recent activity</td><td><code>oc status</code></td></tr>
+          <tr><td><b>Projects</b></td><td>Switch/create isolated team workspaces (<code>melwanne-dev</code>)</td><td><code>oc project</code> / <code>oc new-project</code></td></tr>
+          <tr><td><b>Search</b></td><td>Find any object (Pod, Route, SCC, ConfigMap) by name or label</td><td><code>oc get all -l app=...</code></td></tr>
+          <tr><td><b>Events</b></td><td>Live timeline of Pod starts, pulls, errors, rollouts</td><td><code>oc get events --sort-by=.lastTimestamp</code></td></tr>
+        </table>
+      </div>
+      <div class="hook"><b>Memory hook:</b> Start in <b>Home</b> when you ask <i>&ldquo;Where am I and is anything broken?&rdquo;</i></div>
+    </div>
+
+    <!-- WORKLOADS -->
+    <div id="workloads" class="panel">
+      <div class="crumb">Core platform &rsaquo; Workloads</div>
+      <h2>Workloads &mdash; Deployments, Pods &amp; ConfigMaps</h2>
+      <p class="lead">Where your running apps live: <code>web</code> (4/4), <code>web-v2</code> (1/1), and <code>web-custom</code> (1/1).</p>
+      <div class="card">
+        <h3>Every Button &amp; What It Maps To</h3>
+        <table>
+          <tr><th>UI Button</th><th>What it does</th><th>In <code>melwanne-dev</code></th><th>CLI Equivalent</th></tr>
+          <tr><td><b>Pods</b></td><td>Individual running containers, Logs, Terminal tab</td><td><code>web-7ddf5cb479-*</code></td><td><code>oc get pods</code> / <code>oc logs</code></td></tr>
+          <tr><td><b>Deployments</b></td><td>Scale replicas (<code>&uarr;/&darr;</code>), rolling updates, Restart Rollout</td><td><code>web</code>, <code>web-v2</code>, <code>web-custom</code></td><td><code>oc scale</code> / <code>oc rollout restart</code></td></tr>
+          <tr><td><b>ReplicaSets</b></td><td>Tracks old vs new Pod versions during rollouts</td><td><code>web-7ddf5cb479</code></td><td><code>oc get rs</code></td></tr>
+          <tr><td><b>ConfigMaps</b></td><td>Non-secret app config/files (editing needs rollout restart!)</td><td><code>web-page</code>, <code>web-v2-page</code></td><td><code>oc get cm</code> / <code>oc patch cm</code></td></tr>
+          <tr><td><b>Secrets</b></td><td>Passwords, tokens, TLS certs (base64 encoded)</td><td>Pull &amp; SA secrets</td><td><code>oc get secrets</code></td></tr>
+        </table>
+      </div>
+      <div class="hook"><b>Memory hook:</b> In <b>Workloads</b>, <b>Deployments</b> steer the ship, <b>Pods</b> are the crew, and <b>ConfigMaps</b> are the instruction sheet.</div>
+    </div>
+
+    <!-- NETWORKING -->
+    <div id="networking" class="panel">
+      <div class="crumb">Core platform &rsaquo; Networking</div>
+      <h2>Networking &mdash; Services &amp; the 3 Route Types</h2>
+      <p class="lead">How traffic enters OpenShift from the internet and reaches your Pods.</p>
+      <div class="card">
+        <h3>UI Buttons</h3>
+        <table>
+          <tr><th>UI Button</th><th>What it does</th><th>Live Example</th><th>CLI Equivalent</th></tr>
+          <tr><td><b>Services</b></td><td>Stable internal ClusterIP + load-balancing selector</td><td><code>svc/web</code> (<code>172.30.139.171:8080</code>)</td><td><code>oc get svc</code></td></tr>
+          <tr><td><b>Routes</b></td><td>Public URL via OpenShift Router (HAProxy) + TLS</td><td><code>route/web</code> (Edge/Redirect)</td><td><code>oc expose svc/...</code> / <code>oc create route</code></td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3>The 3 Route TLS Termination Options</h3>
+        <table>
+          <tr><th>Type</th><th>Where TLS stops</th><th>Inside cluster</th><th>Best for</th></tr>
+          <tr><td><b>Edge</b></td><td>OpenShift Router</td><td>Plain HTTP</td><td>Most web apps (<code>route/web</code>)</td></tr>
+          <tr><td><b>Re-encrypt</b></td><td>Router <i>and</i> Pod</td><td>Encrypted HTTPS (new cert)</td><td>Regulated / zero-trust apps</td></tr>
+          <tr><td><b>Passthrough</b></td><td>Pod directly</td><td>Encrypted HTTPS (untouched)</td><td>Strict end-to-end TLS / mTLS</td></tr>
+        </table>
+      </div>
+      <div class="hook"><b>Memory hook:</b> <b>Edge</b> = open envelope at front desk. <b>Re-encrypt</b> = open &amp; re-seal. <b>Passthrough</b> = hand straight to guest untouched.</div>
+    </div>
+
+    <!-- BUILDS -->
+    <div id="builds" class="panel">
+      <div class="crumb">Core platform &rsaquo; Builds</div>
+      <h2>Builds &mdash; The Built-In Kitchen (Step 6)</h2>
+      <p class="lead">Build container images <b>inside OpenShift</b> — no local Docker or Docker Hub push required.</p>
+      <div class="card">
+        <h3>Every Button &amp; What It Maps To</h3>
+        <table>
+          <tr><th>UI Button</th><th>Analogy</th><th>Live in <code>melwanne-dev</code></th><th>CLI Equivalent</th></tr>
+          <tr><td><b>BuildConfigs</b></td><td>The Kitchen (how to cook)</td><td><code>bc/web-custom</code></td><td><code>oc new-build --binary --strategy=docker</code></td></tr>
+          <tr><td><b>Builds</b></td><td>Each cooking run + logs</td><td><code>build/web-custom-1</code></td><td><code>oc start-build</code> / <code>oc logs build/...</code></td></tr>
+          <tr><td><b>ImageStreams</b></td><td>The Menu Board (tracks latest SHA)</td><td><code>is/web-custom:latest</code></td><td><code>oc get is</code></td></tr>
+        </table>
+      </div>
+      <div class="hook"><b>Memory hook:</b> <b>BuildConfig = Kitchen</b>, <b>ImageStream = Menu Board</b>. Updating an ImageStream triggers a new rollout automatically!</div>
+    </div>
+
+    <!-- USER MANAGEMENT -->
+    <div id="users" class="panel">
+      <div class="crumb">Core platform &rsaquo; User Management</div>
+      <h2>User Management &mdash; RBAC (The Keycard System)</h2>
+      <p class="lead">Formula: <code>WHO (Subject) + WHAT (Role) + WHERE (Project) = RoleBinding</code></p>
+      <div class="card">
+        <h3>Every Button &amp; What It Maps To</h3>
+        <table>
+          <tr><th>UI Button</th><th>Question it answers</th><th>Example in <code>melwanne-dev</code></th></tr>
+          <tr><td><b>ServiceAccounts</b></td><td>Which <i>robot identity</i> does a Pod use?</td><td><code>default</code> (nearly zero API access by default)</td></tr>
+          <tr><td><b>Roles / ClusterRoles</b></td><td>What verbs/resources are on the keycard?</td><td><code>view</code>, <code>edit</code>, <code>admin</code>, <code>cluster-admin</code></td></tr>
+          <tr><td><b>RoleBindings</b></td><td>Who gets which keycard in which Project?</td><td>Give <code>melwanne</code> <code>admin</code> inside <code>melwanne-dev</code></td></tr>
+        </table>
+      </div>
+      <pre>oc adm policy add-role-to-user view bob -n melwanne-dev
+oc adm policy who-can delete pods -n melwanne-dev</pre>
+      <div class="hook"><b>Memory hook:</b> <b>RBAC</b> = badge at the API front door.</div>
+    </div>
+
+    <!-- ADMINISTRATION -->
+    <div id="admin" class="panel">
+      <div class="crumb">Core platform &rsaquo; Administration</div>
+      <h2>Administration &mdash; Quotas &amp; SCC Badges</h2>
+      <p class="lead">Cluster guardrails: how much your Project can consume, and what Linux privileges Pods may use.</p>
+      <div class="card">
+        <h3>ResourceQuotas in <code>melwanne-dev</code></h3>
+        <p><code>compute-deploy</code>: <code>requests.cpu: 3</code>, <code>requests.memory: 30Gi</code>, <code>limits.cpu: 30</code>, <code>limits.memory: 30Gi</code> (max 120 <code>web</code> Pods at 256Mi limit each).</p>
+      </div>
+      <div class="card">
+        <h3>Security Context Constraints (SCC) Ladder</h3>
+        <table>
+          <tr><th>SCC</th><th>Root (UID 0)?</th><th>Host access / Privileged?</th><th>Use case</th></tr>
+          <tr><td><b><code>restricted-v2</code></b></td><td>No (random UID)</td><td>No</td><td>Default for 95% of apps (your <code>web</code> pods)</td></tr>
+          <tr><td><b><code>nonroot-v2</code></b></td><td>No (any non-0 UID)</td><td>No</td><td>Apps needing a fixed non-root UID</td></tr>
+          <tr><td><b><code>anyuid</code></b></td><td>Yes</td><td>No (not privileged)</td><td>Legacy Docker Hub images (stock <code>nginx</code>)</td></tr>
+          <tr><td><b><code>privileged</code></b></td><td>Yes</td><td>Yes — full host</td><td>Cluster infra DaemonSets only</td></tr>
+        </table>
+      </div>
+      <div class="hook"><b>Memory hook:</b> <b>SCC</b> = security guard checking the Pod's pockets. Climb only as high as needed: <code>restricted-v2 &rarr; nonroot-v2 &rarr; anyuid &rarr; privileged</code>.</div>
+    </div>
+  </main>
+</div>
+
+<script>
+function showTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
