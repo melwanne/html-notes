@@ -1,0 +1,46 @@
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: web-build-deploy-pipeline
+  labels:
+    lab: ocp
+spec:
+  params:
+    - name: APP_NAME
+      type: string
+      default: web-pipeline-app
+    - name: BUILD_CONFIG
+      type: string
+      default: web-pipeline-app
+    - name: IMAGE_STREAM_TAG
+      type: string
+      default: web-pipeline-app:latest
+  tasks:
+    - name: run-build
+      taskRef:
+        name: oc-run-build
+      params:
+        - name: BUILD_CONFIG
+          value: $(params.BUILD_CONFIG)
+
+    - name: verify-imagestream
+      runAfter:
+        - run-build
+      taskRef:
+        name: oc-verify-imagestream
+      params:
+        - name: IMAGE_STREAM_TAG
+          value: $(params.IMAGE_STREAM_TAG)
+
+    - name: deploy-and-verify
+      runAfter:
+        - verify-imagestream
+      taskRef:
+        name: oc-deploy-imagestream
+      params:
+        - name: APP_NAME
+          value: $(params.APP_NAME)
+        - name: IMAGE_STREAM
+          value: $(params.APP_NAME)
+        - name: IMAGE_DIGEST
+          value: $(tasks.verify-imagestream.results.image-digest)

@@ -1,0 +1,18 @@
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  generateName: web-build-deploy-run-
+  labels:
+    lab: ocp
+spec:
+  pipelineRef:
+    name: web-build-deploy-pipeline
+  taskRunTemplate:
+    serviceAccountName: pipeline
+  params:
+    - name: APP_NAME
+      value: web-pipeline-app
+    - name: BUILD_CONFIG
+      value: web-pipeline-app
+    - name: IMAGE_STREAM_TAG
+      value: web-pipeline-app:latest

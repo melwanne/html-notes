@@ -1,0 +1,77 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: oc-run-build
+  labels:
+    lab: ocp
+spec:
+  params:
+    - name: BUILD_CONFIG
+      type: string
+  steps:
+    - name: start-build
+      image: image-registry.openshift-image-registry.svc:5000/openshift/cli:latest
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        echo "Starting Build from BuildConfig: $(params.BUILD_CONFIG)"
+        oc start-build "$(params.BUILD_CONFIG)" --follow --wait
+        echo "=== Recent Builds ==="
+        oc get builds -l app="$(params.BUILD_CONFIG)"
+---
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: oc-verify-imagestream
+  labels:
+    lab: ocp
+spec:
+  params:
+    - name: IMAGE_STREAM_TAG
+      type: string
+  results:
+    - name: image-digest
+      description: Resolved SHA256 digest of the ImageStreamTag
+  steps:
+    - name: verify-is
+      image: image-registry.openshift-image-registry.svc:5000/openshift/cli:latest
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        echo "Inspecting ImageStreamTag: $(params.IMAGE_STREAM_TAG)"
+        oc get istag "$(params.IMAGE_STREAM_TAG)"
+        DIGEST=$(oc get istag "$(params.IMAGE_STREAM_TAG)" -o jsonpath='{.image.metadata.name}')
+        echo "Resolved digest: ${DIGEST}"
+        printf '%s' "${DIGEST}" > "$(results.image-digest.path)"
+---
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: oc-deploy-imagestream
+  labels:
+    lab: ocp
+spec:
+  params:
+    - name: APP_NAME
+      type: string
+    - name: IMAGE_STREAM
+      type: string
+    - name: IMAGE_DIGEST
+      type: string
+  steps:
+    - name: deploy
+      image: image-registry.openshift-image-registry.svc:5000/openshift/cli:latest
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        echo "Deploying $(params.APP_NAME) from ImageStream $(params.IMAGE_STREAM) (${IMAGE_DIGEST:-$(params.IMAGE_DIGEST)})"
+        if ! oc get deploy "$(params.APP_NAME)" >/dev/null 2>&1; then
+          oc new-app --image-stream="$(params.IMAGE_STREAM)" --name="$(params.APP_NAME)"
+          oc expose "svc/$(params.APP_NAME)"
+        else
+          oc rollout restart "deploy/$(params.APP_NAME)"
+        fi
+        oc rollout status "deploy/$(params.APP_NAME)" --timeout=120s
+        HOST=$(oc get route "$(params.APP_NAME)" -o jsonpath='{.spec.host}')
+        echo "Route URL: http://${HOST}"
+        curl -fsS --retry 10 --retry-delay 2 --retry-all-errors "http://${HOST}"

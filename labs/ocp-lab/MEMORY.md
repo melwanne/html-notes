@@ -255,3 +255,24 @@ For ALL future topics in `openshift_notes.html` (and regenerated `openshift_note
 ## Hard Workflow Rules (2026-12-29)
 - **Never push to GitHub without explicit user approval.** Always draft and present a preview first.
 - **Exact YAML + field-by-field explanation below:** Every YAML block must show exact live values from `melwanne-dev` with a concise table explaining each field directly underneath.
+
+## Section 11 — OpenShift Pipeline (Tekton + BuildConfig + ImageStream) (2026-12-29)
+- YAMLs saved under `/home/antigravity/ocp-lab/pipeline/`:
+  - `01-imagestream-buildconfig.yaml` (`ImageStream/web-pipeline-app`, `BuildConfig/web-pipeline-app` inline Dockerfile)
+  - `02-tasks.yaml` (`oc-run-build`, `oc-verify-imagestream`, `oc-deploy-imagestream` with `curl --retry 10`)
+  - `03-pipeline.yaml` (`Pipeline/web-build-deploy-pipeline`)
+  - `04-pipelinerun.yaml` (`PipelineRun` using `serviceAccountName: pipeline`)
+- Verified live: `web-build-deploy-run-qsvwh` **`Succeeded`** (all 3 TaskRuns `True`, `build/web-pipeline-app-2` Complete in 21s).
+- Route URL: `http://web-pipeline-app-melwanne-dev.apps.rm3.7wse.p1.openshiftapps.com` → `HTTP/1.1 200 OK`: `<h1>Built by OpenShift Pipeline + BuildConfig!</h1>`.
+- Logged in local `openshift_notes.html` (Section 11) + regenerated `openshift_notes.pdf` (1.1 MB). **Not pushed yet** (waiting for user approval).
+
+## Section 12 — Secrets & Storage (PVC + StorageClass) (2026-12-29)
+- Created `/home/antigravity/ocp-lab/manifests/secret-pvc-demo.yaml` (`Secret/app-secret`, `PVC/app-data-pvc` 1Gi `gp3`, `Deployment/web-storage-demo`).
+- Verified Sandbox StorageClasses: `gp3 (default)` (AWS EBS, RWO) and `efs-sc` (AWS EFS, RWX).
+- Added Section 12 (SVG diagram, commands + YAML, UI paths + embedded base64 screenshot `openshift_ui_secrets_pvc`) to local `openshift_notes.html` (1.3M) and regenerated `openshift_notes.pdf` (2.2M). **Not pushed yet.**
+
+## Sections 13, 14 & 15 — Cleanup, Networking & Observe (2026-12-29)
+- **Section 13 (`Cleanup & oc logout`):** Teardown SVG, `cleanup.sh` + extra `oc delete` commands, embedded `Core platform` Delete/Logout UI screenshot.
+- **Section 14 (`Networking`):** Services, Routes, Ingresses, `NetworkPolicy` (OVN-Kubernetes), internal DNS, `NetworkPolicy` YAML, embedded `Core platform › Networking` UI screenshot.
+- **Section 15 (`Observe`):** Built-in Prometheus/Thanos/Alertmanager stack, `oc adm top pods` + PromQL query, `ServiceMonitor` YAML, embedded `Core platform › Observe` UI screenshot.
+- Saved locally in `openshift_notes.html` (`3.2M`) + `openshift_notes.pdf` (`3.9M`). **Not pushed yet** (waiting for explicit user approval).
