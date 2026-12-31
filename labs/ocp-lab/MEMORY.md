@@ -276,3 +276,6 @@ For ALL future topics in `openshift_notes.html` (and regenerated `openshift_note
 - **Section 14 (`Networking`):** Services, Routes, Ingresses, `NetworkPolicy` (OVN-Kubernetes), internal DNS, `NetworkPolicy` YAML, embedded `Core platform › Networking` UI screenshot.
 - **Section 15 (`Observe`):** Built-in Prometheus/Thanos/Alertmanager stack, `oc adm top pods` + PromQL query, `ServiceMonitor` YAML, embedded `Core platform › Observe` UI screenshot.
 - Saved locally in `openshift_notes.html` (`3.2M`) + `openshift_notes.pdf` (`3.9M`). **Not pushed yet** (waiting for explicit user approval).
+
+## Visual Preference (USER-LOCKED — 2026-12-30)
+- **Always create an image!** When explaining concepts, diagrams, or user screenshots, always generate a clear, annotated visual image using `generate_image` — do not rely on text-only explanations.
